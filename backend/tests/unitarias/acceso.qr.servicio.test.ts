@@ -33,6 +33,7 @@ jest.mock('../../src/modulos/acceso/operaciones/acceso.repositorio', () => ({
 }));
 
 import * as accesoRepositorio from '../../src/modulos/acceso/operaciones/acceso.repositorio';
+import { enviarCorreo } from '../../src/modulos/correos/correo.servicio';
 import { confirmarQr, denegarQr } from '../../src/modulos/acceso/operaciones/acceso.servicio';
 import * as qrServicio from '../../src/modulos/qr/qr.servicio';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
@@ -65,6 +66,8 @@ const movimientoCompleto = (estado: 'CONFIRMADO' | 'DENEGADO', motivo: string | 
   motivoDenegacion: motivo,
   comentarioGuardia: null,
   creadoEn: new Date(),
+  usuarioId: 'user-1',
+  validadoPorGuardiaId: 'admin-1',
   usuario,
   bicicleta,
   bicicletero,
@@ -107,6 +110,10 @@ it('avisa al dueño del QR que su ingreso fue confirmado', async () => {
     tipo: 'INGRESO',
     motivo: null
   });
+  expect(enviarCorreo).toHaveBeenCalledWith(
+    expect.objectContaining({ para: 'juan@alumnos.ubiobio.cl' }),
+    expect.anything()
+  );
 });
 
 it('avisa al dueño del QR que su ingreso fue denegado, con el motivo', async () => {
