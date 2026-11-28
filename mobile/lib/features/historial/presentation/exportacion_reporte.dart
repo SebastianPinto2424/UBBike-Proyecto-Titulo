@@ -79,7 +79,10 @@ List<String> filaReporte(MovimientoApp m) => [
       m.bicicleteroNombre,
       m.guardiaNombre,
       m.guardiaCorreo ?? '-',
-      etiquetaOrigenMovimientoFiltro(m.origen),
+      etiquetaMetodoMovimiento(
+        origen: m.origen,
+        autorregistro: m.autorregistro,
+      ),
     ];
 
 const limiteReporte = 100000;
@@ -92,13 +95,13 @@ final _anchosColumnasReporte = <int, pw.TableColumnWidth>{
   4: const pw.FlexColumnWidth(2.4),
   5: const pw.FlexColumnWidth(3.2),
   6: const pw.FlexColumnWidth(1.7),
-  7: const pw.FlexColumnWidth(1.9),
-  8: const pw.FlexColumnWidth(2.2),
+  7: const pw.FlexColumnWidth(1.6),
+  8: const pw.FlexColumnWidth(1.9),
   9: const pw.FlexColumnWidth(1.4),
   10: const pw.FlexColumnWidth(2.2),
   11: const pw.FlexColumnWidth(2.2),
   12: const pw.FlexColumnWidth(2.8),
-  13: const pw.FlexColumnWidth(1.1),
+  13: const pw.FlexColumnWidth(1.7),
 };
 
 enum AccionReporte { descargar, compartir }
