@@ -14,12 +14,13 @@ import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 
 const COLUMNA = {
   id: 1,
-  fechaMovimiento: 5,
-  usuarioNombre: 6,
-  usuarioRol: 9,
-  bicicletaDescripcion: 13,
-  bicicletaMarca: 14,
-  bicicleteroUbicacion: 23
+  autorregistro: 5,
+  fechaMovimiento: 6,
+  usuarioNombre: 7,
+  usuarioRol: 10,
+  bicicletaDescripcion: 14,
+  bicicletaMarca: 15,
+  bicicleteroUbicacion: 24
 } as const;
 
 const movimiento = {
@@ -30,6 +31,8 @@ const movimiento = {
   motivoDenegacion: null,
   comentarioGuardia: null,
   creadoEn: new Date('2026-09-01T12:00:00.000Z'),
+  usuarioId: 'user-1',
+  validadoPorGuardiaId: 'guardia-1',
   usuario: {
     id: 'user-1',
     nombre: 'Ana Perez',
@@ -195,6 +198,20 @@ describe('exportacion del historial', () => {
 
     expect(celda.value).toBe('=1+1');
     expect(celda.formula).toBeUndefined();
+  });
+
+  it('marca como autorregistro el movimiento que el guardia hizo con su propia bicicleta', async () => {
+    (listarMovimientosParaExportar as jest.Mock).mockResolvedValue([
+      movimiento,
+      { ...movimiento, id: 'mov-2', usuarioId: 'guardia-1' }
+    ]);
+
+    const { res } = await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL);
+    const hoja = (await cargarLibro(res.enviado!)).getWorksheet('Movimientos')!;
+
+    expect(hoja.getRow(1).getCell(COLUMNA.autorregistro).value).toBe('Autorregistro');
+    expect(hoja.getRow(2).getCell(COLUMNA.autorregistro).value).toBe('No');
+    expect(hoja.getRow(3).getCell(COLUMNA.autorregistro).value).toBe('Si');
   });
 
   it('rechaza la exportacion a roles sin permiso', async () => {
