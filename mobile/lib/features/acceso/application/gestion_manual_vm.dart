@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ubbike/core/providers/versiones_provider.dart';
+import 'package:ubbike/shared/utilidades/bicicleta_preferida.dart';
 import 'package:ubbike/features/acceso/data/acceso_repositorio.dart';
 import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
 import 'package:ubbike/shared/modelos/bicicleta_app.dart';
@@ -30,30 +31,9 @@ class GestionManualVm {
     return correo.contains('@') || rutLimpio.length >= 7;
   }
 
-  BicicletaApp? bicicletaPreferidaAutodetectada(List<BicicletaApp> bicicletas) {
-    if (bicicletas.isEmpty) {
-      return null;
-    }
-
-    final dentroActivas = bicicletas.where(
-      (bicicleta) => bicicleta.dentroBicicletero && bicicleta.activa,
-    );
-    if (dentroActivas.isNotEmpty) {
-      return dentroActivas.first;
-    }
-
-    final dentro = bicicletas.where((bicicleta) => bicicleta.dentroBicicletero);
-    if (dentro.isNotEmpty) {
-      return dentro.first;
-    }
-
-    final activas = bicicletas.where((bicicleta) => bicicleta.activa);
-    if (activas.isNotEmpty) {
-      return activas.first;
-    }
-
-    return bicicletas.first;
-  }
+  BicicletaApp? bicicletaPreferidaAutodetectada(
+          List<BicicletaApp> bicicletas) =>
+      elegirBicicletaPreferida(bicicletas);
 
   String operacionParaBicicleta(BicicletaApp bicicleta) {
     return bicicleta.dentroBicicletero ? 'RETIRO' : 'INGRESO';
