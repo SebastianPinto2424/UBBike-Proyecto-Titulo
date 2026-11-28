@@ -7,13 +7,15 @@ import {
   buscarManual,
   confirmarAccesoQr,
   denegarAccesoQr,
-  registrarManual
+  registrarManual,
+  registrarPropio
 } from './acceso.controlador';
 import {
   esquemaBuscarGestionManual,
   esquemaConfirmarQr,
   esquemaDenegarQr,
-  esquemaGestionManual
+  esquemaGestionManual,
+  esquemaMovimientoPropio
 } from './acceso.validacion';
 
 const rutasAcceso = Router();
@@ -25,5 +27,6 @@ rutasAcceso.post('/qr/confirmar', validarCuerpo(esquemaConfirmarQr), confirmarAc
 rutasAcceso.post('/qr/denegar', validarCuerpo(esquemaDenegarQr), denegarAccesoQr);
 rutasAcceso.get('/manual/buscar', validarConsulta(esquemaBuscarGestionManual), buscarManual);
 rutasAcceso.post('/manual', validarCuerpo(esquemaGestionManual), registrarManual);
+rutasAcceso.post('/propio', validarCuerpo(esquemaMovimientoPropio), registrarPropio);
 
 export { rutasAcceso };
