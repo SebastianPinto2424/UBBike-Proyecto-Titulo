@@ -20,7 +20,7 @@ export const esquemaConsultaHistorial = Joi.object({
   hasta: esquemaFechaFiltro,
   tipo: Joi.string().valid(...Object.values(TipoMovimiento), 'TODOS'),
   estado: Joi.string().valid(...Object.values(EstadoMovimiento), 'TODOS'),
-  origen: Joi.string().valid('QR', 'MANUAL', 'TODOS'),
+  origen: Joi.string().valid('QR', 'MANUAL', 'AUTORREGISTRO', 'TODOS'),
   bicicleteroId: esquemaIdentificador,
   guardiaId: esquemaIdentificador,
   alcance: esquemaAlcanceConsulta,
