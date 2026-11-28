@@ -13,6 +13,7 @@ class BicicletaApp {
     this.fotoMimeType,
     this.fotoTamanoBytes,
     this.fotoActualizadaEn,
+    this.bicicleteroActualId,
     this.bicicleteroActualNombre,
   });
 
@@ -29,6 +30,7 @@ class BicicletaApp {
   final DateTime? fotoActualizadaEn;
   final bool activa;
   final bool dentroBicicletero;
+  final String? bicicleteroActualId;
   final String? bicicleteroActualNombre;
 
   factory BicicletaApp.desdeJson(Map<String, dynamic> json) {
@@ -51,6 +53,7 @@ class BicicletaApp {
           : DateTime.parse(json['fotoActualizadaEn'] as String),
       activa: json['activa'] as bool? ?? false,
       dentroBicicletero: json['dentroBicicletero'] as bool? ?? false,
+      bicicleteroActualId: bicicleteroActual?['id'] as String?,
       bicicleteroActualNombre: bicicleteroActual?['nombre'] as String?,
     );
   }
