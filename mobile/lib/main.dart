@@ -8,11 +8,12 @@ import 'package:ubbike/app/principal/destino_inicial.dart';
 import 'package:ubbike/core/configuracion/licencias_terceros.dart';
 import 'package:ubbike/core/servicios/fcm_servicio.dart';
 import 'package:ubbike/features/incidencias/data/borrador_incidencia.dart';
+import 'package:ubbike/shared/widgets/marca_ubbike.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registrarLicenciasDeTerceros();
-  await _inicializarFirebase();
+  await Future.wait([_inicializarFirebase(), precargarLogoUbbike()]);
   final incidenciaPendiente = await existeBorradorIncidencia();
   runApp(
     ProviderScope(
