@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ubbike/core/providers/versiones_provider.dart';
+import 'package:ubbike/features/acceso/application/movimiento_propio_vm.dart';
 import 'package:ubbike/features/acceso/application/solicitudes_guardia_vm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,14 +14,17 @@ import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
 import 'package:ubbike/shared/widgets/bicicletero_widgets.dart';
 import 'package:ubbike/shared/widgets/tarjeta_accion.dart';
 import 'package:ubbike/features/acceso/presentation/selector_bicicletero_guardia.dart';
+import 'package:ubbike/features/acceso/presentation/franja_movimiento_propio.dart';
 
 class VistaInicioGuardia extends ConsumerStatefulWidget {
   const VistaInicioGuardia({
     super.key,
     this.onAbrirIngreso,
+    this.onAbrirMisBicicletas,
   });
 
   final ValueChanged<ModoIngresoGuardia>? onAbrirIngreso;
+  final VoidCallback? onAbrirMisBicicletas;
 
   @override
   ConsumerState<VistaInicioGuardia> createState() => _VistaInicioGuardiaState();
@@ -60,6 +64,7 @@ class _VistaInicioGuardiaState extends ConsumerState<VistaInicioGuardia>
   }
 
   Future<void> _recargar() async {
+    ref.invalidate(estadoMovimientoPropioProvider);
     setState(() {
       versionSelector++;
       futuroBicicletero = vm.obtenerBicicleteroGestionado();
@@ -68,6 +73,7 @@ class _VistaInicioGuardiaState extends ConsumerState<VistaInicioGuardia>
   }
 
   void _refrescarEnSilencio() {
+    ref.invalidate(estadoMovimientoPropioProvider);
     setState(() {
       futuroBicicletero = vm.obtenerBicicleteroGestionado();
       futuroBicicleteros = vm.listarBicicleteros();
@@ -75,6 +81,7 @@ class _VistaInicioGuardiaState extends ConsumerState<VistaInicioGuardia>
   }
 
   void _alCambiarBicicletero() {
+    ref.invalidate(estadoMovimientoPropioProvider);
     setState(() {
       futuroBicicletero = vm.obtenerBicicleteroGestionado();
     });
@@ -161,6 +168,9 @@ class _VistaInicioGuardiaState extends ConsumerState<VistaInicioGuardia>
                         onCambiado: _alCambiarBicicletero,
                       ),
                       const SizedBox(height: 10),
+                      FranjaMovimientoPropio(
+                        onAbrirMisBicicletas: widget.onAbrirMisBicicletas,
+                      ),
                       TarjetaAccion(
                         icono: Icons.qr_code_scanner,
                         titulo: 'Escanear QR temporal',
