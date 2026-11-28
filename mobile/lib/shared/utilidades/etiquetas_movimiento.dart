@@ -31,6 +31,16 @@ String etiquetaOrigenMovimientoFiltro(String origen) {
     'TODOS' => 'Todos los orígenes',
     'QR' => 'QR',
     'MANUAL' => 'Manual',
+    'AUTORREGISTRO' => 'Autorregistro',
     _ => origen,
   };
+}
+
+String etiquetaMetodoMovimiento({
+  required String origen,
+  required bool autorregistro,
+}) {
+  return etiquetaOrigenMovimientoFiltro(
+    autorregistro ? 'AUTORREGISTRO' : origen,
+  );
 }
