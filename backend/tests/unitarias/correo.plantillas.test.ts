@@ -233,6 +233,26 @@ describe('plantillas de correo', () => {
     expect(crearCorreoCuentaActivada('Ana').texto).toContain('usuario');
   });
 
+  it('el correo de movimiento indica el autorregistro con la misma estructura', () => {
+    const datos = {
+      nombre: 'Gabriel',
+      tipo: 'INGRESO',
+      estado: 'CONFIRMADO',
+      bicicleta: 'Urbana azul',
+      bicicletero: 'Biblioteca Central',
+      guardia: 'Gabriel',
+      fecha
+    };
+    const manual = crearCorreoMovimiento({ ...datos, origen: 'MANUAL' });
+    const propio = crearCorreoMovimiento({ ...datos, origen: 'AUTORREGISTRO' });
+
+    esCorreoCompleto(propio);
+    expect(propio.asunto).toBe(manual.asunto);
+    expect(propio.texto).toContain('Registramos un ingreso por autorregistro confirmado');
+    expect(propio.html).toContain('<strong>Origen:</strong> por autorregistro');
+    expect(propio.texto.replace(/por autorregistro/g, 'manual')).toBe(manual.texto);
+  });
+
   it('el correo de movimiento denegado incluye el motivo escapado', () => {
     const correo = crearCorreoMovimiento({
       nombre: 'Ana',
