@@ -90,8 +90,8 @@ Convenciones de interfaz:
 13. Guardia y central reciben alertas y notificaciones dentro de la aplicacion.
 14. Central y administrador revisan historial, tablero, solicitudes y operaciones por guardia.
 15. Administrador puede gestionar usuarios, roles, estado de cuenta y verificacion de correo.
-16. Separacion de funciones: el administrador central y el administrador no validan, rechazan ni registran a mano movimientos de su propia bicicleta. El guardia si registra el ingreso y el retiro de la suya, pero solo en el bicicletero de su turno, como cualquier otra operacion. El servidor lo controla con `impedirAutovalidacion` (`acceso.reglas.ts`), segun el rol de quien valida, al escanear el QR, al confirmarlo o denegarlo, en la busqueda y el registro manual y otra vez en `registrarMovimiento`, el punto unico donde se guarda cada movimiento, y responde 403.
-17. Roles jerarquicos (RBAC): guardia, central y administrador tambien son usuarios. Registran sus bicicletas, generan su QR, ven sus propios movimientos, piden atencion y reportan incidencias. En la app lo hacen desde Mi cuenta > Mi bicicleta; la barra de cada rol muestra solo su trabajo, con cinco destinos como maximo y Validar al centro para guardia y administrador. Los roles autorizados estan en `usuarios/permisos-rol.ts` (`rolesConFuncionesDeUsuario` y `rolesQueValidanAccesos`). Validan accesos solo guardia y administrador; central supervisa sin validar. Como cada bicicletero tiene un solo guardia, el guardia registra el ingreso y el retiro de su propia bicicleta en el bicicletero de su turno desde Validar > Manual; tambien puede validarla otro guardia o el administrador.
+16. Separacion de funciones: el administrador central y el administrador no validan, rechazan ni registran a mano movimientos de su propia bicicleta. El guardia si registra el ingreso y el retiro de la suya, pero solo en el bicicletero de su turno, como cualquier otra operacion. El servidor lo controla con `impedirAutovalidacion` (`acceso.reglas.ts`), segun el rol de quien valida, al escanear el QR, al confirmarlo o denegarlo, en la busqueda y el registro manual y otra vez en `registrarMovimiento`, el punto unico donde se guarda cada movimiento, y responde 403. Cada movimiento en que la persona de la bicicleta y quien lo valida son la misma se marca como autorregistro (`historial/autorregistro.ts`): la API lo entrega en el campo `autorregistro`, el historial lo filtra con `origen=AUTORREGISTRO` y el Excel y el PDF lo muestran en su propia columna o metodo, sin columnas nuevas en la base de datos.
+17. Roles jerarquicos (RBAC): guardia, central y administrador tambien son usuarios. Registran sus bicicletas, generan su QR, ven sus propios movimientos, piden atencion y reportan incidencias. En la app lo hacen desde Mi cuenta > Mi bicicleta; la barra de cada rol muestra solo su trabajo, con cinco destinos como maximo y Validar al centro para guardia y administrador. Los roles autorizados estan en `usuarios/permisos-rol.ts` (`rolesConFuncionesDeUsuario` y `rolesQueValidanAccesos`). Validan accesos solo guardia y administrador; central supervisa sin validar. Como cada bicicletero tiene un solo guardia, el guardia registra el ingreso y el retiro de su propia bicicleta en el bicicletero de su turno desde la franja Mi bicicleta de Inicio, bajo el selector de bicicletero, sin escribir su RUT ni su correo (`POST /accesos/propio`, que toma la identidad de la sesion). Validar > Manual sigue aceptando su propia bicicleta, y tambien puede validarla otro guardia o el administrador. Central y administrador ven en esa misma franja, bajo el encabezado de su tablero, si su bicicleta esta dentro o fuera y en que bicicletero. La franja aparece solo si tienen una bicicleta registrada y se muestra plegada con el estado; al desplegarla indica que hacer y ofrece las acciones: Ingresar o Retirar para el guardia, Mi QR para central y administrador, y Mis bicicletas para todos, que queda en Mi cuenta para administrar las bicicletas, igual en todos los roles.
 18. Nadie atiende lo propio: el guardia no puede pedir atencion en el bicicletero que gestiona (403) ni recibe su propia solicitud al tomar un bicicletero, y nadie cambia el estado de una incidencia que reporto (la del administrador la revisa central y viceversa). Como usuario, cualquiera reporta en cualquier bicicletero con su bicicleta o sin bicicleta; asociar la bicicleta de otra persona queda para el personal (el guardia solo en su bicicletero).
 
 ## Endpoints principales
@@ -237,13 +237,21 @@ POST /qr/liberar
 POST /accesos/qr/confirmar
 POST /accesos/qr/denegar
 POST /accesos/manual
+POST /accesos/propio
 ```
 
 `liberar` lo usa el guardia al escanear nuevamente: suelta el QR escaneado para que
 vuelva a quedar disponible. `estado` solo lo consulta el dueño del QR y permite a la
 app recuperar el resultado (escaneado, confirmado, denegado o liberado) si se perdio
 el evento en tiempo real. El resultado de un movimiento por QR o manual se informa
-al usuario por correo.
+al usuario por correo. El autorregistro del guardia tambien genera ese comprobante,
+con la misma estructura y el origen "por autorregistro", como aviso fuera de la app.
+
+`propio` es solo para el guardia y registra su propia bicicleta con la identidad de la
+sesion: recibe unicamente `bicicletaId`, deduce si es ingreso o retiro por el estado
+de la bicicleta y lo registra en el bicicletero de su turno. Responde 404 si la
+bicicleta no es suya y 409 si no tiene turno o si la bicicleta esta en otro
+bicicletero.
 
 Guardias y solicitudes:
 
@@ -354,7 +362,8 @@ Este filtro solo reduce lo visible, nunca lo amplia.
 
 La exportacion esta restringida a ADMIN_CENTRAL y ADMINISTRADOR, y respeta los
 mismos filtros de la consulta (`q`, `periodo`, `desde`, `hasta`, `tipo`, `estado`,
-`bicicleteroId`, `guardiaId`, `origen`, `alcance`).
+`bicicleteroId`, `guardiaId`, `origen`, `alcance`). `origen` acepta `QR`, `MANUAL`,
+`AUTORREGISTRO` y `TODOS`.
 
 Devuelve un `.xlsx` real generado con ExcelJS
 (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), con
