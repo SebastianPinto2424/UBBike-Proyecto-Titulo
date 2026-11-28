@@ -148,6 +148,7 @@ class ControlesFiltrosMovimientos extends StatelessWidget {
               'TODOS': 'Todos',
               'QR': 'QR',
               'MANUAL': 'Manual',
+              'AUTORREGISTRO': 'Autorregistro',
             },
             seleccionado: origen,
             onSeleccion: onOrigen,
