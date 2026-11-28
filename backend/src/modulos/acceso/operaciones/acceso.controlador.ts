@@ -2,6 +2,7 @@ import { SolicitudAutenticada } from '../../../comun/middlewares/autenticacion.m
 import { controladorAsync } from '../../../comun/utilidades/controlador-async';
 import { buscarCoincidenciaGestionManual, registrarGestionManual } from './gestion-manual.servicio';
 import { confirmarQr, denegarQr } from './acceso.servicio';
+import { registrarMovimientoPropio } from './movimiento-propio.servicio';
 
 export const confirmarAccesoQr = controladorAsync<SolicitudAutenticada>(async (req, res) => {
   const movimiento = await confirmarQr({
@@ -48,6 +49,16 @@ export const registrarManual = controladorAsync<SolicitudAutenticada>(async (req
     denegar: req.body.denegar,
     motivo: req.body.motivo,
     comentario: req.body.comentario
+  });
+
+  return res.status(201).json({ movimiento });
+});
+
+export const registrarPropio = controladorAsync<SolicitudAutenticada>(async (req, res) => {
+  const movimiento = await registrarMovimientoPropio({
+    guardiaId: req.usuario!.usuarioId,
+    rol: req.usuario!.rol,
+    bicicletaId: req.body.bicicletaId
   });
 
   return res.status(201).json({ movimiento });
