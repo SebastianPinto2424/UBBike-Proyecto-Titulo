@@ -3,8 +3,11 @@ import { alcancePropio, type AlcanceConsulta } from '../../comun/utilidades/esqu
 import { Prisma } from '../../generated/prisma/client';
 import { listarBicicleteros } from '../bicicleteros/bicicletero.servicio';
 import { RolUsuario } from '../usuarios/rol-usuario';
+import { esAutorregistro } from './autorregistro';
 import * as historialRepositorio from './historial.repositorio';
 import type { MovimientoCompleto } from './historial.repositorio';
+
+export type OrigenFiltroHistorial = 'QR' | 'MANUAL' | 'AUTORREGISTRO' | 'TODOS';
 
 type FiltrosHistorial = {
   usuarioId: string;
@@ -17,7 +20,7 @@ type FiltrosHistorial = {
   estado?: 'CONFIRMADO' | 'DENEGADO' | 'TODOS';
   bicicleteroId?: string;
   guardiaId?: string;
-  origen?: 'QR' | 'MANUAL' | 'TODOS';
+  origen?: OrigenFiltroHistorial;
   alcance?: AlcanceConsulta;
   pagina?: number;
   limite?: number;
@@ -76,6 +79,7 @@ const mapearMovimiento = (movimiento: MovimientoCompleto) => ({
   motivoDenegacion: movimiento.motivoDenegacion,
   comentarioGuardia: movimiento.comentarioGuardia,
   origen: movimiento.origen,
+  autorregistro: esAutorregistro(movimiento),
   creadoEn: movimiento.creadoEn,
   usuario: {
     id: movimiento.usuario.id,
@@ -142,7 +146,9 @@ const construirFiltroMovimientos = (filtros: FiltrosHistorial) => {
     condiciones.push({ estado: filtros.estado });
   }
 
-  if (filtros.origen && filtros.origen !== 'TODOS') {
+  if (filtros.origen === 'AUTORREGISTRO') {
+    condiciones.push(historialRepositorio.condicionAutorregistro());
+  } else if (filtros.origen && filtros.origen !== 'TODOS') {
     condiciones.push({ origen: filtros.origen });
   }
 
