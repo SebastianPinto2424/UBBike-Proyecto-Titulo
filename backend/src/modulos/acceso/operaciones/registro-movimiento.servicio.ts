@@ -7,6 +7,7 @@ import { Prisma } from '../../../generated/prisma/client';
 import { registrarAuditoria } from '../../auditoria/auditoria.servicio';
 import { crearCorreoMovimiento } from '../../correos/operacion.plantillas';
 import { enviarCorreo } from '../../correos/correo.servicio';
+import { esAutorregistro } from '../../historial/autorregistro';
 import { EstadoMovimiento } from '../../historial/estado-movimiento';
 import { TipoMovimiento } from '../../historial/tipo-movimiento';
 import { RolUsuario } from '../../usuarios/rol-usuario';
@@ -201,7 +202,7 @@ const prepararCorreoMovimiento = async (
     nombre: movimientoCompleto.usuario.nombre,
     tipo: movimientoCompleto.tipo,
     estado: movimientoCompleto.estado,
-    origen: movimientoCompleto.origen,
+    origen: esAutorregistro(movimientoCompleto) ? 'AUTORREGISTRO' : movimientoCompleto.origen,
     bicicleta: movimientoCompleto.bicicleta.descripcion,
     marca: movimientoCompleto.bicicleta.marca,
     modelo: movimientoCompleto.bicicleta.modelo,
