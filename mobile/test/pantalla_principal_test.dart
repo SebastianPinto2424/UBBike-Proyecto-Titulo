@@ -34,6 +34,7 @@ Future<ApiFalsa> _montar(
   WidgetTester tester,
   RolUsuario rol, {
   List<Map<String, dynamic>> avisos = const [],
+  List<Map<String, dynamic>> bicicletas = const [],
 }) =>
     montarConApi(
       tester,
@@ -42,6 +43,7 @@ Future<ApiFalsa> _montar(
       rol: rol,
       rutas: {
         ..._rutasBase,
+        'GET /bicicletas': {'bicicletas': bicicletas},
         'GET /notificaciones': {
           'notificaciones': avisos,
           'nextCursor': null,
@@ -125,6 +127,7 @@ void main() {
       expect(_pestanas(tester), ['Mi bicicleta', 'Perfil']);
       expect(find.text('Atención e incidencias'), findsOneWidget);
       expect(find.text('Datos de la cuenta'), findsNothing);
+      expect(find.byKey(const Key('franja-movimiento-propio')), findsNothing);
 
       await tocar(
         tester,
@@ -367,6 +370,105 @@ void main() {
     await _irA(tester, 'Inicio');
     await tocarTexto(tester, 'Gestión manual');
     expect(pestanaActual(), 1);
+  });
+
+  for (final rol in [RolUsuario.adminCentral, RolUsuario.administrador]) {
+    testWidgets('${rol.name} ve su bicicleta en Inicio y abre su QR',
+        (tester) async {
+      await _montar(tester, rol, bicicletas: [
+        {
+          'id': 'b1',
+          'descripcion': 'Bicicleta personal',
+          'activa': true,
+          'dentroBicicletero': true,
+          'bicicleteroActual': {'id': 'r1', 'nombre': 'Biblioteca Central'},
+        },
+      ]);
+
+      expect(find.text('Bicicleta dentro del bicicletero'), findsOneWidget);
+      expect(
+          find.text('Bicicleta personal · Biblioteca Central'), findsOneWidget);
+
+      await tocar(tester, find.byIcon(Icons.expand_more));
+      await tocar(tester, find.byKey(const Key('boton-generar-mi-qr')));
+
+      expect(find.widgetWithText(AppBar, 'Mis bicicletas'), findsOneWidget);
+      expect(find.byType(VistaQrUsuario), findsOneWidget);
+    });
+  }
+
+  for (final rol in [
+    RolUsuario.guardia,
+    RolUsuario.adminCentral,
+    RolUsuario.administrador,
+  ]) {
+    testWidgets('${rol.name} abre Mis bicicletas desde su franja',
+        (tester) async {
+      await _montar(tester, rol, bicicletas: [
+        {
+          'id': 'b1',
+          'descripcion': 'Bicicleta personal',
+          'activa': true,
+          'dentroBicicletero': false,
+          'bicicleteroActual': null,
+        },
+      ]);
+
+      await tocar(tester, find.text('Bicicleta fuera del bicicletero'));
+      await tocar(tester, find.byKey(const Key('boton-mis-bicicletas')));
+
+      expect(find.widgetWithText(AppBar, 'Mis bicicletas'), findsOneWidget);
+      expect(find.byType(VistaQrUsuario), findsNothing);
+    });
+  }
+
+  testWidgets('sin bicicleta el tablero no muestra la tarjeta personal',
+      (tester) async {
+    await _montar(tester, RolUsuario.adminCentral);
+
+    expect(find.byKey(const Key('franja-mi-bicicleta-inicio')), findsNothing);
+  });
+
+  testWidgets('el guardia ve su bicicleta solo en Inicio', (tester) async {
+    await _montar(tester, RolUsuario.guardia, bicicletas: [
+      {
+        'id': 'b1',
+        'descripcion': 'Bicicleta del guardia',
+        'activa': true,
+        'dentroBicicletero': false,
+        'bicicleteroActual': null,
+      },
+    ]);
+
+    expect(find.byKey(const Key('franja-movimiento-propio')), findsOneWidget);
+    expect(find.text('Bicicleta fuera del bicicletero'), findsOneWidget);
+    expect(find.text('Bicicleta del guardia'), findsOneWidget);
+
+    await _irA(tester, 'Mi cuenta');
+    expect(find.byKey(const Key('franja-movimiento-propio')), findsNothing);
+    expect(find.text('Mis bicicletas'), findsOneWidget);
+  });
+
+  testWidgets('la franja abierta se pliega al salir de Inicio y volver',
+      (tester) async {
+    await _montar(tester, RolUsuario.guardia, bicicletas: [
+      {
+        'id': 'b1',
+        'descripcion': 'Bicicleta del guardia',
+        'activa': true,
+        'dentroBicicletero': false,
+        'bicicleteroActual': null,
+      },
+    ]);
+
+    await tocar(tester, find.byIcon(Icons.expand_more));
+    expect(find.byKey(const Key('boton-mis-bicicletas')), findsOneWidget);
+
+    await _irA(tester, 'Mi cuenta');
+    await _irA(tester, 'Inicio');
+
+    expect(find.byKey(const Key('franja-movimiento-propio')), findsOneWidget);
+    expect(find.byKey(const Key('boton-mis-bicicletas')), findsNothing);
   });
 
   testWidgets('tocar un push de movimiento abre el historial del usuario',
