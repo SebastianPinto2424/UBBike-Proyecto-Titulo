@@ -4,11 +4,13 @@ import { SolicitudAutenticada } from '../../comun/middlewares/autenticacion.midd
 import { controladorAsync } from '../../comun/utilidades/controlador-async';
 import type { AlcanceConsulta } from '../../comun/utilidades/esquemas-comunes';
 import { RolUsuario } from '../usuarios/rol-usuario';
+import { esAutorregistro } from './autorregistro';
 import {
   listarMovimientos,
   listarMovimientosParaExportar,
   opcionesHistorial,
-  resumenHistorial
+  resumenHistorial,
+  type OrigenFiltroHistorial
 } from './historial.servicio';
 
 const crearFiltrosHistorial = (req: SolicitudAutenticada, limite: number, pagina: number) => ({
@@ -22,7 +24,7 @@ const crearFiltrosHistorial = (req: SolicitudAutenticada, limite: number, pagina
   estado: req.query.estado as 'CONFIRMADO' | 'DENEGADO' | 'TODOS' | undefined,
   bicicleteroId: req.query.bicicleteroId?.toString(),
   guardiaId: req.query.guardiaId?.toString(),
-  origen: req.query.origen as 'QR' | 'MANUAL' | 'TODOS' | undefined,
+  origen: req.query.origen as OrigenFiltroHistorial | undefined,
   alcance: req.query.alcance as AlcanceConsulta | undefined,
   limite,
   pagina
@@ -55,6 +57,7 @@ const columnasHistorial: Array<{ header: string; key: string; width: number }> =
   { header: 'Tipo', key: 'tipo', width: 12 },
   { header: 'Estado', key: 'estado', width: 14 },
   { header: 'Origen', key: 'origen', width: 12 },
+  { header: 'Autorregistro', key: 'autorregistro', width: 14 },
   { header: 'Fecha Movimiento', key: 'creadoEn', width: 20 },
 
   { header: 'Usuario Nombre', key: 'usuarioNombre', width: 28 },
@@ -114,6 +117,7 @@ export const exportarExcel = controladorAsync<SolicitudAutenticada>(async (req, 
       tipo: movimiento.tipo,
       estado: movimiento.estado,
       origen: movimiento.origen,
+      autorregistro: siNo(esAutorregistro(movimiento)),
       creadoEn: movimiento.creadoEn,
 
       usuarioNombre: movimiento.usuario.nombre,
