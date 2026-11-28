@@ -6,6 +6,7 @@ import 'package:ubbike/features/historial/presentation/exportacion_reporte.dart'
 MovimientoApp _movimiento({
   String? marca,
   String? guardiaCorreo = 'guardia@ubiobio.cl',
+  bool autorregistro = false,
 }) =>
     MovimientoApp(
       id: 'mov-1',
@@ -25,6 +26,7 @@ MovimientoApp _movimiento({
       bicicleteroNombre: 'Bicicletero cercano a la FACE',
       guardiaNombre: 'Valentina Antonia Soto Riquelme',
       guardiaCorreo: guardiaCorreo,
+      autorregistro: autorregistro,
     );
 
 void main() {
@@ -66,6 +68,16 @@ void main() {
     ]) {
       expect(encabezadosReporte, contains(titulo));
     }
+  });
+
+  test('el método distingue el autorregistro del guardia', () {
+    final metodo = encabezadosReporte.indexOf('Método');
+
+    expect(filaReporte(_movimiento(marca: 'Oxford'))[metodo], 'QR');
+    expect(
+      filaReporte(_movimiento(marca: 'Oxford', autorregistro: true))[metodo],
+      'Autorregistro',
+    );
   });
 
   test('entra en A4: no más de 14 columnas', () {
