@@ -29,6 +29,13 @@ export const esquemaDenegarQr = Joi.object({
   bicicleteroId: Joi.string().uuid().optional()
 });
 
+export const esquemaMovimientoPropio = Joi.object({
+  bicicletaId: Joi.string().uuid().required().messages({
+    'any.required': 'Debes indicar tu bicicleta',
+    'string.guid': 'La bicicleta indicada no es válida'
+  })
+});
+
 export const esquemaBuscarGestionManual = Joi.object({
   correo: Joi.string().trim().lowercase().max(160),
   rut: Joi.string().trim().max(20)
