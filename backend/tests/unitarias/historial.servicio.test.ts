@@ -9,7 +9,8 @@ jest.mock('../../src/modulos/historial/historial.repositorio', () => ({
   buscarNombresUsuarios: jest.fn(),
   buscarNombresBicicleteros: jest.fn(),
   contarPendientesOperativos: jest.fn(),
-  listarGuardiasActivos: jest.fn()
+  listarGuardiasActivos: jest.fn(),
+  condicionAutorregistro: jest.fn()
 }));
 
 jest.mock('../../src/modulos/bicicleteros/bicicletero.servicio', () => ({
@@ -35,6 +36,8 @@ const movimiento = {
   comentarioGuardia: null,
   origen: 'QR',
   creadoEn: new Date('2026-10-20T10:00:00Z'),
+  usuarioId: 'u1',
+  validadoPorGuardiaId: 'g1',
   usuario: {
     id: 'u1',
     nombre: 'Ana Rojas',
@@ -119,6 +122,26 @@ describe('listarMovimientos', () => {
       { origen: 'MANUAL' },
       { bicicleteroId: 'r1' }
     ]);
+  });
+
+  it('filtra los autorregistros comparando a la persona con quien valido', async () => {
+    const condicion = { validadoPorGuardiaId: { equals: 'usuarioId' } };
+    repo.condicionAutorregistro.mockReturnValue(condicion as never);
+
+    await listarMovimientos({ usuarioId: 'a1', rol: 'ADMINISTRADOR', origen: 'AUTORREGISTRO' });
+
+    expect(whereUsado()).toEqual({ AND: [condicion] });
+  });
+
+  it('marca como autorregistro solo el movimiento validado por su propio dueño', async () => {
+    repo.buscarMovimientos.mockResolvedValue([
+      movimiento,
+      { ...movimiento, id: 'm2', validadoPorGuardiaId: 'u1' }
+    ] as never);
+
+    const resultado = await listarMovimientos({ usuarioId: 'a1', rol: 'ADMINISTRADOR' });
+
+    expect(resultado.datos.map((dato) => dato.autorregistro)).toEqual([false, true]);
   });
 
   it('ignora los filtros TODOS', async () => {
