@@ -63,6 +63,16 @@ class AccesoApi {
     );
   }
 
+  Future<MovimientoApp> registrarMovimientoPropio(String bicicletaId) async {
+    final respuesta = await cliente.post(
+      '/accesos/propio',
+      body: {'bicicletaId': bicicletaId},
+    );
+    return MovimientoApp.desdeJson(
+      respuesta['movimiento'] as Map<String, dynamic>,
+    );
+  }
+
   Future<MovimientoApp> registrarManual(
     SolicitudRegistroManual solicitud,
   ) async {
