@@ -1,4 +1,5 @@
 import { Prisma } from '../../../generated/prisma/client';
+import { esAutorregistro } from '../../historial/autorregistro';
 
 export const includeMovimientoCompleto = {
   usuario: true,
@@ -18,6 +19,7 @@ export const mapearMovimiento = (movimiento: MovimientoCompleto) => ({
   motivoDenegacion: movimiento.motivoDenegacion,
   comentarioGuardia: movimiento.comentarioGuardia,
   origen: movimiento.origen,
+  autorregistro: esAutorregistro(movimiento),
   creadoEn: movimiento.creadoEn,
   usuario: {
     id: movimiento.usuario.id,
