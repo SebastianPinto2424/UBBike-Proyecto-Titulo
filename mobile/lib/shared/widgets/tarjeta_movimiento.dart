@@ -122,7 +122,10 @@ class TarjetaMovimientoCentral extends StatelessWidget {
             ),
             FilaDato(
               etiqueta: 'Método',
-              valor: etiquetaOrigenMovimientoFiltro(movimiento.origen),
+              valor: etiquetaMetodoMovimiento(
+                origen: movimiento.origen,
+                autorregistro: movimiento.autorregistro,
+              ),
             ),
             if (motivo != null && motivo.isNotEmpty)
               FilaDato(
