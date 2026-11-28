@@ -13,6 +13,10 @@ export type MovimientoCompleto = Prisma.MovimientoGetPayload<{
   include: typeof includeMovimientoCompleto;
 }>;
 
+export const condicionAutorregistro = (): Prisma.MovimientoWhereInput => ({
+  validadoPorGuardiaId: { equals: prisma.movimiento.fields.usuarioId }
+});
+
 export const buscarMovimientos = (where: Prisma.MovimientoWhereInput, take: number, skip: number) =>
   prisma.movimiento.findMany({
     where,
