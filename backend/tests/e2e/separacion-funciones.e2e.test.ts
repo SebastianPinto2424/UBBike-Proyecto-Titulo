@@ -287,6 +287,126 @@ describe('separación de funciones: solo el guardia registra su propia bicicleta
     ).toBe(false);
   });
 
+  it('el guardia registra su bicicleta desde Mi cuenta sin escribir sus datos y queda como autorregistro', async () => {
+    const guardia = await crearUsuario(
+      RolUsuario.GUARDIA,
+      'guardia.autorregistro@gmail.com',
+      '11.111.111-1'
+    );
+    const [estudiante, administrador] = await Promise.all([
+      crearUsuario(RolUsuario.ESTUDIANTE, 'estudiante.pruebas@alumnos.ubiobio.cl', '12.345.678-5'),
+      crearUsuario(RolUsuario.ADMINISTRADOR, 'admin.autorregistro@ubiobio.cl', '22.222.222-2')
+    ]);
+    const [propio, otro] = await Promise.all([
+      prisma.bicicletero.create({
+        data: { nombre: 'Rack del turno', ubicacion: 'Laboratorio aislado', capacidad: 5 }
+      }),
+      prisma.bicicletero.create({
+        data: { nombre: 'Rack de otro sector', ubicacion: 'Laboratorio aislado', capacidad: 5 }
+      })
+    ]);
+    const [bicicleta, bicicletaEnOtroSector, bicicletaEstudiante] = await Promise.all([
+      prisma.bicicleta.create({
+        data: { usuarioId: guardia.id, descripcion: 'Bicicleta del guardia', activa: true }
+      }),
+      prisma.bicicleta.create({
+        data: {
+          usuarioId: guardia.id,
+          descripcion: 'Segunda bicicleta del guardia',
+          dentroBicicletero: true,
+          bicicleteroActualId: otro.id
+        }
+      }),
+      prisma.bicicleta.create({
+        data: { usuarioId: estudiante.id, descripcion: 'Bicicleta del estudiante', activa: true }
+      })
+    ]);
+
+    const registrarPropia = (persona: typeof guardia, bicicletaId: string) =>
+      request(aplicacion)
+        .post('/accesos/propio')
+        .set('Authorization', sesion(persona))
+        .send({ bicicletaId });
+
+    expect((await registrarPropia(estudiante, bicicletaEstudiante.id)).status).toBe(403);
+    const administradorPropio = await registrarPropia(administrador, bicicleta.id);
+    expect(administradorPropio.status).toBe(403);
+    expect(administradorPropio.body.message).toBe(
+      'No puedes registrar ni validar movimientos de tu propia bicicleta. Pídeselo a un guardia.'
+    );
+
+    const sinTurno = await registrarPropia(guardia, bicicleta.id);
+    expect(sinTurno.status).toBe(409);
+    expect(sinTurno.body.message).toBe(
+      'Inicia tu turno seleccionando un bicicletero para registrar tu bicicleta'
+    );
+
+    await request(aplicacion)
+      .patch('/guardias/me/bicicletero')
+      .set('Authorization', sesion(guardia))
+      .send({ bicicleteroId: propio.id })
+      .expect(200);
+
+    expect((await registrarPropia(guardia, bicicletaEstudiante.id)).status).toBe(404);
+
+    const retiroEnOtroSector = await registrarPropia(guardia, bicicletaEnOtroSector.id);
+    expect(retiroEnOtroSector.status).toBe(409);
+    expect(retiroEnOtroSector.body.message).toContain('Rack de otro sector');
+
+    const ingreso = await registrarPropia(guardia, bicicleta.id);
+    expect(ingreso.status).toBe(201);
+    expect(ingreso.body.movimiento).toMatchObject({
+      tipo: 'INGRESO',
+      estado: 'CONFIRMADO',
+      origen: 'MANUAL',
+      autorregistro: true,
+      bicicletero: { id: propio.id }
+    });
+
+    const ingresoEstudiante = await request(aplicacion)
+      .post('/accesos/manual')
+      .set('Authorization', sesion(guardia))
+      .send({ correo: estudiante.correo, bicicletaId: bicicletaEstudiante.id, tipo: 'INGRESO' });
+    expect(ingresoEstudiante.status).toBe(201);
+    expect(ingresoEstudiante.body.movimiento.autorregistro).toBe(false);
+
+    const retiro = await registrarPropia(guardia, bicicleta.id);
+    expect(retiro.status).toBe(201);
+    expect(retiro.body.movimiento).toMatchObject({ tipo: 'RETIRO', autorregistro: true });
+
+    const historial = (origen: string) =>
+      request(aplicacion)
+        .get('/historial')
+        .query({ origen })
+        .set('Authorization', sesion(administrador));
+
+    const autorregistros = await historial('AUTORREGISTRO');
+    expect(autorregistros.status).toBe(200);
+    expect(
+      autorregistros.body.datos.map((m: { tipo: string; usuario: { id: string } }) => [
+        m.tipo,
+        m.usuario.id
+      ])
+    ).toEqual([
+      ['RETIRO', guardia.id],
+      ['INGRESO', guardia.id]
+    ]);
+    expect((await historial('MANUAL')).body.metadatos.total).toBe(3);
+
+    const correosPara = async (correo: string) =>
+      (
+        await prisma.entregaPendiente.findMany({
+          where: { tipo: 'CORREO', datos: { path: ['para'], equals: correo } }
+        })
+      ).map((entrega) => (entrega.datos as { texto: string }).texto);
+    const correosGuardia = await correosPara(guardia.correo);
+    expect(correosGuardia).toHaveLength(2);
+    expect(correosGuardia.every((texto) => texto.includes('por autorregistro'))).toBe(true);
+    const correosEstudiante = await correosPara(estudiante.correo);
+    expect(correosEstudiante).toHaveLength(1);
+    expect(correosEstudiante[0]).toContain('ingreso manual confirmado');
+  });
+
   it('el personal pide atención y reporta incidencias, pero nunca atiende lo propio', async () => {
     const guardia = await crearUsuario(
       RolUsuario.GUARDIA,
