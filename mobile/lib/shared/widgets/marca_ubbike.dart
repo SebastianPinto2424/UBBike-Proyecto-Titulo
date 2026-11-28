@@ -1,6 +1,35 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
+
+const imagenLogoUbbike =
+    AssetImage('assets/imagenes/ubbike-logo-transparente.png');
+
+Future<void> precargarLogoUbbike() {
+  final completador = Completer<void>();
+  final flujo = imagenLogoUbbike.resolve(ImageConfiguration.empty);
+  late final ImageStreamListener oyente;
+  void terminar() {
+    if (!completador.isCompleted) {
+      completador.complete();
+    }
+    flujo.removeListener(oyente);
+  }
+
+  oyente = ImageStreamListener(
+    (imagen, _) {
+      imagen.dispose();
+      terminar();
+    },
+    onError: (_, __) => terminar(),
+  );
+  flujo.addListener(oyente);
+  return completador.future.timeout(_esperaMaximaLogo, onTimeout: terminar);
+}
+
+const _esperaMaximaLogo = Duration(seconds: 2);
 
 class MarcaUbbike extends StatelessWidget {
   const MarcaUbbike({
@@ -19,8 +48,8 @@ class MarcaUbbike extends StatelessWidget {
     final altoLogo = alto ?? (compacta ? 34.0 : 68.0);
     final anchoLogo =
         alto != null ? alto! * (224.0 / 68.0) : (compacta ? 128.0 : 224.0);
-    final logo = Image.asset(
-      'assets/imagenes/ubbike-logo-transparente.png',
+    final logo = Image(
+      image: imagenLogoUbbike,
       semanticLabel: 'Logo UBBike',
       height: altoLogo,
       width: anchoLogo,
