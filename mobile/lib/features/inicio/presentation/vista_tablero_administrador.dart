@@ -12,7 +12,9 @@ import 'package:ubbike/shared/widgets/panel_operativo_widgets.dart';
 import 'package:ubbike/shared/widgets/atencion_operativa_widgets.dart';
 import 'package:ubbike/shared/widgets/bicicleteros_operativos_widgets.dart';
 import 'package:ubbike/shared/widgets/actividad_operativa_widgets.dart';
+import 'package:ubbike/features/inicio/application/mi_bicicleta_inicio_vm.dart';
 import 'package:ubbike/features/inicio/presentation/resumen_guardias_en_turno.dart';
+import 'package:ubbike/features/inicio/presentation/franja_mi_bicicleta_inicio.dart';
 
 class VistaTableroAdministrador extends ConsumerWidget {
   const VistaTableroAdministrador({
@@ -23,6 +25,8 @@ class VistaTableroAdministrador extends ConsumerWidget {
     this.onAbrirIncidencias,
     this.onAbrirUsuarios,
     this.onAbrirBicicleteros,
+    this.onAbrirMiQr,
+    this.onAbrirMisBicicletas,
   });
 
   final VoidCallback? onAbrirMovimientos;
@@ -31,6 +35,8 @@ class VistaTableroAdministrador extends ConsumerWidget {
   final VoidCallback? onAbrirIncidencias;
   final VoidCallback? onAbrirUsuarios;
   final VoidCallback? onAbrirBicicleteros;
+  final VoidCallback? onAbrirMiQr;
+  final VoidCallback? onAbrirMisBicicletas;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,7 +46,10 @@ class VistaTableroAdministrador extends ConsumerWidget {
     final datos = estado.valueOrNull;
 
     return RefreshIndicator(
-      onRefresh: vm.refrescar,
+      onRefresh: () async {
+        ref.invalidate(miBicicletaInicioProvider);
+        await vm.refrescar();
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
@@ -67,79 +76,89 @@ class VistaTableroAdministrador extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 940),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                child: Builder(
-                  builder: (context) {
-                    if (datos == null) {
-                      if (estado.isLoading) {
-                        return PanelTableroOperativoCargando(
-                          periodo: periodo,
-                          onPeriodo: vm.cambiarPeriodo,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FranjaMiBicicletaInicio(
+                      onGenerarQr: onAbrirMiQr,
+                      onAbrirMisBicicletas: onAbrirMisBicicletas,
+                    ),
+                    Builder(
+                      builder: (context) {
+                        if (datos == null) {
+                          if (estado.isLoading) {
+                            return PanelTableroOperativoCargando(
+                              periodo: periodo,
+                              onPeriodo: vm.cambiarPeriodo,
+                            );
+                          }
+                          return TarjetaAccion(
+                            icono: Icons.error_outline,
+                            titulo: 'No se pudo cargar el tablero',
+                            detalle: 'Toca para reintentar.',
+                            color: ColoresUbb.rojoInstitucional,
+                            onTap: vm.refrescar,
+                          );
+                        }
+
+                        final central = datos.central;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PanelAtencionOperativa(
+                              datos: central,
+                              onAbrirMovimientos: onAbrirMovimientos,
+                              onAbrirGuardias: onAbrirGuardias,
+                              onAbrirSolicitudes: onAbrirSolicitudes,
+                              onAbrirIncidencias: onAbrirIncidencias,
+                            ),
+                            const SizedBox(height: 16),
+                            _ResumenUsuariosAdmin(
+                              datos: datos,
+                              onVerUsuarios: onAbrirUsuarios,
+                            ),
+                            const SizedBox(height: 16),
+                            EstadoBicicleterosOperativo(
+                              bicicleteros: central.bicicleteros,
+                              onVerDetalle: onAbrirBicicleteros,
+                            ),
+                            const SizedBox(height: 16),
+                            ResumenGuardiasEnTurno(
+                              bicicleteros: central.bicicleteros,
+                              onGestionar: onAbrirGuardias,
+                            ),
+                            const SizedBox(height: 16),
+                            EstadoCampusOperativo(datos: central),
+                            const SizedBox(height: 14),
+                            const TituloApartado(titulo: 'Resumen operacional'),
+                            const SizedBox(height: 8),
+                            SelectorPeriodoTablero(
+                              seleccionado: periodo,
+                              onChange: vm.cambiarPeriodo,
+                            ),
+                            const SizedBox(height: 12),
+                            MetricasTableroOperativo(datos: central),
+                            const SizedBox(height: 10),
+                            TarjetaTasaExito(
+                              confirmados: central.resumen.confirmados,
+                              denegados: central.resumen.denegados,
+                              total: central.resumen.totalMovimientos,
+                            ),
+                            CanalesValidacionOperativo(
+                                resumen: central.resumen),
+                            const SizedBox(height: 16),
+                            ActividadPeriodoOperativo(resumen: central.resumen),
+                            const SizedBox(height: 16),
+                            ActividadRecienteOperativo(
+                              movimientos: central.movimientosRecientes,
+                              onVerMovimientos: onAbrirMovimientos,
+                            ),
+                          ],
                         );
-                      }
-                      return TarjetaAccion(
-                        icono: Icons.error_outline,
-                        titulo: 'No se pudo cargar el tablero',
-                        detalle: 'Toca para reintentar.',
-                        color: ColoresUbb.rojoInstitucional,
-                        onTap: vm.refrescar,
-                      );
-                    }
-
-                    final central = datos.central;
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        PanelAtencionOperativa(
-                          datos: central,
-                          onAbrirMovimientos: onAbrirMovimientos,
-                          onAbrirGuardias: onAbrirGuardias,
-                          onAbrirSolicitudes: onAbrirSolicitudes,
-                          onAbrirIncidencias: onAbrirIncidencias,
-                        ),
-                        const SizedBox(height: 16),
-                        _ResumenUsuariosAdmin(
-                          datos: datos,
-                          onVerUsuarios: onAbrirUsuarios,
-                        ),
-                        const SizedBox(height: 16),
-                        EstadoBicicleterosOperativo(
-                          bicicleteros: central.bicicleteros,
-                          onVerDetalle: onAbrirBicicleteros,
-                        ),
-                        const SizedBox(height: 16),
-                        ResumenGuardiasEnTurno(
-                          bicicleteros: central.bicicleteros,
-                          onGestionar: onAbrirGuardias,
-                        ),
-                        const SizedBox(height: 16),
-                        EstadoCampusOperativo(datos: central),
-                        const SizedBox(height: 14),
-                        const TituloApartado(titulo: 'Resumen operacional'),
-                        const SizedBox(height: 8),
-                        SelectorPeriodoTablero(
-                          seleccionado: periodo,
-                          onChange: vm.cambiarPeriodo,
-                        ),
-                        const SizedBox(height: 12),
-                        MetricasTableroOperativo(datos: central),
-                        const SizedBox(height: 10),
-                        TarjetaTasaExito(
-                          confirmados: central.resumen.confirmados,
-                          denegados: central.resumen.denegados,
-                          total: central.resumen.totalMovimientos,
-                        ),
-                        CanalesValidacionOperativo(resumen: central.resumen),
-                        const SizedBox(height: 16),
-                        ActividadPeriodoOperativo(resumen: central.resumen),
-                        const SizedBox(height: 16),
-                        ActividadRecienteOperativo(
-                          movimientos: central.movimientosRecientes,
-                          onVerMovimientos: onAbrirMovimientos,
-                        ),
-                      ],
-                    );
-                  },
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
