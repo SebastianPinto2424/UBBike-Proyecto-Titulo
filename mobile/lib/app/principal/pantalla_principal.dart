@@ -386,6 +386,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
       return [
         VistaInicioGuardia(
           onAbrirIngreso: _abrirIngresoGuardia,
+          onAbrirMisBicicletas: () => abrirBicicletasPersonales(context),
         ),
         const VistaMovimientosCentral(),
         VistaIngresoGuardia(
@@ -408,6 +409,9 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
           onAbrirGuardias: () => _seleccionarIndice(2),
           onAbrirSolicitudes: () => _abrirDestinoSoporte(rol, pestana: 0),
           onAbrirIncidencias: () => _abrirDestinoSoporte(rol, pestana: 1),
+          onAbrirMiQr: () =>
+              abrirBicicletasPersonales(context, pestana: pestanaQrPersonal),
+          onAbrirMisBicicletas: () => abrirBicicletasPersonales(context),
         ),
         const VistaMovimientosCentral(),
         const VistaGuardias(),
@@ -437,6 +441,9 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
             'Bicicleteros',
             const VistaGestionBicicleteros(),
           ),
+          onAbrirMiQr: () =>
+              abrirBicicletasPersonales(context, pestana: pestanaQrPersonal),
+          onAbrirMisBicicletas: () => abrirBicicletasPersonales(context),
         ),
         VistaSoporteAdministrador(
           key: ValueKey('soporte-admin-$tabSoporte-$navegacionesSoporte'),
