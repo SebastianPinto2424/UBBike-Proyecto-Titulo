@@ -30,6 +30,9 @@ class AccesoRepositorio {
 
   Future<MovimientoApp> registrarManual(SolicitudRegistroManual solicitud) =>
       _api.registrarManual(solicitud);
+
+  Future<MovimientoApp> registrarMovimientoPropio(String bicicletaId) =>
+      _api.registrarMovimientoPropio(bicicletaId);
 }
 
 final accesoRepositorioProvider = Provider<AccesoRepositorio>((ref) {
