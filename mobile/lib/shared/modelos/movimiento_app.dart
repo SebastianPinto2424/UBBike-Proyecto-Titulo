@@ -20,6 +20,7 @@ class MovimientoApp {
     this.guardiaCorreo,
     this.motivoDenegacion,
     this.comentarioGuardia,
+    this.autorregistro = false,
   });
 
   final String id;
@@ -42,6 +43,7 @@ class MovimientoApp {
   final String? guardiaCorreo;
   final String? motivoDenegacion;
   final String? comentarioGuardia;
+  final bool autorregistro;
 
   factory MovimientoApp.desdeJson(Map<String, dynamic> json) {
     final usuario = json['usuario'] as Map<String, dynamic>;
@@ -70,6 +72,7 @@ class MovimientoApp {
       guardiaCorreo: guardia['correo'] as String?,
       motivoDenegacion: json['motivoDenegacion'] as String?,
       comentarioGuardia: json['comentarioGuardia'] as String?,
+      autorregistro: json['autorregistro'] as bool? ?? false,
     );
   }
 }
