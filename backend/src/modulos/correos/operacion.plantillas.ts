@@ -25,8 +25,15 @@ const etiquetaMovimiento = (tipo: string) => (tipo === 'INGRESO' ? 'Ingreso' : '
 const etiquetaEstadoMovimiento = (estado: string) =>
   estado === 'CONFIRMADO' ? 'confirmado' : 'denegado';
 
-const etiquetaOrigenMovimiento = (origen: string) =>
-  origen === 'MANUAL' ? 'manual' : 'por código QR';
+const etiquetaOrigenMovimiento = (origen: string) => {
+  if (origen === 'MANUAL') {
+    return 'manual';
+  }
+  if (origen === 'AUTORREGISTRO') {
+    return 'por autorregistro';
+  }
+  return 'por código QR';
+};
 
 export const crearCorreoMovimiento = (datos: DatosCorreoMovimiento) => {
   const tipo = etiquetaMovimiento(datos.tipo);
