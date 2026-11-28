@@ -10,6 +10,7 @@ import 'package:ubbike/features/qr/presentation/vista_qr_usuario.dart';
 import 'package:ubbike/shared/widgets/tarjeta_accion.dart';
 import 'package:ubbike/shared/widgets/vista_con_pestanas.dart';
 
+const pestanaQrPersonal = 1;
 const pestanaMovimientosPersonales = 2;
 
 void abrirBicicletasPersonales(BuildContext context, {int pestana = 0}) {
