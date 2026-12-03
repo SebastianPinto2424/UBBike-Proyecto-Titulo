@@ -28,6 +28,8 @@ class VistaIncidencias extends ConsumerStatefulWidget {
     this.gestionGuardia = false,
     this.gestionCentral = false,
     this.soloPropias = false,
+    this.permitirRegistrar = true,
+    this.titulo = 'Incidencias reportadas',
   });
 
   final bool mostrarReportante;
@@ -36,6 +38,8 @@ class VistaIncidencias extends ConsumerStatefulWidget {
   final bool gestionGuardia;
   final bool gestionCentral;
   final bool soloPropias;
+  final bool permitirRegistrar;
+  final String titulo;
 
   @override
   ConsumerState<VistaIncidencias> createState() => _VistaIncidenciasState();
@@ -74,7 +78,9 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
   }
 
   Future<void> _retomarBorrador() async {
-    if (!await existeBorradorIncidencia() || !mounted) {
+    if (!widget.permitirRegistrar ||
+        !await existeBorradorIncidencia() ||
+        !mounted) {
       return;
     }
     try {
@@ -236,8 +242,8 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
     });
     final estadoIncidencias = ref.watch(_vmProvider);
     final filtros = ref.watch(_filtrosProvider);
-    final datosFormulario =
-        ref.watch(datosFormularioIncidenciaProvider(_argsFormulario));
+    final cargandoFormulario = widget.permitirRegistrar &&
+        ref.watch(datosFormularioIncidenciaProvider(_argsFormulario)).isLoading;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -252,7 +258,10 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
             onEstado: vm.cambiarEstado,
             onTipo: vm.cambiarTipo,
             onBuscar: _programarBusqueda,
-            onRegistrar: datosFormulario.isLoading ? null : _abrirFormulario,
+            titulo: widget.titulo,
+            onRegistrar: widget.permitirRegistrar && !cargandoFormulario
+                ? _abrirFormulario
+                : null,
           ),
         ],
         contenido: _contenidoIncidencias(estadoIncidencias),
