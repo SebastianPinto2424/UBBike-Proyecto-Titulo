@@ -61,6 +61,7 @@ Future<ApiFalsa> _montarCentral(
         mostrarReportante: true,
         puedeGestionar: true,
         gestionCentral: true,
+        permitirRegistrar: false,
       ),
       rol: RolUsuario.adminCentral,
       rutas: {
@@ -191,6 +192,15 @@ void main() {
     await tocarTexto(tester, 'Registrar');
 
     expect(find.text('Biblioteca Central'), findsWidgets);
+  });
+
+  testWidgets('la gestión central no ofrece registrar incidencias',
+      (tester) async {
+    final api = await _montarCentral(tester);
+
+    expect(find.text('Incidencias reportadas'), findsOneWidget);
+    expect(find.text('Registrar'), findsNothing);
+    expect(api.llamadas, isNot(contains('GET /bicicleteros')));
   });
 
   testWidgets('central pasa una incidencia a revisión', (tester) async {
