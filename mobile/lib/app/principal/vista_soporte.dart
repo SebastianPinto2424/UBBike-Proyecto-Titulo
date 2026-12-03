@@ -28,6 +28,7 @@ class VistaSoporteUsuario extends StatelessWidget {
           puedeGestionar: false,
           permitirBicicletaPropia: true,
           soloPropias: true,
+          titulo: 'Mis incidencias',
         ),
       ],
     );
@@ -53,6 +54,7 @@ class VistaSoporteGuardia extends StatelessWidget {
           mostrarReportante: true,
           puedeGestionar: false,
           gestionGuardia: true,
+          titulo: 'Incidencias de mi bicicletero',
         ),
       ],
     );
@@ -78,6 +80,7 @@ class VistaSoporteCentral extends StatelessWidget {
           mostrarReportante: true,
           puedeGestionar: true,
           gestionCentral: true,
+          permitirRegistrar: false,
         ),
       ],
     );
@@ -124,6 +127,7 @@ class VistaSoporteAdministrador extends StatelessWidget {
           mostrarReportante: true,
           puedeGestionar: true,
           gestionCentral: true,
+          permitirRegistrar: false,
         ),
       ],
     );
