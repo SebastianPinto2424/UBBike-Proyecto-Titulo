@@ -16,8 +16,10 @@ class PanelFiltrosIncidencias extends StatelessWidget {
     required this.onTipo,
     required this.onBuscar,
     required this.onRegistrar,
+    this.titulo = 'Incidencias reportadas',
   });
 
+  final String titulo;
   final String estado;
   final String tipo;
   final TextEditingController controladorBusqueda;
@@ -65,8 +67,8 @@ class PanelFiltrosIncidencias extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Expanded(
-              child: TituloApartado(titulo: 'Incidencias reportadas'),
+            Expanded(
+              child: TituloApartado(titulo: titulo),
             ),
             if (onRegistrar != null) ...[
               const SizedBox(width: 12),
