@@ -145,6 +145,8 @@ void main() {
 
       await tocarTexto(tester, 'Incidencias');
       expect(find.text('Sin incidencias'), findsOneWidget);
+      expect(find.text('Mis incidencias'), findsOneWidget);
+      expect(find.text('Registrar'), findsOneWidget);
     });
 
     testWidgets('el guardia ve sus alertas', (tester) async {
@@ -154,11 +156,30 @@ void main() {
       expect(find.text('Sin alertas'), findsOneWidget);
     });
 
+    testWidgets('el guardia reporta incidencias de su bicicletero',
+        (tester) async {
+      await montarConApi(tester, const VistaSoporteGuardia(),
+          rol: RolUsuario.guardia, rutas: rutasSoporte);
+
+      await tocarTexto(tester, 'Incidencias');
+      expect(find.text('Incidencias de mi bicicletero'), findsOneWidget);
+    });
+
     testWidgets('central ve las solicitudes', (tester) async {
       await montarConApi(tester, const VistaSoporteCentral(),
           rol: RolUsuario.adminCentral, rutas: rutasSoporte);
 
       expect(find.text('Sin solicitudes'), findsOneWidget);
+    });
+
+    testWidgets('central gestiona incidencias sin registrarlas en soporte',
+        (tester) async {
+      await montarConApi(tester, const VistaSoporteCentral(),
+          rol: RolUsuario.adminCentral, rutas: rutasSoporte);
+
+      await tocarTexto(tester, 'Incidencias');
+      expect(find.text('Incidencias reportadas'), findsOneWidget);
+      expect(find.text('Registrar'), findsNothing);
     });
 
     testWidgets('el administrador atiende solicitudes e incidencias',
