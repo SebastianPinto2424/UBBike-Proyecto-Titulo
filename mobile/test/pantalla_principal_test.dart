@@ -73,6 +73,11 @@ Future<void> _irA(WidgetTester tester, String destino) => tocar(
       ),
     );
 
+Future<void> _tocarPestana(WidgetTester tester, String pestana) => tocar(
+      tester,
+      find.descendant(of: find.byType(TabBar), matching: find.text(pestana)),
+    );
+
 void main() {
   tearDown(() => FcmServicio.instancia.notificacionTocada.value = null);
 
@@ -123,48 +128,25 @@ void main() {
       final api = await _montar(tester, rol);
 
       await _irA(tester, 'Mi cuenta');
-      expect(find.text('Mi bicicleta'), findsOneWidget);
       expect(_pestanas(tester), ['Mi bicicleta', 'Perfil']);
-      expect(find.text('Atención e incidencias'), findsOneWidget);
-      expect(find.text('Datos de la cuenta'), findsNothing);
-      expect(find.byKey(const Key('franja-movimiento-propio')), findsNothing);
-
-      await tocar(
-        tester,
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Perfil'),
-        ),
-      );
       expect(find.text('Datos de la cuenta'), findsOneWidget);
       expect(find.text('Mis bicicletas'), findsNothing);
+      expect(find.byKey(const Key('franja-movimiento-propio')), findsNothing);
 
-      await tocar(
-        tester,
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Mi bicicleta'),
-        ),
-      );
+      await _tocarPestana(tester, 'Mi bicicleta');
+      expect(find.text('Atención e incidencias'), findsOneWidget);
+      expect(find.text('Datos de la cuenta'), findsNothing);
+
       await tocarTexto(tester, 'Mis bicicletas');
 
       expect(find.widgetWithText(AppBar, 'Mis bicicletas'), findsOneWidget);
       expect(find.text('Sin bicicletas'), findsOneWidget);
       expect(_pestanas(tester), ['Bicicletas', 'QR', 'Movimientos']);
 
-      await tocar(
-        tester,
-        find.descendant(of: find.byType(TabBar), matching: find.text('QR')),
-      );
+      await _tocarPestana(tester, 'QR');
       expect(find.byType(VistaQrUsuario), findsOneWidget);
 
-      await tocar(
-        tester,
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Movimientos'),
-        ),
-      );
+      await _tocarPestana(tester, 'Movimientos');
       expect(find.text('Mis movimientos'), findsOneWidget);
       expect(
         api.peticiones
@@ -180,6 +162,7 @@ void main() {
       final api = await _montar(tester, rol);
 
       await _irA(tester, 'Mi cuenta');
+      await _tocarPestana(tester, 'Mi bicicleta');
       await tocarTexto(tester, 'Atención e incidencias');
 
       expect(find.widgetWithText(AppBar, 'Atención e incidencias'),
@@ -195,13 +178,7 @@ void main() {
         'PROPIO',
       );
 
-      await tocar(
-        tester,
-        find.descendant(
-          of: find.byType(TabBar),
-          matching: find.text('Incidencias'),
-        ),
-      );
+      await _tocarPestana(tester, 'Incidencias');
       expect(
         api.peticiones
             .lastWhere((peticion) => peticion.url.path == '/incidencias')
@@ -209,6 +186,25 @@ void main() {
             .queryParameters['alcance'],
         'PROPIO',
       );
+    });
+
+    testWidgets('${rol.name} abre Mi cuenta siempre en Perfil', (tester) async {
+      await _montar(tester, rol);
+
+      await _irA(tester, 'Mi cuenta');
+      expect(find.text('Datos de la cuenta'), findsOneWidget);
+
+      await _tocarPestana(tester, 'Mi bicicleta');
+      await tocarTexto(tester, 'Mis bicicletas');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Atención e incidencias'), findsOneWidget);
+
+      await _irA(tester, 'Inicio');
+      await _irA(tester, 'Mi cuenta');
+
+      expect(find.text('Datos de la cuenta'), findsOneWidget);
+      expect(find.text('Atención e incidencias'), findsNothing);
     });
   }
 
@@ -446,6 +442,8 @@ void main() {
 
     await _irA(tester, 'Mi cuenta');
     expect(find.byKey(const Key('franja-movimiento-propio')), findsNothing);
+
+    await _tocarPestana(tester, 'Mi bicicleta');
     expect(find.text('Mis bicicletas'), findsOneWidget);
   });
 
