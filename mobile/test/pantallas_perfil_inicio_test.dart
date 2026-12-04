@@ -169,7 +169,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         if (perfil) {
-          expect(find.text('Mi bicicleta'), findsOneWidget);
+          expect(find.text('Datos de la cuenta'), findsOneWidget);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(TabBar),
+              matching: find.text('Mi bicicleta'),
+            ),
+          );
+          await tester.pumpAndSettle();
           expect(find.text('Mis bicicletas'), findsOneWidget);
           expect(find.text('Atención e incidencias'), findsOneWidget);
           await tester.tap(
