@@ -12,6 +12,7 @@ import 'package:ubbike/shared/widgets/vista_con_pestanas.dart';
 
 const pestanaQrPersonal = 1;
 const pestanaMovimientosPersonales = 2;
+const _pestanaPerfil = 1;
 
 void abrirBicicletasPersonales(BuildContext context, {int pestana = 0}) {
   abrirSeccionGestion(
@@ -29,24 +30,58 @@ void abrirAtencionPersonal(BuildContext context, {int pestana = 0}) {
   );
 }
 
-class VistaSeccionPersonal extends StatelessWidget {
+class VistaSeccionPersonal extends StatefulWidget {
   const VistaSeccionPersonal({super.key, required this.rol});
 
   final RolUsuario rol;
 
   @override
+  State<VistaSeccionPersonal> createState() => _VistaSeccionPersonalState();
+}
+
+class _VistaSeccionPersonalState extends State<VistaSeccionPersonal>
+    with SingleTickerProviderStateMixin {
+  final _pestanas = [
+    pestanaCompacta(Icons.pedal_bike_outlined, 'Mi bicicleta'),
+    pestanaCompacta(Icons.person_outline, 'Perfil'),
+  ];
+  late final _controlador = TabController(
+    length: _pestanas.length,
+    initialIndex: _pestanaPerfil,
+    vsync: this,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!Visibility.of(context)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarPerfil());
+    }
+  }
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  void _mostrarPerfil() {
+    if (mounted) {
+      _controlador.index = _pestanaPerfil;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return VistaConPestanas(
-      pestanas: [
-        pestanaCompacta(Icons.pedal_bike_outlined, 'Mi bicicleta'),
-        pestanaCompacta(Icons.person_outline, 'Perfil'),
-      ],
+      controlador: _controlador,
+      pestanas: _pestanas,
       vistas: [
         _MenuPersonal(
           onAbrirBicicletas: () => abrirBicicletasPersonales(context),
           onAbrirAtencion: () => abrirAtencionPersonal(context),
         ),
-        VistaPerfil(rol: rol),
+        VistaPerfil(rol: widget.rol),
       ],
     );
   }
