@@ -174,8 +174,10 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                         if (!correoValido.hasMatch(correo)) {
                           return 'Ingresa un correo válido. Ej: estudiante@alumnos.ubiobio.cl';
                         }
-                        if (!correo.endsWith('@ubiobio.cl') &&
-                            !correo.endsWith('@alumnos.ubiobio.cl')) {
+                        final correoNormalizado = correo.toLowerCase();
+                        if (!correoNormalizado.endsWith('@ubiobio.cl') &&
+                            !correoNormalizado
+                                .endsWith('@alumnos.ubiobio.cl')) {
                           return 'Debe ser @ubiobio.cl o @alumnos.ubiobio.cl';
                         }
                         return null;
@@ -252,7 +254,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
     setState(() => cargando = true);
 
     try {
-      final correo = controladorCorreo.text.trim();
+      final correo = controladorCorreo.text.trim().toLowerCase();
 
       await ref.read(autenticacionVmProvider).registrar(
             nombre: controladorNombre.text.trim(),
