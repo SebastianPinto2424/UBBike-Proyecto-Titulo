@@ -111,6 +111,28 @@ void main() {
       expect(find.byType(PantallaInicioSesion), findsOneWidget);
     });
 
+    testWidgets('acepta el dominio con mayúsculas y lo envía en minúsculas',
+        (tester) async {
+      final api = await _montarInicioSesion(tester, {
+        'POST /autenticacion/registro': {
+          'message': 'Te enviamos un correo para verificar tu cuenta.',
+        },
+      });
+      await tocar(tester, _enlace('Registrarse'));
+
+      await _llenarRegistro(tester,
+          correo: ' Ana.Rojas2301@Alumnos.Ubiobio.cl ');
+      await tocarTexto(tester, 'Registrar');
+
+      expect(find.text('Debe ser @ubiobio.cl o @alumnos.ubiobio.cl'),
+          findsNothing);
+      expect(api.cuerpoDe('POST /autenticacion/registro')['correo'],
+          'ana.rojas2301@alumnos.ubiobio.cl');
+      expect(find.text('Revisa tu correo'), findsOneWidget);
+
+      await tocarTexto(tester, 'Volver al ingreso');
+    });
+
     testWidgets('si el correo ya existe muestra el motivo', (tester) async {
       await _montarInicioSesion(tester, {
         'POST /autenticacion/registro': const RespuestaFalsa(
