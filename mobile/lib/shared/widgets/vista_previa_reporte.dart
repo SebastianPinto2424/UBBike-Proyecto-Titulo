@@ -26,12 +26,12 @@ class VistaPreviaReporte extends StatelessWidget {
   final String textoConfirmar;
   final IconData iconoConfirmar;
 
-  static const _maximoFilas = 20;
+  static const maximoFilas = 20;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final muestra = filas.take(_maximoFilas).toList();
+    final muestra = filas.take(maximoFilas).toList();
     final restantes = totalRegistros - muestra.length;
 
     return Padding(
