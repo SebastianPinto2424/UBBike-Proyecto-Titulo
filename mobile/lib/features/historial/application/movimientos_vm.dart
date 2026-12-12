@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 import 'package:ubbike/features/historial/data/historial_repositorio.dart';
 import 'package:ubbike/shared/data/bicicleteros_repositorio.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
@@ -257,7 +258,8 @@ class MovimientosCentralVm {
   Future<List<BicicleteroApp>> listarBicicleteros() =>
       _ref.read(bicicleterosRepositorioProvider).listar();
 
-  Future<Uint8List> exportarExcel({
+  Future<Uint8List> exportar({
+    required FormatoReporte formato,
     String? filtro,
     String? periodo,
     DateTime? desde,
@@ -268,7 +270,8 @@ class MovimientosCentralVm {
     String? guardiaId,
     String? origen,
   }) =>
-      _ref.read(historialRepositorioProvider).exportarExcel(
+      _ref.read(historialRepositorioProvider).exportar(
+            formato: formato,
             filtro: filtro,
             periodo: periodo,
             desde: desde,
