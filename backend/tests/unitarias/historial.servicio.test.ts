@@ -229,6 +229,14 @@ describe('listarMovimientosParaExportar', () => {
       100000
     );
   });
+
+  it('sin limite usa el maximo del historial', async () => {
+    repo.buscarMovimientosExportacion.mockResolvedValue([] as never);
+
+    await listarMovimientosParaExportar({ usuarioId: 'a1', rol: 'ADMINISTRADOR' });
+
+    expect(repo.buscarMovimientosExportacion).toHaveBeenCalledWith({}, 100000);
+  });
 });
 
 describe('resumenHistorial', () => {
