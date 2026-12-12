@@ -37,7 +37,7 @@ const impresora = new PdfPrinter({
 });
 
 const esDibujable = (caracter: string) => {
-  const codigo = caracter.codePointAt(0) ?? 0;
+  const codigo = caracter.codePointAt(0)!;
   return (
     (codigo >= 0x20 && codigo <= 0x7e) ||
     (codigo >= 0xa0 && codigo <= 0xff) ||
