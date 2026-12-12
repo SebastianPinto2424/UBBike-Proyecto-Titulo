@@ -17,6 +17,7 @@ jest.mock('../../src/modulos/auditoria/auditoria.servicio', () => ({
 }));
 
 import ExcelJS from 'exceljs';
+import { ejecutarDescarga } from '../apoyo/descarga-simulada';
 import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
 import { mimeExcel } from '../../src/modulos/historial/exportacion.excel';
 import { exportarExcel } from '../../src/modulos/historial/historial.controlador';
@@ -79,68 +80,13 @@ const movimiento = {
   }
 };
 
-const crearRespuesta = () => {
-  const cabeceras: Record<string, string> = {};
-  let resolverTermino: () => void;
-  const terminado = new Promise<void>((resolver) => {
-    resolverTermino = resolver;
-  });
-
-  return {
-    cabeceras,
-    terminado,
-    adjunto: undefined as string | undefined,
-    enviado: undefined as Buffer | undefined,
-    header(nombre: string, valor: string) {
-      cabeceras[nombre] = valor;
-      return this;
-    },
-    attachment(nombre: string) {
-      this.adjunto = nombre;
-      return this;
-    },
-    send(contenido: Buffer) {
-      this.enviado = contenido;
-      resolverTermino();
-      return this;
-    },
-    status() {
-      return this;
-    }
-  };
-};
-
 const cargarLibro = async (contenido: Buffer) => {
   const libro = new ExcelJS.Workbook();
   await libro.xlsx.load(contenido as unknown as Parameters<typeof libro.xlsx.load>[0]);
   return libro;
 };
 
-const ejecutarExportacion = async (rol: string) => {
-  const req = {
-    usuario: { usuarioId: 'user-1', rol },
-    query: {},
-    ip: '10.0.0.5',
-    get: () => 'agente-prueba'
-  };
-  const res = crearRespuesta();
-  let rechazo: unknown;
-  const siguiente = jest.fn((error: unknown) => {
-    rechazo = error;
-  });
-
-  exportarExcel(req as never, res as never, siguiente as never);
-  await Promise.race([
-    res.terminado,
-    new Promise<void>((resolver) => setImmediate(resolver)).then(async () => {
-      if (!siguiente.mock.calls.length) {
-        await res.terminado;
-      }
-    })
-  ]);
-
-  return { res, siguiente, error: rechazo };
-};
+const ejecutarExportacion = (rol: string) => ejecutarDescarga(exportarExcel, rol);
 
 const encabezados = (hoja: ExcelJS.Worksheet) =>
   (hoja.getRow(1).values as Array<unknown>).slice(1).map((valor) => String(valor));
@@ -188,6 +134,42 @@ describe('exportacion del historial', () => {
     expect(titulos).toContain('Bicicleta N Serie');
     expect(titulos).toContain('Cuenta Activa');
     expect(titulos).toContain('Guardia RUT');
+  });
+
+  it('deja un guion en los datos opcionales que no estan registrados', async () => {
+    (listarMovimientosParaExportar as jest.Mock).mockResolvedValue([
+      {
+        ...movimiento,
+        usuario: { ...movimiento.usuario, rut: null },
+        bicicleta: {
+          ...movimiento.bicicleta,
+          marca: null,
+          modelo: null,
+          color: null,
+          aro: null,
+          numeroSerie: null
+        },
+        validadoPorGuardia: { ...movimiento.validadoPorGuardia, rut: null }
+      }
+    ]);
+
+    const { res } = await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL);
+    const hoja = (await cargarLibro(res.enviado!)).getWorksheet('Movimientos')!;
+    const titulos = encabezados(hoja);
+
+    for (const titulo of [
+      'Usuario RUT',
+      'Bicicleta Marca',
+      'Bicicleta Modelo',
+      'Bicicleta Color',
+      'Bicicleta Aro',
+      'Bicicleta N Serie',
+      'Guardia RUT',
+      'Motivo Denegacion',
+      'Comentario Guardia'
+    ]) {
+      expect(hoja.getRow(2).getCell(titulos.indexOf(titulo) + 1).value).toBe('-');
+    }
   });
 
   it('nunca expone secretos ni los datos de la foto', async () => {
@@ -248,9 +230,15 @@ describe('exportacion del historial', () => {
   });
 
   it('rechaza la exportacion a roles sin permiso', async () => {
-    const { siguiente } = await ejecutarExportacion(RolUsuario.GUARDIA);
+    const { res, error } = await ejecutarExportacion(RolUsuario.GUARDIA);
 
-    expect(siguiente).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
+    expect(error).toEqual(
+      expect.objectContaining({
+        statusCode: 403,
+        message: 'Solo la administración puede exportar el historial'
+      })
+    );
+    expect(res.enviado).toBeUndefined();
     expect(listarMovimientosParaExportar).not.toHaveBeenCalled();
     expect(registrarAuditoria).not.toHaveBeenCalled();
   });
