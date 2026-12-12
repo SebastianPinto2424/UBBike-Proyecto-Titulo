@@ -31,7 +31,12 @@ import request from 'supertest';
 import { aplicacion } from '../../src/aplicacion';
 import { prisma } from '../../src/configuracion/prisma';
 import { crearTokenSesion } from '../../src/modulos/autenticacion/autenticacion.tokens';
-import { listarMovimientosParaExportar } from '../../src/modulos/historial/historial.servicio';
+import {
+  listarMovimientos,
+  listarMovimientosParaExportar,
+  opcionesHistorial,
+  resumenHistorial
+} from '../../src/modulos/historial/historial.servicio';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 
 const buscarUsuario = prisma.usuario.findUnique as jest.Mock;
@@ -93,6 +98,9 @@ describe('rutas de exportacion del historial', () => {
     expect(res.headers['content-type']).toBe(
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     );
+    expect(res.headers['content-disposition']).toBe(
+      'attachment; filename="historial-movimientos-ubbike.xlsx"'
+    );
     expect(res.headers['cache-control']).toBe('no-store');
     expect((res.body as Buffer).subarray(0, 2).toString()).toBe('PK');
   });
@@ -113,5 +121,68 @@ describe('rutas de exportacion del historial', () => {
 
     expect(res.status).toBe(403);
     expect(res.body.message).toBe('Solo la administración puede exportar el historial');
+  });
+});
+
+describe('rutas de consulta del historial', () => {
+  it('lista la pagina y el limite pedidos con los filtros de la consulta', async () => {
+    const pagina = { movimientos: [], metadatos: { pagina: 2, limite: 5 } };
+    (listarMovimientos as jest.Mock).mockResolvedValue(pagina);
+
+    const res = await request(aplicacion)
+      .get('/historial?limit=5&page=2&periodo=MES')
+      .set('Authorization', autenticar(RolUsuario.ADMIN_CENTRAL));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(pagina);
+    expect(listarMovimientos).toHaveBeenCalledWith(
+      expect.objectContaining({
+        usuarioId: 'u1',
+        rol: RolUsuario.ADMIN_CENTRAL,
+        periodo: 'MES',
+        limite: 5,
+        pagina: 2
+      })
+    );
+  });
+
+  it('sin pagina ni limite entrega la primera pagina de 100', async () => {
+    (listarMovimientos as jest.Mock).mockResolvedValue({ movimientos: [] });
+
+    await request(aplicacion)
+      .get('/historial')
+      .set('Authorization', autenticar(RolUsuario.ESTUDIANTE));
+
+    expect(listarMovimientos).toHaveBeenCalledWith(
+      expect.objectContaining({ limite: 100, pagina: 1 })
+    );
+  });
+
+  it('entrega el resumen calculado con los filtros', async () => {
+    const datos = { total: 3, confirmados: 2, denegados: 1 };
+    (resumenHistorial as jest.Mock).mockResolvedValue(datos);
+
+    const res = await request(aplicacion)
+      .get('/historial/resumen?periodo=SEMANA')
+      .set('Authorization', autenticar(RolUsuario.ADMIN_CENTRAL));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ resumen: datos });
+    expect(resumenHistorial).toHaveBeenCalledWith(
+      expect.objectContaining({ rol: RolUsuario.ADMIN_CENTRAL, periodo: 'SEMANA' })
+    );
+  });
+
+  it('entrega las opciones de filtro segun el rol', async () => {
+    const datos = { bicicleteros: [{ id: 'bic-1', nombre: 'Biblioteca' }], guardias: [] };
+    (opcionesHistorial as jest.Mock).mockResolvedValue(datos);
+
+    const res = await request(aplicacion)
+      .get('/historial/opciones')
+      .set('Authorization', autenticar(RolUsuario.ADMINISTRADOR));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(datos);
+    expect(opcionesHistorial).toHaveBeenCalledWith(RolUsuario.ADMINISTRADOR);
   });
 });
