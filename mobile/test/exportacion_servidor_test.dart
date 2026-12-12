@@ -61,6 +61,23 @@ void main() {
     }
   });
 
+  test('con un rango de fechas envía desde y hasta en lugar del período',
+      () async {
+    final api = crearApi((_) => http.Response.bytes([1], 200));
+
+    await api.exportar(
+      formato: FormatoReporte.pdf,
+      periodo: 'SEMANA',
+      desde: DateTime(2026, 12, 1, 18, 30),
+      hasta: DateTime(2026, 12, 11),
+    );
+
+    expect(solicitudes.single.url.queryParameters, {
+      'desde': '2026-12-01',
+      'hasta': '2026-12-11',
+    });
+  });
+
   test('muestra el mensaje del servidor cuando el PDF supera su tope',
       () async {
     const mensaje =
