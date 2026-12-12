@@ -9,7 +9,7 @@ import type { MovimientoCompleto } from './historial.repositorio';
 
 export type OrigenFiltroHistorial = 'QR' | 'MANUAL' | 'AUTORREGISTRO' | 'TODOS';
 
-type FiltrosHistorial = {
+export type FiltrosHistorial = {
   usuarioId: string;
   rol: string;
   q?: string;
