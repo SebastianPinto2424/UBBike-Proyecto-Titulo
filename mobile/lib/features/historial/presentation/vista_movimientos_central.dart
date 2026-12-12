@@ -9,6 +9,7 @@ import 'package:ubbike/core/providers/versiones_provider.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/historial/application/movimientos_vm.dart';
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 import 'package:ubbike/features/historial/presentation/controles_filtros_movimientos.dart';
 import 'package:ubbike/features/historial/presentation/exportacion_reporte.dart';
 import 'package:ubbike/features/historial/presentation/panel_exportar_reporte.dart';
@@ -54,7 +55,7 @@ class _VistaMovimientosCentralState
   String? guardiaNombre;
   DateTime? fechaDesde;
   DateTime? fechaHasta;
-  String? formatoExportacion;
+  FormatoReporte? formatoExportacion;
   bool exportarAbierto = false;
   bool exportando = false;
   late Future<List<MovimientoApp>> futuroMovimientos;
@@ -312,7 +313,7 @@ class _VistaMovimientosCentralState
   }
 
   Future<void> _exportarSeleccionado(
-    String? formato, {
+    FormatoReporte? formato, {
     AccionReporte accion = AccionReporte.descargar,
   }) async {
     if (formato == null || exportando) {
