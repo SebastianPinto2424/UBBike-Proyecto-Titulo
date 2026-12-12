@@ -16,7 +16,9 @@ jest.mock('../../src/modulos/auditoria/auditoria.servicio', () => ({
   registrarAuditoria: jest.fn()
 }));
 
+import { ejecutarDescarga } from '../apoyo/descarga-simulada';
 import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
+import * as exportacionPdf from '../../src/modulos/historial/exportacion.pdf';
 import { LIMITE_EXPORTACION_PDF } from '../../src/modulos/historial/exportacion.servicio';
 import { exportarPdf } from '../../src/modulos/historial/historial.controlador';
 import * as historialRepositorio from '../../src/modulos/historial/historial.repositorio';
@@ -66,49 +68,8 @@ const movimiento = {
   }
 };
 
-const crearRespuesta = () => {
-  const cabeceras: Record<string, string> = {};
-  let resolverTermino: () => void;
-  const terminado = new Promise<void>((resolver) => {
-    resolverTermino = resolver;
-  });
-
-  return {
-    cabeceras,
-    terminado,
-    adjunto: undefined as string | undefined,
-    enviado: undefined as Buffer | undefined,
-    header(nombre: string, valor: string) {
-      cabeceras[nombre] = valor;
-      return this;
-    },
-    attachment(nombre: string) {
-      this.adjunto = nombre;
-      return this;
-    },
-    send(contenido: Buffer) {
-      this.enviado = contenido;
-      resolverTermino();
-      return this;
-    }
-  };
-};
-
-const ejecutarExportacion = async (rol: string, query: Record<string, string> = {}) => {
-  const req = {
-    usuario: { usuarioId: 'user-1', rol },
-    query,
-    ip: '10.0.0.5',
-    get: () => 'agente-prueba'
-  };
-  const res = crearRespuesta();
-  const fallo = new Promise<unknown>((resolver) => {
-    exportarPdf(req as never, res as never, resolver as never);
-  });
-  const error = await Promise.race([res.terminado.then(() => undefined), fallo]);
-
-  return { res, error };
-};
+const ejecutarExportacion = (rol: string, query?: Record<string, string>) =>
+  ejecutarDescarga(exportarPdf, rol, query);
 
 const contarPaginas = (contenido: Buffer) =>
   (contenido.toString('latin1').match(/\/Type \/Page\b(?!s)/g) ?? []).length;
@@ -123,6 +84,10 @@ describe('exportacion del historial a PDF', () => {
     repo.buscarNombresBicicleteros.mockResolvedValue([
       { id: 'bic-1', nombre: 'Bicicletero cercano a la FACE' }
     ]);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it('responde un pdf real con el tipo, el nombre y la cabecera sin cache', async () => {
@@ -155,6 +120,29 @@ describe('exportacion del historial a PDF', () => {
 
     expect(listarMovimientosParaExportar).toHaveBeenCalledWith(
       expect.objectContaining({ periodo: 'MES', limite: LIMITE_EXPORTACION_PDF + 1 })
+    );
+  });
+
+  it('acepta justo el tope del pdf y lo genera con todos los movimientos', async () => {
+    (listarMovimientosParaExportar as jest.Mock).mockResolvedValue(
+      Array.from({ length: LIMITE_EXPORTACION_PDF }, (_, indice) => ({
+        ...movimiento,
+        id: `mov-${indice}`
+      }))
+    );
+    const generar = jest
+      .spyOn(exportacionPdf, 'crearPdfMovimientos')
+      .mockResolvedValueOnce(Buffer.from('%PDF-1.7 prueba'));
+
+    const { res, error } = await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL);
+
+    expect(error).toBeUndefined();
+    expect(generar.mock.calls[0][0].movimientos).toHaveLength(LIMITE_EXPORTACION_PDF);
+    expect(res.enviado).toEqual(Buffer.from('%PDF-1.7 prueba'));
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({
+        datos: expect.objectContaining({ formato: 'PDF', total: LIMITE_EXPORTACION_PDF })
+      })
     );
   });
 
@@ -197,6 +185,49 @@ describe('exportacion del historial a PDF', () => {
         filtros: { periodo: 'SEMANA', bicicleteroId: 'bic-1', guardiaId: 'guardia-1', q: 'ana' }
       }
     });
+  });
+
+  it('identifica a quien genera el pdf y a los filtros por su nombre', async () => {
+    const generar = jest.spyOn(exportacionPdf, 'crearPdfMovimientos');
+
+    await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL, {
+      bicicleteroId: 'bic-1',
+      guardiaId: 'guardia-1'
+    });
+
+    expect(generar).toHaveBeenCalledWith(
+      expect.objectContaining({
+        generadoPor: 'Carla Central',
+        resumenFiltros: expect.stringContaining(
+          'Bicicletero: Bicicletero cercano a la FACE | Guardia: Guardia Turno'
+        )
+      })
+    );
+  });
+
+  it('firma el pdf como la administracion si no encuentra el nombre de quien exporta', async () => {
+    repo.buscarNombresUsuarios.mockResolvedValue([]);
+    const generar = jest.spyOn(exportacionPdf, 'crearPdfMovimientos');
+
+    const { error } = await ejecutarExportacion(RolUsuario.ADMINISTRADOR);
+
+    expect(error).toBeUndefined();
+    expect(generar).toHaveBeenCalledWith(
+      expect.objectContaining({ generadoPor: 'Administración UBBike' })
+    );
+  });
+
+  it('no registra la exportacion si el pdf no se pudo generar', async () => {
+    const generar = jest
+      .spyOn(exportacionPdf, 'crearPdfMovimientos')
+      .mockRejectedValueOnce(new Error('pdfmake no pudo dibujar la tabla'));
+
+    const { res, error } = await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL);
+
+    expect(generar).toHaveBeenCalledTimes(1);
+    expect(error).toEqual(new Error('pdfmake no pudo dibujar la tabla'));
+    expect(res.enviado).toBeUndefined();
+    expect(registrarAuditoria).not.toHaveBeenCalled();
   });
 
   it.each([RolUsuario.GUARDIA, RolUsuario.ESTUDIANTE, RolUsuario.FUNCIONARIO])(
