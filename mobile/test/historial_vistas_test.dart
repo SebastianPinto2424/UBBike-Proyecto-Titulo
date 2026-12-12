@@ -234,6 +234,54 @@ void main() {
       expect(
           find.text('Mostrando los 2 movimientos del filtro'), findsOneWidget);
     });
+
+    Future<ApiFalsa> abrirVistaPreviaPdf(WidgetTester tester) async {
+      final api = await montar(
+        tester,
+        _pagina([_movimiento('m1')], totalPaginas: 62, total: 1234),
+      );
+      await tocarTexto(tester, 'Exportar');
+      await tocarTexto(tester, 'PDF');
+      await tester.tap(find.text('Descargar').hitTestable().last);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return api;
+    }
+
+    testWidgets('la vista previa pide 20 filas y muestra el total del servidor',
+        (tester) async {
+      final api = await abrirVistaPreviaPdf(tester);
+
+      expect(_consultas(api).last['limit'], '20');
+      expect(_consultas(api).last['periodo'], 'SEMANA');
+      expect(find.text('Vista previa · PDF'), findsOneWidget);
+      expect(find.textContaining('1234 registros'), findsOneWidget);
+      expect(api.llamadas, isNot(contains('GET /historial/exportar-pdf')));
+    });
+
+    testWidgets('el PDF se descarga del servidor con los filtros de la vista',
+        (tester) async {
+      final api = await abrirVistaPreviaPdf(tester);
+
+      await tocar(tester, find.byKey(const Key('previa-descargar')));
+
+      final exportacion = api.peticiones.last;
+      expect(exportacion.url.path, '/historial/exportar-pdf');
+      expect(exportacion.url.queryParameters, {'periodo': 'SEMANA'});
+    });
+
+    testWidgets('si el PDF supera su tope muestra el aviso del servidor',
+        (tester) async {
+      const aviso =
+          'El PDF admite hasta 1.000 movimientos. Acota los filtros o exporta a Excel.';
+      final api = await abrirVistaPreviaPdf(tester);
+      api.responder('GET /historial/exportar-pdf',
+          const RespuestaFalsa(400, {'message': aviso}));
+
+      await tocar(tester, find.byKey(const Key('previa-descargar')));
+
+      expect(find.text(aviso), findsOneWidget);
+    });
   });
 
   group('operaciones por guardia', () {
