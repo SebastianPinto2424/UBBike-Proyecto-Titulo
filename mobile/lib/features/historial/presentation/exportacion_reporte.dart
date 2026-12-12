@@ -164,13 +164,13 @@ class ExportadorReporte {
     required AccionReporte accion,
   }) async {
     if (accion == AccionReporte.compartir) {
-      final compartido = await compartirReporteBytes(
-        nombreArchivo: nombreArchivo,
-        contenido: contenido,
-        tipoMime: tipoMime,
-        asunto: 'Reporte de movimientos UBBike',
-        texto: 'Adjunto el reporte generado desde UBBike.',
-      );
+      final compartido = await ref.read(compartirReporteProvider).compartir(
+            nombreArchivo: nombreArchivo,
+            contenido: contenido,
+            tipoMime: tipoMime,
+            asunto: 'Reporte de movimientos UBBike',
+            texto: 'Adjunto el reporte generado desde UBBike.',
+          );
 
       if (context.mounted) {
         if (compartido) {
@@ -182,11 +182,11 @@ class ExportadorReporte {
       return compartido;
     }
 
-    final descargado = await descargarReporteBytes(
-      nombreArchivo: nombreArchivo,
-      contenido: contenido,
-      tipoMime: tipoMime,
-    );
+    final descargado = await ref.read(descargaReporteProvider).descargar(
+          nombreArchivo: nombreArchivo,
+          contenido: contenido,
+          tipoMime: tipoMime,
+        );
 
     if (context.mounted) {
       context.mostrarExito(
