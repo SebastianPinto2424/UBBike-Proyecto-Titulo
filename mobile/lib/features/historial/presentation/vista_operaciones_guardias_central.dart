@@ -8,6 +8,7 @@ import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/historial/application/movimientos_vm.dart';
 import 'package:ubbike/features/historial/application/resumen_guardias.dart';
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 import 'package:ubbike/features/historial/presentation/hoja_detalle_guardia.dart';
 import 'package:ubbike/features/historial/presentation/exportacion_reporte.dart';
 import 'package:ubbike/features/historial/presentation/panel_exportar_reporte.dart';
@@ -41,7 +42,7 @@ class _VistaOperacionesGuardiasCentralState
   List<BicicleteroApp> bicicleteros = [];
   late Future<List<MovimientoApp>> futuroMovimientos;
   Future<OpcionesHistorialApp>? futuroOpciones;
-  String? formatoExportacion;
+  FormatoReporte? formatoExportacion;
   bool exportarAbierto = false;
   bool exportando = false;
 
@@ -187,7 +188,7 @@ class _VistaOperacionesGuardiasCentralState
   }
 
   Future<void> _exportarSeleccionado(
-    String? formato, {
+    FormatoReporte? formato, {
     AccionReporte accion = AccionReporte.descargar,
   }) async {
     if (formato == null || exportando) {
