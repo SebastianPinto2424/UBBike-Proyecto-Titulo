@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ubbike/core/servicios/cliente_api.dart';
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 import 'package:ubbike/shared/modelos/movimiento_app.dart';
 import 'package:ubbike/shared/modelos/historial_modelos.dart';
 
@@ -154,7 +155,8 @@ class HistorialApi {
     return OpcionesHistorialApp.desdeJson(respuesta);
   }
 
-  Future<Uint8List> exportarExcel({
+  Future<Uint8List> exportar({
+    required FormatoReporte formato,
     String? filtro,
     String? periodo,
     DateTime? desde,
@@ -176,6 +178,6 @@ class HistorialApi {
       guardiaId: guardiaId,
       origen: origen,
     );
-    return cliente.getBytes('/historial/exportar-excel$query');
+    return cliente.getBytes('${formato.ruta}$query');
   }
 }
