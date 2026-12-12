@@ -69,12 +69,12 @@ const filaExcel = (movimiento: MovimientoExportacion) => ({
   bicicletaDentro: siNo(movimiento.bicicleta.dentroBicicletero),
   bicicletaCreadoEn: movimiento.bicicleta.creadoEn,
 
-  bicicleteroNombre: movimiento.bicicletero?.nombre || '-',
-  bicicleteroUbicacion: movimiento.bicicletero?.ubicacion || '-',
+  bicicleteroNombre: movimiento.bicicletero.nombre,
+  bicicleteroUbicacion: movimiento.bicicletero.ubicacion,
 
-  guardiaNombre: movimiento.validadoPorGuardia?.nombre || '-',
-  guardiaCorreo: movimiento.validadoPorGuardia?.correo || '-',
-  guardiaRut: movimiento.validadoPorGuardia?.rut || '-',
+  guardiaNombre: movimiento.validadoPorGuardia.nombre,
+  guardiaCorreo: movimiento.validadoPorGuardia.correo,
+  guardiaRut: movimiento.validadoPorGuardia.rut || '-',
 
   motivoDenegacion: movimiento.motivoDenegacion || '-',
   comentarioGuardia: movimiento.comentarioGuardia || '-'
