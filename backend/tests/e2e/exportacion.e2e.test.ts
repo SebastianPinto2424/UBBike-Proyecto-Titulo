@@ -57,7 +57,7 @@ const escenario = async (cantidadMovimientos: number) => {
     }))
   });
   const token = `Bearer ${crearTokenSesion(central.id, central.rol, central.versionSesion)}`;
-  return { central, guardia, bicicletero, token };
+  return { central, guardia, persona, bicicleta, bicicletero, token };
 };
 
 const descargar = (ruta: string, token: string) =>
@@ -72,8 +72,25 @@ const descargar = (ruta: string, token: string) =>
     });
 
 describe('exportacion del historial sobre PostgreSQL aislado', () => {
-  it('central descarga el PDF filtrado y la exportacion queda en la auditoria', async () => {
-    const { central, guardia, bicicletero, token } = await escenario(3);
+  it('central descarga el PDF solo con los movimientos del filtro y lo audita', async () => {
+    const { central, guardia, persona, bicicleta, bicicletero, token } = await escenario(3);
+    const [otroGuardia, otroBicicletero] = await Promise.all([
+      usuario(RolUsuario.GUARDIA, 'Olga Otra Guardia Pruebas'),
+      prisma.bicicletero.create({
+        data: { nombre: 'Otro bicicletero', ubicacion: 'Laboratorio vecino', capacidad: 5 }
+      })
+    ]);
+    const mismaBicicleta = {
+      bicicletaId: bicicleta.id,
+      usuarioId: persona.id,
+      tipo: TipoMovimiento.INGRESO
+    };
+    await prisma.movimiento.createMany({
+      data: [
+        { ...mismaBicicleta, bicicleteroId: otroBicicletero.id, validadoPorGuardiaId: guardia.id },
+        { ...mismaBicicleta, bicicleteroId: bicicletero.id, validadoPorGuardiaId: otroGuardia.id }
+      ]
+    });
 
     const respuesta = await descargar(
       `/historial/exportar-pdf?bicicleteroId=${bicicletero.id}&guardiaId=${guardia.id}`,
