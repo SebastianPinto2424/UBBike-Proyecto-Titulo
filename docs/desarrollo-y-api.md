@@ -353,6 +353,7 @@ GET /historial
 GET /historial/resumen
 GET /historial/opciones
 GET /historial/exportar-excel
+GET /historial/exportar-pdf
 ```
 
 El alcance depende del rol: estudiantes y funcionarios ven sus movimientos, el guardia
@@ -360,16 +361,34 @@ los que valido y central y administrador todos. Con `alcance=PROPIO` cualquier r
 solo los movimientos de sus bicicletas; la seccion personal de la app lo usa siempre.
 Este filtro solo reduce lo visible, nunca lo amplia.
 
-La exportacion esta restringida a ADMIN_CENTRAL y ADMINISTRADOR, y respeta los
-mismos filtros de la consulta (`q`, `periodo`, `desde`, `hasta`, `tipo`, `estado`,
-`bicicleteroId`, `guardiaId`, `origen`, `alcance`). `origen` acepta `QR`, `MANUAL`,
-`AUTORREGISTRO` y `TODOS`.
+Los dos reportes se generan en el servidor (`historial/exportacion.servicio.ts`),
+que valida el permiso: solo ADMIN_CENTRAL y ADMINISTRADOR exportan (403 para el
+resto). Respetan los mismos filtros de la consulta (`q`, `periodo`, `desde`,
+`hasta`, `tipo`, `estado`, `bicicleteroId`, `guardiaId`, `origen`, `alcance`).
+`origen` acepta `QR`, `MANUAL`, `AUTORREGISTRO` y `TODOS`. Cada exportacion queda
+en la auditoria como `HISTORIAL_EXPORTADO`, con el formato, el total y los filtros
+usados, y la respuesta lleva `Cache-Control: no-store` porque trae datos personales.
+La app muestra antes una vista previa con las primeras 20 filas y el total, y
+despues descarga el archivo del servidor.
 
-Devuelve un `.xlsx` real generado con ExcelJS
+`exportar-excel` devuelve un `.xlsx` real generado con ExcelJS
 (`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`), con
 encabezado fijo, autofiltro y la fecha como celda de tipo fecha. El tipo
 declarado coincide con el contenido, asi que Excel lo abre sin la advertencia de
-formato y Sheets o LibreOffice lo leen igual. El PDF se genera en el cliente.
+formato y Sheets o LibreOffice lo leen igual. Admite hasta 100.000 movimientos.
+
+`exportar-pdf` devuelve un PDF A4 horizontal generado con pdfmake
+(`application/pdf`): titulo, quien lo genero y cuando (hora de Chile), los filtros
+con los nombres del bicicletero y del guardia, el total y una tabla de 14
+columnas cuyo encabezado se repite en cada pagina, con "Pagina X de Y" al pie.
+Usa Helvetica, una de las fuentes estandar de PDF, asi que no incrusta fuentes;
+lo que esa fuente no puede dibujar (emojis o letras de otros alfabetos) se cambia
+por `?` para que no deforme la fila. Admite hasta 1.000 movimientos (unas 35
+paginas, alrededor de 1,5 s): si la consulta tiene mas, responde 400 y pide acotar
+los filtros o exportar a Excel.
+
+pdfmake se mantiene en la linea `0.2.x` a proposito: la `0.3` carga dependencias
+solo ESM (`@noble/hashes`) que Jest 29 no puede cargar con `require`.
 
 El `override` de `uuid` se mantiene en la linea `11.x` a proposito: ExcelJS lo
 carga con `require('uuid')` y las versiones 13+ son solo ESM, lo que rompe la
