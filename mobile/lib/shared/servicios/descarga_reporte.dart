@@ -1,5 +1,6 @@
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 String _nombreSinExtension(String nombreArchivo) {
   final punto = nombreArchivo.lastIndexOf('.');
@@ -13,21 +14,30 @@ String _extension(String nombreArchivo, String porDefecto) {
       : nombreArchivo.substring(punto + 1);
 }
 
-Future<bool> descargarReporteBytes({
-  required String nombreArchivo,
-  required Uint8List contenido,
-  String tipoMime = 'application/octet-stream',
-}) async {
-  try {
-    final ruta = await FileSaver.instance.saveAs(
-      name: _nombreSinExtension(nombreArchivo),
-      bytes: contenido,
-      fileExtension: _extension(nombreArchivo, 'bin'),
-      mimeType: MimeType.custom,
-      customMimeType: tipoMime,
-    );
-    return ruta != null;
-  } catch (_) {
-    return false;
+class DescargaReporte {
+  DescargaReporte({FileSaver? guardador})
+      : _guardador = guardador ?? FileSaver.instance;
+
+  final FileSaver _guardador;
+
+  Future<bool> descargar({
+    required String nombreArchivo,
+    required Uint8List contenido,
+    required String tipoMime,
+  }) async {
+    try {
+      final ruta = await _guardador.saveAs(
+        name: _nombreSinExtension(nombreArchivo),
+        bytes: contenido,
+        fileExtension: _extension(nombreArchivo, 'bin'),
+        mimeType: MimeType.custom,
+        customMimeType: tipoMime,
+      );
+      return ruta != null;
+    } catch (_) {
+      return false;
+    }
   }
 }
+
+final descargaReporteProvider = Provider((ref) => DescargaReporte());
