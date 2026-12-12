@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 
 class PanelExportarReporte extends StatelessWidget {
   const PanelExportarReporte({
@@ -16,19 +17,15 @@ class PanelExportarReporte extends StatelessWidget {
 
   final bool exportando;
   final bool expandido;
-  final String? formatoSeleccionado;
+  final FormatoReporte? formatoSeleccionado;
   final VoidCallback onToggle;
-  final ValueChanged<String?> onFormato;
+  final ValueChanged<FormatoReporte?> onFormato;
   final VoidCallback onDescargar;
   final VoidCallback onCompartir;
 
   @override
   Widget build(BuildContext context) {
-    final etiquetaFormato = switch (formatoSeleccionado) {
-      'EXCEL' => 'Excel',
-      'PDF' => 'PDF',
-      _ => 'Excel o PDF',
-    };
+    final etiquetaFormato = formatoSeleccionado?.etiqueta ?? 'Excel o PDF';
 
     return Card(
       child: Column(
@@ -109,21 +106,23 @@ class PanelExportarReporte extends StatelessWidget {
                   const Divider(height: 1),
                   const SizedBox(height: 12),
                   _OpcionFormatoExportacion(
-                    titulo: 'Excel',
+                    titulo: FormatoReporte.excel.etiqueta,
                     detalle: 'Archivo editable con los movimientos filtrados.',
-                    seleccionado: formatoSeleccionado == 'EXCEL',
+                    seleccionado: formatoSeleccionado == FormatoReporte.excel,
                     onChanged: exportando
                         ? null
-                        : (activo) => onFormato(activo ? 'EXCEL' : null),
+                        : (activo) =>
+                            onFormato(activo ? FormatoReporte.excel : null),
                   ),
                   const SizedBox(height: 10),
                   _OpcionFormatoExportacion(
-                    titulo: 'PDF',
+                    titulo: FormatoReporte.pdf.etiqueta,
                     detalle: 'Reporte con formato, listo para imprimir.',
-                    seleccionado: formatoSeleccionado == 'PDF',
+                    seleccionado: formatoSeleccionado == FormatoReporte.pdf,
                     onChanged: exportando
                         ? null
-                        : (activo) => onFormato(activo ? 'PDF' : null),
+                        : (activo) =>
+                            onFormato(activo ? FormatoReporte.pdf : null),
                   ),
                   const SizedBox(height: 12),
                   Row(
