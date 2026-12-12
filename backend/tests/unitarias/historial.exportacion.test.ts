@@ -7,8 +7,19 @@ jest.mock('../../src/modulos/historial/historial.servicio', () => ({
   resumenHistorial: jest.fn()
 }));
 
+jest.mock('../../src/modulos/historial/historial.repositorio', () => ({
+  buscarNombresUsuarios: jest.fn(),
+  buscarNombresBicicleteros: jest.fn()
+}));
+
+jest.mock('../../src/modulos/auditoria/auditoria.servicio', () => ({
+  registrarAuditoria: jest.fn()
+}));
+
 import ExcelJS from 'exceljs';
-import { exportarExcel, mimeExcel } from '../../src/modulos/historial/historial.controlador';
+import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
+import { mimeExcel } from '../../src/modulos/historial/exportacion.excel';
+import { exportarExcel } from '../../src/modulos/historial/historial.controlador';
 import { listarMovimientosParaExportar } from '../../src/modulos/historial/historial.servicio';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 
@@ -106,7 +117,12 @@ const cargarLibro = async (contenido: Buffer) => {
 };
 
 const ejecutarExportacion = async (rol: string) => {
-  const req = { usuario: { usuarioId: 'user-1', rol }, query: {} };
+  const req = {
+    usuario: { usuarioId: 'user-1', rol },
+    query: {},
+    ip: '10.0.0.5',
+    get: () => 'agente-prueba'
+  };
   const res = crearRespuesta();
   let rechazo: unknown;
   const siguiente = jest.fn((error: unknown) => {
@@ -139,6 +155,7 @@ describe('exportacion del historial', () => {
 
     expect(error).toBeUndefined();
     expect(res.cabeceras['Content-Type']).toBe(mimeExcel);
+    expect(res.cabeceras['Cache-Control']).toBe('no-store');
     expect(res.adjunto).toBe('historial-movimientos-ubbike.xlsx');
 
     const contenido = res.enviado!;
@@ -214,10 +231,27 @@ describe('exportacion del historial', () => {
     expect(hoja.getRow(3).getCell(COLUMNA.autorregistro).value).toBe('Si');
   });
 
+  it('usa el tope general del historial y registra la exportacion en la auditoria', async () => {
+    await ejecutarExportacion(RolUsuario.ADMIN_CENTRAL);
+
+    expect(listarMovimientosParaExportar).toHaveBeenCalledWith(
+      expect.not.objectContaining({ limite: expect.anything() })
+    );
+    expect(registrarAuditoria).toHaveBeenCalledWith({
+      actorUsuarioId: 'user-1',
+      accion: 'HISTORIAL_EXPORTADO',
+      entidad: 'movimientos',
+      ip: '10.0.0.5',
+      userAgent: 'agente-prueba',
+      datos: { formato: 'EXCEL', total: 1, filtros: {} }
+    });
+  });
+
   it('rechaza la exportacion a roles sin permiso', async () => {
     const { siguiente } = await ejecutarExportacion(RolUsuario.GUARDIA);
 
     expect(siguiente).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 403 }));
     expect(listarMovimientosParaExportar).not.toHaveBeenCalled();
+    expect(registrarAuditoria).not.toHaveBeenCalled();
   });
 });
