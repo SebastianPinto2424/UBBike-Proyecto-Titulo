@@ -3,6 +3,7 @@ import {
   ENCABEZADOS_REPORTE,
   detalleBicicleta,
   filaReporte,
+  metodoMovimiento,
   resumirFiltrosReporte,
   totalMovimientos
 } from '../../src/modulos/historial/exportacion.formato';
@@ -100,6 +101,12 @@ describe('filas del reporte de movimientos', () => {
     expect(fila.at(-1)).toBe('Autorregistro');
   });
 
+  it('muestra el origen tal cual cuando no tiene etiqueta', () => {
+    expect(
+      metodoMovimiento({ ...movimiento, origen: 'NFC' } as unknown as MovimientoExportacion)
+    ).toBe('NFC');
+  });
+
   it('arma el detalle solo con los datos informados de la bicicleta', () => {
     expect(detalleBicicleta(movimiento.bicicleta)).toBe('Oxford · Rojo · aro 26');
     expect(detalleBicicleta({ ...movimiento.bicicleta, marca: ' ', color: null, aro: null })).toBe(
@@ -153,6 +160,10 @@ describe('resumen de filtros del reporte', () => {
     expect(resumirFiltrosReporte({ periodo: 'ANIO', hasta: '2026-12-11' }, {})).toMatch(
       /^Período: Año \| Hasta: 11\/12\/2026 \|/
     );
+  });
+
+  it('muestra tal cual un filtro que no tiene etiqueta', () => {
+    expect(resumirFiltrosReporte({ tipo: 'TRASLADO' }, {})).toContain('Tipo: TRASLADO');
   });
 
   it('avisa el filtro aunque no encuentre el nombre y muestra el alcance propio', () => {
