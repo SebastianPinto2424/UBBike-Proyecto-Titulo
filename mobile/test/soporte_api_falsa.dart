@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +22,7 @@ class RespuestaFalsa {
   final Map<String, dynamic> cuerpo;
 }
 
-typedef ManejadorRuta = Object? Function(http.Request peticion);
+typedef ManejadorRuta = FutureOr<Object?> Function(http.Request peticion);
 
 class ApiFalsa {
   ApiFalsa(Map<String, Object?> rutas)
@@ -35,7 +37,7 @@ class ApiFalsa {
   final peticiones = <http.Request>[];
 
   void responder(String ruta, Object? respuesta) =>
-      _rutas[ruta] = (_) => respuesta;
+      _rutas[ruta] = respuesta is ManejadorRuta ? respuesta : (_) => respuesta;
 
   List<String> get llamadas =>
       peticiones.map((p) => '${p.method} ${p.url.path}').toList();
@@ -57,7 +59,10 @@ class ApiFalsa {
             404,
           );
         }
-        final respuesta = manejador(peticion);
+        final respuesta = await manejador(peticion);
+        if (respuesta is Uint8List) {
+          return http.Response.bytes(respuesta, 200);
+        }
         if (respuesta is RespuestaFalsa) {
           return http.Response(
             jsonEncode(respuesta.cuerpo),
