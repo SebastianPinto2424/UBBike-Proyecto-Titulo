@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ubbike/shared/modelos/movimiento_app.dart';
+import 'package:ubbike/features/historial/data/formato_reporte.dart';
 import 'package:ubbike/features/historial/data/historial_api.dart';
 import 'package:ubbike/shared/modelos/historial_modelos.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,7 +89,8 @@ class HistorialRepositorio {
 
   Future<OpcionesHistorialApp> opciones() => _api.opciones();
 
-  Future<Uint8List> exportarExcel({
+  Future<Uint8List> exportar({
+    required FormatoReporte formato,
     String? filtro,
     String? periodo,
     DateTime? desde,
@@ -99,7 +101,8 @@ class HistorialRepositorio {
     String? guardiaId,
     String? origen,
   }) =>
-      _api.exportarExcel(
+      _api.exportar(
+        formato: formato,
         filtro: filtro,
         periodo: periodo,
         desde: desde,
