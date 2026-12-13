@@ -37,15 +37,6 @@ class AutenticacionRepositorio {
 
   Future<String> reenviarVerificacion(String correo) =>
       _api.reenviarVerificacion(correo);
-
-  Future<String> cambiarContrasenaSesion({
-    required String contrasenaActual,
-    required String contrasenaNueva,
-  }) =>
-      _api.cambiarContrasenaSesion(
-        contrasenaActual: contrasenaActual,
-        contrasenaNueva: contrasenaNueva,
-      );
 }
 
 final autenticacionRepositorioProvider =
