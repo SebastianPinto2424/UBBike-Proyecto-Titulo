@@ -15,9 +15,6 @@ class NotificacionesVm {
   Future<List<NotificacionApp>> listar() =>
       _ref.read(notificacionRepositorioProvider).listar();
 
-  Future<void> marcarTodasLeidas() =>
-      _ref.read(notificacionRepositorioProvider).marcarTodasLeidas();
-
   Future<void> marcarLeida(String notificacionId) =>
       _ref.read(notificacionRepositorioProvider).marcarLeida(notificacionId);
 }
