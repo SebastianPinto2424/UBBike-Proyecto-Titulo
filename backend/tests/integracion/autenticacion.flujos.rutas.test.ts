@@ -26,8 +26,7 @@ jest.mock('../../src/modulos/autenticacion/autenticacion.servicio', () => ({
 
 jest.mock('../../src/modulos/autenticacion/contrasena.servicio', () => ({
   solicitarCambioContrasena: jest.fn().mockResolvedValue({ message: 'Si el correo existe...' }),
-  cambiarContrasena: jest.fn().mockResolvedValue({ message: 'Contraseña actualizada' }),
-  cambiarContrasenaSesion: jest.fn().mockResolvedValue({ message: 'Contraseña actualizada' })
+  cambiarContrasena: jest.fn().mockResolvedValue({ message: 'Contraseña actualizada' })
 }));
 
 import request from 'supertest';
@@ -45,15 +44,13 @@ const clave = 'Bicicleta#2026ubb';
 const token = 'a'.repeat(64);
 const usuarioId = '00000000-0000-4000-8000-000000000001';
 
-const autenticar = (cambios: Record<string, unknown> = {}) => {
+const autenticar = () => {
   (prisma.usuario.findUnique as jest.Mock).mockResolvedValue({
     id: usuarioId,
     rol: RolUsuario.ESTUDIANTE,
     versionSesion: 1,
     cuentaActiva: true,
-    correoVerificado: true,
-    debeCambiarContrasena: false,
-    ...cambios
+    correoVerificado: true
   });
   return `Bearer ${crearTokenSesion(usuarioId, RolUsuario.ESTUDIANTE, 1)}`;
 };
@@ -148,20 +145,6 @@ describe('sesión', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.usuario).toEqual({ id: 'u1', nombre: 'Ana Rojas' });
-  });
-
-  it('permite cambiar la contraseña temporal con la sesión abierta', async () => {
-    const res = await request(aplicacion)
-      .post('/autenticacion/cambiar-contrasena-sesion')
-      .set('Authorization', autenticar({ debeCambiarContrasena: true }))
-      .send({ contrasenaActual: 'Temporal#2026x', contrasenaNueva: clave });
-
-    expect(res.status).toBe(200);
-    expect(servicio.cambiarContrasenaSesion).toHaveBeenCalledWith(
-      usuarioId,
-      'Temporal#2026x',
-      clave
-    );
   });
 
   it('renueva tokens solo con un usuario válido', async () => {
