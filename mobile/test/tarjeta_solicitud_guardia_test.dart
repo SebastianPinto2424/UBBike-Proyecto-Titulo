@@ -17,7 +17,6 @@ SolicitudGuardiaApp _solicitud({
 }) =>
     SolicitudGuardiaApp.desdeJson({
       'id': 's1',
-      'tipo': 'GUARDIA_AUSENTE',
       'estado': estado,
       'mensaje': 'No hay guardia en la caseta',
       'bicicletero': {'id': 'r1', 'nombre': 'Biblioteca Central'},
