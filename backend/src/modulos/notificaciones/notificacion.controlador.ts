@@ -4,7 +4,6 @@ import {
   eliminarDispositivo as eliminarDispositivoServicio,
   listarNotificacionesUsuario,
   marcarNotificacionLeida,
-  marcarTodasLeidas,
   registrarDispositivo as registrarDispositivoServicio
 } from './notificacion.servicio';
 
@@ -25,11 +24,6 @@ export const listarNotificaciones = controladorAsync<SolicitudAutenticada>(async
 export const marcarLeida = controladorAsync<SolicitudAutenticada>(async (req, res) => {
   const notificacion = await marcarNotificacionLeida(req.usuario!.usuarioId, req.params.id);
   return res.status(200).json({ notificacion });
-});
-
-export const marcarTodas = controladorAsync<SolicitudAutenticada>(async (req, res) => {
-  const resultado = await marcarTodasLeidas(req.usuario!.usuarioId);
-  return res.status(200).json(resultado);
 });
 
 export const registrarDispositivo = controladorAsync<SolicitudAutenticada>(async (req, res) => {
