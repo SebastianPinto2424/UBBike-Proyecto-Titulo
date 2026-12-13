@@ -34,7 +34,6 @@ Map<String, dynamic> _solicitud({
 }) =>
     {
       'id': id,
-      'tipo': 'REQUIERE_SERVICIO',
       'estado': estado,
       'mensaje': 'Necesito retirar mi bicicleta',
       'bicicletero': {'id': 'r1', 'nombre': bicicletero},
@@ -183,7 +182,6 @@ void main() {
 
       final cuerpo = api.cuerpoDe('POST /solicitudes-guardia');
       expect(cuerpo['bicicleteroId'], 'r1');
-      expect(cuerpo['tipo'], 'REQUIERE_SERVICIO');
       expect(cuerpo['mensaje'], 'Necesito retirar mi bicicleta');
       expect(find.text('Solicitud enviada al guardia con copia a central'),
           findsOneWidget);
