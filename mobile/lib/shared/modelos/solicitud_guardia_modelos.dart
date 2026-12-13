@@ -4,7 +4,6 @@ import 'package:ubbike/core/modelos/usuario_app.dart';
 class SolicitudGuardiaApp {
   const SolicitudGuardiaApp({
     required this.id,
-    required this.tipo,
     required this.estado,
     required this.bicicletero,
     required this.solicitante,
@@ -25,7 +24,6 @@ class SolicitudGuardiaApp {
   });
 
   final String id;
-  final String tipo;
   final String estado;
   final String? mensaje;
   final BicicleteroApp bicicletero;
@@ -50,7 +48,6 @@ class SolicitudGuardiaApp {
 
     return SolicitudGuardiaApp(
       id: json['id'] as String,
-      tipo: json['tipo'] as String,
       estado: json['estado'] as String,
       mensaje: json['mensaje'] as String?,
       bicicletero: BicicleteroApp.desdeJson(
