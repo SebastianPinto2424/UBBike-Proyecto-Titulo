@@ -108,13 +108,9 @@ POST /autenticacion/reenviar-verificacion
 POST /autenticacion/completar-registro
 POST /autenticacion/solicitar-cambio-contrasena
 POST /autenticacion/cambiar-contrasena
-POST /autenticacion/cambiar-contrasena-sesion
 POST /autenticacion/refresh
 POST /autenticacion/logout
 ```
-
-`cambiar-contrasena-sesion` revoca todas las sesiones del usuario (sube `versionSesion`
-e invalida los refresh tokens), por lo que tras usarlo hay que iniciar sesion de nuevo.
 
 `login` revisa la contrasena antes de informar el estado de la cuenta: con una contrasena
 incorrecta responde siempre `401 Credenciales invalidas`, aunque la cuenta este
@@ -404,7 +400,6 @@ POST   /usuarios/:id/reenviar-acceso
 POST   /usuarios/:id/reenviar-verificacion
 DELETE /usuarios/:id
 GET    /notificaciones
-PATCH  /notificaciones/leidas
 PATCH  /notificaciones/:id/leida
 POST   /notificaciones/dispositivos
 DELETE /notificaciones/dispositivos
