@@ -39,7 +39,6 @@ import { TipoIncidencia } from '../../src/modulos/incidencias/tipo-incidencia';
 import { EstadoIncidencia } from '../../src/modulos/incidencias/estado-incidencia';
 import { TipoMovimiento } from '../../src/modulos/historial/tipo-movimiento';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
-import { TipoSolicitudGuardia } from '../../src/modulos/acceso/solicitudes/tipo-solicitud-guardia';
 import { EstadoSolicitudGuardia } from '../../src/modulos/acceso/solicitudes/estado-solicitud-guardia';
 
 const UUID = '11111111-1111-4111-8111-111111111111';
@@ -498,16 +497,12 @@ describe('esquemaGestionManual', () => {
 });
 
 describe('esquemaCrearSolicitudGuardia', () => {
-  it('exige bicicleteroId UUID y tipo válido', () => {
+  it('exige bicicleteroId UUID y acepta un mensaje opcional', () => {
+    expect(esValido(esquemaCrearSolicitudGuardia, { bicicleteroId: UUID })).toBe(true);
     expect(
-      esValido(esquemaCrearSolicitudGuardia, {
-        bicicleteroId: UUID,
-        tipo: TipoSolicitudGuardia.GUARDIA_AUSENTE
-      })
+      esValido(esquemaCrearSolicitudGuardia, { bicicleteroId: UUID, mensaje: 'Mi candado no abre' })
     ).toBe(true);
-    expect(esValido(esquemaCrearSolicitudGuardia, { bicicleteroId: UUID, tipo: 'INVENTADO' })).toBe(
-      false
-    );
+    expect(esValido(esquemaCrearSolicitudGuardia, { bicicleteroId: 'no-es-uuid' })).toBe(false);
   });
 });
 
