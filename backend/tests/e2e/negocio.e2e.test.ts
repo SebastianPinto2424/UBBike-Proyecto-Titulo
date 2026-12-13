@@ -141,7 +141,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
       .send({ correo: persona.correo, contrasena });
     expect(inicioSesion.status).toBe(200);
     const perfil = await request(aplicacion)
-      .get('/autenticacion/yo')
+      .get('/autenticacion/perfil')
       .set('Authorization', `Bearer ${inicioSesion.body.token}`);
     expect(perfil.status).toBe(200);
     expect(perfil.body.usuario.id).toBe(persona.id);
@@ -157,7 +157,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     expect(
       (
         await request(aplicacion)
-          .get('/autenticacion/yo')
+          .get('/autenticacion/perfil')
           .set('Authorization', `Bearer ${renovacion.body.token}`)
       ).status
     ).toBe(401);
