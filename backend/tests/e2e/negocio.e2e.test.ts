@@ -39,7 +39,6 @@ import {
   crearNotificacion
 } from '../../src/modulos/notificaciones/notificacion.servicio';
 import { TipoMovimiento } from '../../src/modulos/historial/tipo-movimiento';
-import { TipoSolicitudGuardia } from '../../src/modulos/acceso/solicitudes/tipo-solicitud-guardia';
 import { TipoNotificacion } from '../../src/modulos/notificaciones/tipo-notificacion';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 import { eliminarUsuarioAdmin } from '../../src/modulos/usuarios/usuario.servicio';
@@ -261,8 +260,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     const { persona, bicicletero } = await escenario();
     const datos = {
       usuarioId: persona.id,
-      bicicleteroId: bicicletero.id,
-      tipo: TipoSolicitudGuardia.GUARDIA_AUSENTE
+      bicicleteroId: bicicletero.id
     };
     await Promise.allSettled([crearSolicitudGuardia(datos), crearSolicitudGuardia(datos)]);
     expect(await prisma.solicitudGuardia.count()).toBe(1);
@@ -322,8 +320,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     const bicicletero = await rack();
     const solicitud = await crearSolicitudGuardia({
       usuarioId: persona.id,
-      bicicleteroId: bicicletero.id,
-      tipo: TipoSolicitudGuardia.REQUIERE_SERVICIO
+      bicicleteroId: bicicletero.id
     });
     const estado = () => prisma.solicitudGuardia.findUnique({ where: { id: solicitud.id } });
     expect(await estado()).toMatchObject({ estado: 'PENDIENTE', guardiaAsignadoId: null });
@@ -350,8 +347,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     await seleccionarBicicleteroGuardia(guardia.id, bicicletero.id);
     const solicitud = await crearSolicitudGuardia({
       usuarioId: persona.id,
-      bicicleteroId: bicicletero.id,
-      tipo: TipoSolicitudGuardia.REQUIERE_SERVICIO
+      bicicleteroId: bicicletero.id
     });
     await actualizarEstadoSolicitudGuardia(
       guardia.id,
@@ -393,8 +389,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     const [origen, destino] = await Promise.all([rack(), rack()]);
     const solicitud = await crearSolicitudGuardia({
       usuarioId: persona.id,
-      bicicleteroId: origen.id,
-      tipo: TipoSolicitudGuardia.REQUIERE_SERVICIO
+      bicicleteroId: origen.id
     });
     const estado = () => prisma.solicitudGuardia.findUnique({ where: { id: solicitud.id } });
 
@@ -418,8 +413,7 @@ describe('servicios reales y API sobre PostgreSQL/Redis aislados', () => {
     await seleccionarBicicleteroGuardia(guardia.id, bicicletero.id);
     const solicitud = await crearSolicitudGuardia({
       usuarioId: persona.id,
-      bicicleteroId: bicicletero.id,
-      tipo: TipoSolicitudGuardia.REQUIERE_SERVICIO
+      bicicleteroId: bicicletero.id
     });
     await actualizarEstadoSolicitudGuardia(
       guardia.id,
