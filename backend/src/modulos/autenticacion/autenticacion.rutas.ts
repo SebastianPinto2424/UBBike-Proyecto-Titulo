@@ -37,7 +37,7 @@ const limitarRed = (maximo: number, mensaje: string) =>
   limitarIntentos({ ventanaMs: quinceMinutos, maximo: ajustarMaximo(maximo), mensaje });
 
 rutasAutenticacion.post(
-  ['/registro', '/register'],
+  '/registro',
   limitarRed(300, 'Demasiados registros desde esta red. Intenta más tarde.'),
   limitarIntentos({
     ventanaMs: quinceMinutos,
@@ -62,7 +62,7 @@ rutasAutenticacion.post(
   iniciarSesion
 );
 
-rutasAutenticacion.get(['/perfil', '/me', '/yo'], middlewareAutenticacion, obtenerPerfil);
+rutasAutenticacion.get('/perfil', middlewareAutenticacion, obtenerPerfil);
 
 rutasAutenticacion.get('/verificar-correo', verificarCorreo);
 rutasAutenticacion.post(
