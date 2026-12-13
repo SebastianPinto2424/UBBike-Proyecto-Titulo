@@ -10,7 +10,6 @@ import {
   eliminarDispositivo,
   listarNotificaciones,
   marcarLeida,
-  marcarTodas,
   registrarDispositivo
 } from './notificacion.controlador';
 import {
@@ -23,7 +22,6 @@ const rutasNotificaciones = Router();
 
 rutasNotificaciones.use(middlewareAutenticacion);
 rutasNotificaciones.get('/', validarConsulta(esquemaConsultaNotificaciones), listarNotificaciones);
-rutasNotificaciones.patch('/leidas', marcarTodas);
 rutasNotificaciones.patch('/:id/leida', validarParametros(esquemaParametroId), marcarLeida);
 rutasNotificaciones.post(
   '/dispositivos',
