@@ -130,7 +130,6 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
     try {
       final solicitud = await vm.crearSolicitud(
         bicicleteroId: bicicleteroId,
-        tipo: 'REQUIERE_SERVICIO',
         mensaje: mensaje,
       );
 
