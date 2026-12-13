@@ -13,8 +13,7 @@ jest.mock('../../src/modulos/notificaciones/notificacion.repositorio', () => ({
   listarDeUsuario: jest.fn(),
   contarNoLeidas: jest.fn(),
   buscarDeUsuario: jest.fn(),
-  marcarLeida: jest.fn(),
-  marcarTodasLeidas: jest.fn()
+  marcarLeida: jest.fn()
 }));
 
 jest.mock('../../src/modulos/notificaciones/dispositivo.repositorio', () => ({
@@ -37,7 +36,6 @@ import {
   eliminarDispositivo,
   listarNotificacionesUsuario,
   marcarNotificacionLeida,
-  marcarTodasLeidas,
   notificarUsuariosPorRol,
   olvidarDispositivosDeUsuario,
   registrarDispositivo
@@ -107,15 +105,6 @@ describe('bandeja de notificaciones', () => {
     expect(emitirTiempoReal).toHaveBeenCalledWith(['usuario:u1'], 'notificacion', {
       accion: 'leida',
       notificacionId: 'n1'
-    });
-  });
-
-  it('marcar todas como leídas', async () => {
-    await expect(marcarTodasLeidas('u1')).resolves.toEqual({
-      message: 'Notificaciones marcadas como leídas'
-    });
-    expect(emitirTiempoReal).toHaveBeenCalledWith(['usuario:u1'], 'notificacion', {
-      accion: 'todas_leidas'
     });
   });
 });
