@@ -411,13 +411,10 @@ estudiante solo `@alumnos.ubiobio.cl`; funcionario, central y administrador solo
 externa. La regla se valida en el backend (`usuario.reglas.ts`) y en el formulario de la
 app, y al editar solo se aplica si cambia el correo o el rol.
 
-Alias mantenidos por compatibilidad:
+Alias mantenido, que usan el healthcheck de Docker Compose y `compilar-apk.ps1`:
 
 ```text
 GET  /health
-POST /auth/register
-POST /auth/login
-GET  /auth/me
 ```
 
 ## Arranque sin Docker completo
