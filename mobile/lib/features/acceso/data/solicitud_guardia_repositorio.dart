@@ -23,12 +23,10 @@ class SolicitudGuardiaRepositorio {
 
   Future<SolicitudGuardiaApp> crearSolicitud({
     required String bicicleteroId,
-    required String tipo,
     String? mensaje,
   }) =>
       _api.crearSolicitud(
         bicicleteroId: bicicleteroId,
-        tipo: tipo,
         mensaje: mensaje,
       );
 
