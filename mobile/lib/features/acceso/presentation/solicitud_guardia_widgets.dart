@@ -75,13 +75,6 @@ class TarjetaSolicitudGuardia extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              _etiquetaTipoSolicitud(solicitud.tipo),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 6),
-            Text(
               solicitud.bicicletero.ubicacion,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: ColoresUbb.textoSecundario,
@@ -354,14 +347,6 @@ class _IndicadorCentralAvisada extends StatelessWidget {
       ),
     );
   }
-}
-
-String _etiquetaTipoSolicitud(String tipo) {
-  return switch (tipo) {
-    'GUARDIA_AUSENTE' => 'Guardia ausente',
-    'REQUIERE_SERVICIO' => 'Requiere servicio',
-    _ => tipo,
-  };
 }
 
 class _BotonRecordarSolicitud extends StatelessWidget {
