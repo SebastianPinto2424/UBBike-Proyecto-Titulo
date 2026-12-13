@@ -105,7 +105,6 @@ erDiagram
     uuid solicitada_por_usuario_id FK
     uuid bicicletero_id FK
     uuid guardia_asignado_id FK
-    enum tipo
     enum estado
     text mensaje
     timestamptz notificada_guardia_en
@@ -288,7 +287,6 @@ erDiagram
 - `TipoCodigoQrTemporal`: `INGRESO`, `RETIRO`.
 - `TipoOrigenMovimiento`: `QR`, `MANUAL`.
 - `EstadoMovimiento`: `CONFIRMADO`, `DENEGADO`.
-- `TipoSolicitudGuardia`: `GUARDIA_AUSENTE`, `REQUIERE_SERVICIO`.
 - `EstadoSolicitudGuardia`: `PENDIENTE`, `NOTIFICADA`, `EN_CAMINO`,
   `RESUELTA`, `CANCELADA`.
 - `TipoIncidencia`: `PROBLEMA_QR`, `DANO_BICICLETA`, `DANO_INFRAESTRUCTURA`,
