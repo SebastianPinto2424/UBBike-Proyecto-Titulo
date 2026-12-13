@@ -43,14 +43,12 @@ class SolicitudGuardiaApi {
 
   Future<SolicitudGuardiaApp> crearSolicitud({
     required String bicicleteroId,
-    required String tipo,
     String? mensaje,
   }) async {
     final respuesta = await cliente.post(
       '/solicitudes-guardia',
       body: {
         'bicicleteroId': bicicleteroId,
-        'tipo': tipo,
         'mensaje': mensaje,
       },
     );
