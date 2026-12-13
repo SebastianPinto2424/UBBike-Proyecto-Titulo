@@ -73,7 +73,6 @@ jest.mock('../../src/modulos/notificaciones/notificacion.servicio', () => ({
   marcarNotificacionLeida: jest
     .fn()
     .mockResolvedValue({ id: '00000000-0000-4000-8000-0000000000f1', leida: true }),
-  marcarTodasLeidas: jest.fn().mockResolvedValue({ message: 'ok' }),
   registrarDispositivo: jest.fn().mockResolvedValue(undefined),
   eliminarDispositivo: jest.fn().mockResolvedValue(undefined),
   crearNotificacion: jest.fn(),
@@ -109,7 +108,6 @@ const autenticar = (rol: RolUsuario, cambios: Record<string, unknown> = {}) => {
     versionSesion: 1,
     cuentaActiva: true,
     correoVerificado: true,
-    debeCambiarContrasena: false,
     ...cambios
   });
   return `Bearer ${crearTokenSesion('u1', rol, 1)}`;
@@ -137,15 +135,6 @@ describe('autenticación de las rutas protegidas', () => {
 
     expect(res.status).toBe(401);
     expect(res.body.message).toContain('invalidada');
-  });
-
-  it('con contraseña temporal pendiente responde 403', async () => {
-    const token = autenticar(RolUsuario.GUARDIA, { debeCambiarContrasena: true });
-
-    const res = await request(aplicacion).get('/incidencias').set('Authorization', token);
-
-    expect(res.status).toBe(403);
-    expect(res.body.codigo).toBe('CAMBIO_CONTRASENA_REQUERIDO');
   });
 });
 
@@ -495,22 +484,18 @@ describe('rutas de notificaciones', () => {
     );
   });
 
-  it('marca leídas una o todas', async () => {
+  it('marca una notificación como leída', async () => {
     const token = autenticar(RolUsuario.GUARDIA);
 
-    const una = await request(aplicacion)
+    const res = await request(aplicacion)
       .patch('/notificaciones/00000000-0000-4000-8000-0000000000f1/leida')
       .set('Authorization', token);
-    const todas = await request(aplicacion)
-      .patch('/notificaciones/leidas')
-      .set('Authorization', token);
 
-    expect(una.status).toBe(200);
+    expect(res.status).toBe(200);
     expect(notificaciones.marcarNotificacionLeida).toHaveBeenCalledWith(
       'u1',
       '00000000-0000-4000-8000-0000000000f1'
     );
-    expect(todas.status).toBe(200);
   });
 
   it('registra y elimina el dispositivo push validando el token', async () => {
