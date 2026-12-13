@@ -56,13 +56,6 @@ enum EstadoMovimiento {
   @@map("movimientos_estado_enum")
 }
 
-enum TipoSolicitudGuardia {
-  GUARDIA_AUSENTE
-  REQUIERE_SERVICIO
-
-  @@map("solicitudes_guardia_tipo_enum")
-}
-
 enum EstadoSolicitudGuardia {
   PENDIENTE
   NOTIFICADA
@@ -213,7 +206,6 @@ model SolicitudGuardia {
   solicitadaPorUsuarioId      String                 @map("solicitada_por_usuario_id") @db.Uuid
   bicicleteroId               String                 @map("bicicletero_id") @db.Uuid
   guardiaAsignadoId           String?                @map("guardia_asignado_id") @db.Uuid
-  tipo                        TipoSolicitudGuardia
   estado                      EstadoSolicitudGuardia @default(PENDIENTE)
   mensaje                     String?
   notificadaGuardiaEn         DateTime?              @map("notificada_guardia_en") @db.Timestamptz(6)
