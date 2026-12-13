@@ -112,11 +112,6 @@ export const esquemaCambioContrasena = Joi.object({
   contrasena: esquemaContrasena
 });
 
-export const esquemaCambioContrasenaSesion = Joi.object({
-  contrasenaActual: Joi.string().max(reglasContrasena.maximo).required(),
-  contrasenaNueva: esquemaContrasena
-});
-
 export const esquemaTokenRenovacion = Joi.object({
   usuarioId: Joi.string().uuid().required(),
   refreshToken: esquemaTokenEnlace.required()
