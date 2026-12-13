@@ -193,15 +193,3 @@ export const marcarNotificacionLeida = async (usuarioId: string, notificacionId:
 
   return notificacionActualizada;
 };
-
-export const marcarTodasLeidas = async (usuarioId: string) => {
-  await notificacionRepositorio.marcarTodasLeidas(usuarioId, tiposVisiblesApp);
-
-  emitirTiempoReal([salaUsuario(usuarioId)], EventosTiempoReal.NOTIFICACION, {
-    accion: 'todas_leidas'
-  });
-
-  return {
-    message: 'Notificaciones marcadas como leídas'
-  };
-};
