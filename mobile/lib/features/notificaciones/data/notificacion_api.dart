@@ -26,10 +26,6 @@ class NotificacionApi {
     );
   }
 
-  Future<void> marcarTodasLeidas() async {
-    await cliente.patch('/notificaciones/leidas');
-  }
-
   Future<void> marcarLeida(String notificacionId) async {
     await cliente.patch('/notificaciones/$notificacionId/leida');
   }
