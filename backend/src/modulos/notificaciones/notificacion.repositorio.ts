@@ -70,17 +70,3 @@ export const buscarDeUsuario = (usuarioId: string, id: string, client: ClientePr
 
 export const marcarLeida = (id: string, client: ClientePrisma = prisma) =>
   client.notificacion.update({ where: { id }, data: { leida: true } });
-
-export const marcarTodasLeidas = (
-  usuarioId: string,
-  tipos?: TipoNotificacion[],
-  client: ClientePrisma = prisma
-) =>
-  client.notificacion.updateMany({
-    where: {
-      usuarioId,
-      leida: false,
-      ...(tipos?.length ? { tipo: { in: tipos } } : {})
-    },
-    data: { leida: true }
-  });
