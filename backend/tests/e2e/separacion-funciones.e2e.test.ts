@@ -441,13 +441,13 @@ describe('separación de funciones: solo el guardia registra su propia bicicleta
     const atencionPropia = await request(aplicacion)
       .post('/solicitudes-guardia')
       .set('Authorization', sesion(guardia))
-      .send({ bicicleteroId: propio.id, tipo: 'REQUIERE_SERVICIO' });
+      .send({ bicicleteroId: propio.id });
     expect(atencionPropia.status).toBe(403);
 
     const atencionEnOtro = await request(aplicacion)
       .post('/solicitudes-guardia')
       .set('Authorization', sesion(guardia))
-      .send({ bicicleteroId: otro.id, tipo: 'REQUIERE_SERVICIO', mensaje: 'Mi candado no abre' });
+      .send({ bicicleteroId: otro.id, mensaje: 'Mi candado no abre' });
     expect(atencionEnOtro.status).toBe(201);
     const solicitudId = atencionEnOtro.body.solicitud.id as string;
 
