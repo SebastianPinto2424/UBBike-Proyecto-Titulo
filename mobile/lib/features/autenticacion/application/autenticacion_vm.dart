@@ -36,15 +36,6 @@ class AutenticacionVm {
 
   Future<String> reenviarVerificacion(String correo) =>
       _ref.read(autenticacionRepositorioProvider).reenviarVerificacion(correo);
-
-  Future<String> cambiarContrasenaSesion({
-    required String contrasenaActual,
-    required String contrasenaNueva,
-  }) =>
-      _ref.read(autenticacionRepositorioProvider).cambiarContrasenaSesion(
-            contrasenaActual: contrasenaActual,
-            contrasenaNueva: contrasenaNueva,
-          );
 }
 
 final autenticacionVmProvider = Provider.autoDispose<AutenticacionVm>(
