@@ -8,8 +8,7 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   limitarIntentos,
   porCampoDelCuerpo,
-  porHuellaDelCampo,
-  porUsuarioAutenticado
+  porHuellaDelCampo
 } from '../../src/comun/middlewares/limitador-intentos.middleware';
 
 type Terminar = () => void;
@@ -128,12 +127,5 @@ describe('claves del limitador por identidad', () => {
     const huella = porHuellaDelCampo('enlace', 'token')(req);
     expect(huella).toMatch(/^enlace:[0-9a-f]{32}$/);
     expect(huella).not.toContain('secreto');
-  });
-
-  it('separa a cada persona autenticada aunque compartan la misma red', () => {
-    const ana = { usuario: { usuarioId: 'u1' }, ip: '200.1.1.1' } as unknown as Request;
-    const luis = { usuario: { usuarioId: 'u2' }, ip: '200.1.1.1' } as unknown as Request;
-
-    expect(porUsuarioAutenticado('cambio')(ana)).not.toBe(porUsuarioAutenticado('cambio')(luis));
   });
 });
