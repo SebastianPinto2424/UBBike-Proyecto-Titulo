@@ -2,7 +2,6 @@ import { SolicitudAutenticada } from '../../comun/middlewares/autenticacion.midd
 import { controladorAsync } from '../../comun/utilidades/controlador-async';
 import {
   cambiarContrasena as cambiarContrasenaServicio,
-  cambiarContrasenaSesion as cambiarContrasenaSesionServicio,
   solicitarCambioContrasena as solicitarCambioContrasenaServicio
 } from './contrasena.servicio';
 import {
@@ -60,15 +59,6 @@ export const solicitarCambioContrasena = controladorAsync(async (req, res) => {
 
 export const cambiarContrasena = controladorAsync(async (req, res) => {
   const resultado = await cambiarContrasenaServicio(req.body.token, req.body.contrasena);
-  return res.status(200).json(resultado);
-});
-
-export const cambiarContrasenaSesion = controladorAsync<SolicitudAutenticada>(async (req, res) => {
-  const resultado = await cambiarContrasenaSesionServicio(
-    req.usuario!.usuarioId,
-    req.body.contrasenaActual,
-    req.body.contrasenaNueva
-  );
   return res.status(200).json(resultado);
 });
 
