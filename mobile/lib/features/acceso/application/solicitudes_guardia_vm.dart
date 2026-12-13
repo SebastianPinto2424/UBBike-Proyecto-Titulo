@@ -30,12 +30,10 @@ class SolicitudesGuardiaVm {
 
   Future<SolicitudGuardiaApp> crearSolicitud({
     required String bicicleteroId,
-    required String tipo,
     String? mensaje,
   }) =>
       _ref.read(solicitudGuardiaRepositorioProvider).crearSolicitud(
             bicicleteroId: bicicleteroId,
-            tipo: tipo,
             mensaje: mensaje,
           );
 
