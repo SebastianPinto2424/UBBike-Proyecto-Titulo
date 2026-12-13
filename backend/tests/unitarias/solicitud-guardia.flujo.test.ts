@@ -46,7 +46,6 @@ import {
   notificarGuardiaSolicitud
 } from '../../src/modulos/acceso/solicitudes/solicitud-guardia.servicio';
 import { EstadoSolicitudGuardia } from '../../src/modulos/acceso/solicitudes/estado-solicitud-guardia';
-import { TipoSolicitudGuardia } from '../../src/modulos/acceso/solicitudes/tipo-solicitud-guardia';
 import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
 import {
   crearNotificacion,
@@ -57,7 +56,6 @@ import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 import { emitirTiempoReal } from '../../src/tiempo-real/tiempo-real';
 
 const repo = repositorio as jest.Mocked<typeof repositorio>;
-const tipo = Object.values(TipoSolicitudGuardia)[0] as TipoSolicitudGuardia;
 
 const solicitante = {
   id: 'u1',
@@ -80,7 +78,6 @@ const hace = (segundos: number) => new Date(Date.now() - segundos * 1000);
 const crearSolicitud = (cambios: Record<string, unknown> = {}) =>
   ({
     id: 's1',
-    tipo,
     estado: EstadoSolicitudGuardia.NOTIFICADA,
     mensaje: null,
     creadaEn: hace(120),
@@ -112,7 +109,7 @@ describe('crearSolicitudGuardia', () => {
     repo.buscarBicicletero.mockResolvedValue(null);
 
     await expect(
-      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1', tipo })
+      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1' })
     ).rejects.toMatchObject({ statusCode: 404 });
   });
 
@@ -120,7 +117,7 @@ describe('crearSolicitudGuardia', () => {
     repo.buscarBicicletero.mockResolvedValue({ ...bicicletero, activo: false } as never);
 
     await expect(
-      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1', tipo })
+      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1' })
     ).rejects.toMatchObject({ statusCode: 409 });
   });
 
@@ -136,7 +133,6 @@ describe('crearSolicitudGuardia', () => {
     const resultado = await crearSolicitudGuardia({
       usuarioId: 'u1',
       bicicleteroId: 'r1',
-      tipo,
       mensaje: 'Mi candado no abre'
     });
 
@@ -183,7 +179,7 @@ describe('crearSolicitudGuardia', () => {
       crearSolicitud({ estado: EstadoSolicitudGuardia.PENDIENTE, guardiaAsignado: null })
     );
 
-    const resultado = await crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1', tipo });
+    const resultado = await crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1' });
 
     expect(repo.crear).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -205,7 +201,7 @@ describe('crearSolicitudGuardia', () => {
     repo.buscarSolicitudAbierta.mockResolvedValue({ id: 's1' } as never);
     repo.buscarPorId.mockResolvedValue(crearSolicitud());
 
-    await crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1', tipo });
+    await crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1' });
 
     expect(repo.crear).not.toHaveBeenCalled();
     expect(repo.actualizar).toHaveBeenCalledWith(
@@ -226,7 +222,7 @@ describe('crearSolicitudGuardia', () => {
     repo.buscarPorId.mockResolvedValue(crearSolicitud({ notificadaGuardiaEn: hace(10) }));
 
     await expect(
-      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1', tipo })
+      crearSolicitudGuardia({ usuarioId: 'u1', bicicleteroId: 'r1' })
     ).rejects.toMatchObject({ statusCode: 409 });
     expect(repo.actualizar).not.toHaveBeenCalled();
   });
@@ -237,7 +233,7 @@ describe('crearSolicitudGuardia', () => {
     repo.buscarAsignacionActivaConGuardia.mockResolvedValue({ guardia } as never);
 
     await expect(
-      crearSolicitudGuardia({ usuarioId: 'g1', bicicleteroId: 'r1', tipo })
+      crearSolicitudGuardia({ usuarioId: 'g1', bicicleteroId: 'r1' })
     ).rejects.toMatchObject({
       statusCode: 403,
       message:
