@@ -7,7 +7,7 @@ class SesionApi {
   final ClienteApi cliente;
 
   Future<UsuarioApp> obtenerPerfil() async {
-    final respuesta = await cliente.get('/autenticacion/yo');
+    final respuesta = await cliente.get('/autenticacion/perfil');
     return UsuarioApp.fromJson(respuesta['usuario'] as Map<String, dynamic>);
   }
 
