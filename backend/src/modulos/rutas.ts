@@ -14,7 +14,6 @@ import { rutasUsuarios } from './usuarios/usuario.rutas';
 
 export const registrarRutasModulos = (aplicacion: Express): void => {
   aplicacion.use('/autenticacion', rutasAutenticacion);
-  aplicacion.use('/auth', rutasAutenticacion);
   aplicacion.use('/bicicletas', rutasBicicletas);
   aplicacion.use('/bicicleteros', rutasBicicleteros);
   aplicacion.use('/historial', rutasHistorial);
