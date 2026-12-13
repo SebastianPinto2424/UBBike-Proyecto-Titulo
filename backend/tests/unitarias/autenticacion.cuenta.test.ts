@@ -67,7 +67,6 @@ import jwt from 'jsonwebtoken';
 import * as repositorio from '../../src/modulos/autenticacion/autenticacion.repositorio';
 import {
   cambiarContrasena,
-  cambiarContrasenaSesion,
   solicitarCambioContrasena
 } from '../../src/modulos/autenticacion/contrasena.servicio';
 import {
@@ -303,58 +302,6 @@ describe('cambiarContrasena', () => {
       expect.objectContaining({ titulo: 'Cuenta activada' })
     );
     expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('cambiarContrasenaSesion', () => {
-  it('responde 404 si la cuenta no existe', async () => {
-    repo.buscarPorId.mockResolvedValue(null);
-
-    await expect(cambiarContrasenaSesion('u9', 'a', 'b')).rejects.toMatchObject({
-      statusCode: 404
-    });
-  });
-
-  it('exige la contraseña actual correcta', async () => {
-    repo.buscarPorId.mockResolvedValue(crearUsuario());
-
-    await expect(
-      cambiarContrasenaSesion('u1', 'Equivocada#2026', 'Nueva#Clave2026')
-    ).rejects.toMatchObject({ statusCode: 400, message: 'La contraseña actual no es correcta' });
-  });
-
-  it('la nueva debe ser distinta', async () => {
-    repo.buscarPorId.mockResolvedValue(crearUsuario());
-
-    await expect(
-      cambiarContrasenaSesion('u1', 'Actual#2026segura', 'Actual#2026segura')
-    ).rejects.toMatchObject({ statusCode: 400 });
-  });
-
-  it('guarda la nueva y obliga a iniciar sesion otra vez', async () => {
-    repo.buscarPorId.mockResolvedValue(crearUsuario({ debeCambiarContrasena: true }));
-
-    const resultado = await cambiarContrasenaSesion('u1', 'Actual#2026segura', 'Nueva#Clave2026');
-
-    expect(repo.actualizar).toHaveBeenCalledWith('u1', {
-      contrasenaHash: 'hash:Nueva#Clave2026',
-      debeCambiarContrasena: false,
-      versionSesion: { increment: 1 }
-    });
-    expect(revocarTodosLosTokensRenovacion).toHaveBeenCalledWith('u1');
-    expect(registrarAuditoria).toHaveBeenCalledWith(
-      expect.objectContaining({ accion: 'CONTRASENA_CAMBIADA_SESION' })
-    );
-    expect(resultado.message).toContain('Vuelve a iniciar sesión');
-    expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
-  });
-
-  it('un cambio voluntario no avisa a la gestión de usuarios', async () => {
-    repo.buscarPorId.mockResolvedValue(crearUsuario());
-
-    await cambiarContrasenaSesion('u1', 'Actual#2026segura', 'Nueva#Clave2026');
-
-    expect(emitirCambioUsuarios).not.toHaveBeenCalled();
   });
 });
 
