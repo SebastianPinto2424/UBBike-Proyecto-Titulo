@@ -21,7 +21,6 @@ import {
 import { EstadoSolicitudGuardia } from './estado-solicitud-guardia';
 import * as solicitudGuardiaRepositorio from './solicitud-guardia.repositorio';
 import type { SolicitudCompleta } from './solicitud-guardia.repositorio';
-import { TipoSolicitudGuardia } from './tipo-solicitud-guardia';
 import {
   rolesCentral,
   estadosCerrados,
@@ -33,7 +32,6 @@ import { mapearSolicitudGuardia } from './solicitud-guardia.mapeador';
 type DatosCrearSolicitud = {
   usuarioId: string;
   bicicleteroId: string;
-  tipo: TipoSolicitudGuardia;
   mensaje?: string | null;
 };
 
@@ -200,7 +198,7 @@ const reiterarSolicitudAbierta = async (
 export const crearSolicitudGuardia = async (datos: DatosCrearSolicitud) => {
   const efectos: EfectosDiferidos = [];
   const resultado = await solicitudGuardiaRepositorio.ejecutarEnTransaccion(async (db) => {
-    await bloquearClave(db, `solicitud:${datos.usuarioId}:${datos.bicicleteroId}:${datos.tipo}`);
+    await bloquearClave(db, `solicitud:${datos.usuarioId}:${datos.bicicleteroId}`);
     await bloquearFila(db, 'bicicleteros', datos.bicicleteroId);
     const bicicletero = await solicitudGuardiaRepositorio.buscarBicicletero(
       datos.bicicleteroId,
@@ -216,7 +214,6 @@ export const crearSolicitudGuardia = async (datos: DatosCrearSolicitud) => {
       {
         usuarioId: datos.usuarioId,
         bicicleteroId: bicicletero.id,
-        tipo: datos.tipo,
         estadosCerrados
       },
       db
@@ -252,7 +249,6 @@ export const crearSolicitudGuardia = async (datos: DatosCrearSolicitud) => {
         solicitadaPorUsuarioId: datos.usuarioId,
         bicicleteroId: bicicletero.id,
         guardiaAsignadoId: asignacion?.guardia.id ?? null,
-        tipo: datos.tipo,
         estado: asignacion?.guardia
           ? EstadoSolicitudGuardia.NOTIFICADA
           : EstadoSolicitudGuardia.PENDIENTE,
@@ -287,8 +283,7 @@ export const crearSolicitudGuardia = async (datos: DatosCrearSolicitud) => {
         entidadId: solicitudGuardada.id,
         datos: {
           bicicleteroId: bicicletero.id,
-          guardiaAsignadoId: asignacion?.guardia.id ?? null,
-          tipo: datos.tipo
+          guardiaAsignadoId: asignacion?.guardia.id ?? null
         }
       },
       db
