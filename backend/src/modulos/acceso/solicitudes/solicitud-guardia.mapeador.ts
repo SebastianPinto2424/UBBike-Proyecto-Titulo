@@ -87,7 +87,6 @@ export const mapearSolicitudGuardia = (solicitud: SolicitudCompleta) => {
 
   return {
     id: solicitud.id,
-    tipo: solicitud.tipo,
     estado: solicitud.estado,
     mensaje: solicitud.mensaje,
     creadaEn: solicitud.creadaEn,
