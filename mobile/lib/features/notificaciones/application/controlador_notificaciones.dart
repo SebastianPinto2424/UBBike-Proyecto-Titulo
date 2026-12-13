@@ -80,14 +80,6 @@ class ControladorNotificaciones extends ChangeNotifier {
     _nuevaNotificacion = null;
   }
 
-  Future<void> marcarTodasLeidas() async {
-    try {
-      await _notificacionRepositorio.marcarTodasLeidas();
-      if (_cerrado) return;
-      await actualizar();
-    } catch (_) {}
-  }
-
   @override
   void dispose() {
     _cerrado = true;
