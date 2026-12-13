@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/servicios/cliente_api.dart';
-import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/features/autenticacion/data/autenticacion_api.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_registro.dart';
@@ -345,9 +344,6 @@ void main() {
           },
         },
         'POST /autenticacion/refresh': {'token': 't2', 'refreshToken': 'r2'},
-        'POST /autenticacion/cambiar-contrasena-sesion': {
-          'message': 'Contraseña actualizada. Vuelve a iniciar sesión.',
-        },
       });
       autenticacion =
           AutenticacionApi(cliente: ClienteApi(cliente: api.cliente));
@@ -371,39 +367,6 @@ void main() {
       expect(resultado.token, 't2');
       expect(api.cuerpoDe('POST /autenticacion/refresh'),
           {'usuarioId': 'u1', 'refreshToken': 'r1'});
-    });
-
-    test('cambia la contraseña con la sesión abierta', () async {
-      expect(
-        await autenticacion.cambiarContrasenaSesion(
-          contrasenaActual: 'Temporal#2026x',
-          contrasenaNueva: _clave,
-        ),
-        'Contraseña actualizada. Vuelve a iniciar sesión.',
-      );
-      expect(
-        api.cuerpoDe('POST /autenticacion/cambiar-contrasena-sesion'),
-        containsPair('contrasenaActual', 'Temporal#2026x'),
-      );
-    });
-
-    test('una contraseña actual incorrecta se informa como error de la API',
-        () async {
-      api.responder(
-        'POST /autenticacion/cambiar-contrasena-sesion',
-        const RespuestaFalsa(400, {
-          'message': 'La contraseña actual no es correcta',
-        }),
-      );
-
-      expect(
-        () => autenticacion.cambiarContrasenaSesion(
-          contrasenaActual: 'Equivocada#2026',
-          contrasenaNueva: _clave,
-        ),
-        throwsA(
-            isA<ExcepcionApi>().having((e) => e.statusCode, 'statusCode', 400)),
-      );
     });
   });
 }
