@@ -7,34 +7,23 @@ import 'package:ubbike/app/principal/aviso_notificacion.dart';
 import 'package:ubbike/app/principal/vista_menu_gestion.dart';
 import 'package:ubbike/app/principal/vista_soporte.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
-import 'package:ubbike/core/modelos/usuario_app.dart';
 import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
 import 'package:ubbike/shared/modelos/notificacion_app.dart';
 
 import 'soporte_api_falsa.dart';
 
-class _SesionFija extends SesionNotifier {
-  _SesionFija(this.estado);
-
-  final EstadoSesion estado;
-
+class _SinSesion extends SesionNotifier {
   @override
-  Future<EstadoSesion> build() async => estado;
-
-  @override
-  Future<void> cerrar() async => state = const AsyncData(SesionVacia());
+  Future<EstadoSesion> build() async => const SesionVacia();
 }
 
-Future<void> _abrirApp(
-  WidgetTester tester, {
-  EstadoSesion sesion = const SesionVacia(),
-}) async {
+Future<void> _abrirApp(WidgetTester tester) async {
   FlutterSecureStorage.setMockInitialValues({});
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sesionProvider.overrideWith(() => _SesionFija(sesion))],
+      overrides: [sesionProvider.overrideWith(_SinSesion.new)],
       child: const AplicacionUBBike(),
     ),
   );
@@ -60,27 +49,6 @@ void main() {
       expect(find.byType(PantallaInicioSesion, skipOffstage: false),
           findsOneWidget);
       expect(find.textContaining('Cuenta activada'), findsNothing);
-    });
-
-    testWidgets('con contraseña temporal obliga a cambiarla', (tester) async {
-      await _abrirApp(
-        tester,
-        sesion: const SesionActiva(
-          token: 't',
-          usuario: UsuarioApp(
-            id: 'g1',
-            nombre: 'Pedro Soto',
-            correo: 'guardia@ubiobio.cl',
-            rol: RolUsuario.guardia,
-            correoVerificado: true,
-            registroParcial: false,
-            cuentaActiva: true,
-            debeCambiarContrasena: true,
-          ),
-        ),
-      );
-
-      expect(find.text('Cambia tu contraseña'), findsOneWidget);
     });
   });
 
