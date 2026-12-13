@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ubbike/app/principal/pantalla_principal.dart';
 import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/tema/tema_ubb.dart';
-import 'package:ubbike/features/autenticacion/presentation/pantalla_cambio_obligatorio.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
 
 class AplicacionUBBike extends StatelessWidget {
@@ -67,8 +66,6 @@ class _EnrutadorRaiz extends ConsumerWidget {
         SesionCargando() => const _PantallaCarga(),
         SesionVacia(:final motivo) =>
           PantallaInicioSesion(mensajeInicial: motivo),
-        SesionActiva(:final usuario) when usuario.debeCambiarContrasena =>
-          const PantallaCambioObligatorio(),
         SesionActiva() => const PantallaPrincipal(),
       },
     );
