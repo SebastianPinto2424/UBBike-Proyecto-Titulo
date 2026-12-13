@@ -78,7 +78,6 @@ Table solicitudes_guardia {
   solicitadaPorUsuarioId String [not null]
   bicicleteroId String [not null]
   guardiaAsignadoId String
-  tipo TipoSolicitudGuardia [not null]
   estado EstadoSolicitudGuardia [not null, default: 'PENDIENTE']
   mensaje String
   notificadaGuardiaEn DateTime
@@ -217,11 +216,6 @@ Enum TipoOrigenMovimiento {
 Enum EstadoMovimiento {
   CONFIRMADO
   DENEGADO
-}
-
-Enum TipoSolicitudGuardia {
-  GUARDIA_AUSENTE
-  REQUIERE_SERVICIO
 }
 
 Enum EstadoSolicitudGuardia {
