@@ -14,8 +14,6 @@ class NotificacionRepositorio implements RegistroDispositivoPush {
   Future<PaginaCursor<NotificacionApp>> listarPagina({String? cursor}) =>
       _api.listarPagina(cursor: cursor);
 
-  Future<void> marcarTodasLeidas() => _api.marcarTodasLeidas();
-
   Future<void> marcarLeida(String notificacionId) =>
       _api.marcarLeida(notificacionId);
 
