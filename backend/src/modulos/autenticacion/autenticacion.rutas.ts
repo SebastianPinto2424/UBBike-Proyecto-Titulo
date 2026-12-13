@@ -1,17 +1,15 @@
 import { Router } from 'express';
-import { middlewareAutenticacionSinExigirCambio } from '../../comun/middlewares/autenticacion.middleware';
+import { middlewareAutenticacion } from '../../comun/middlewares/autenticacion.middleware';
 import {
   ajustarMaximo,
   limitarIntentos,
   porCampoDelCuerpo,
   porHuellaDelCampo,
-  porUsuarioAutenticado,
   quinceMinutos
 } from '../../comun/middlewares/limitador-intentos.middleware';
 import { validarCuerpo } from '../../comun/middlewares/validacion.middleware';
 import {
   cambiarContrasena,
-  cambiarContrasenaSesion,
   cerrarSesion,
   completarRegistro,
   iniciarSesion,
@@ -24,7 +22,6 @@ import {
 } from './autenticacion.controlador';
 import {
   esquemaCambioContrasena,
-  esquemaCambioContrasenaSesion,
   esquemaCompletarRegistro,
   esquemaInicioSesion,
   esquemaTokenRenovacion,
@@ -65,11 +62,7 @@ rutasAutenticacion.post(
   iniciarSesion
 );
 
-rutasAutenticacion.get(
-  ['/perfil', '/me', '/yo'],
-  middlewareAutenticacionSinExigirCambio,
-  obtenerPerfil
-);
+rutasAutenticacion.get(['/perfil', '/me', '/yo'], middlewareAutenticacion, obtenerPerfil);
 
 rutasAutenticacion.get('/verificar-correo', verificarCorreo);
 rutasAutenticacion.post(
@@ -139,20 +132,6 @@ rutasAutenticacion.post(
   refrescarToken
 );
 
-rutasAutenticacion.post(
-  '/cambiar-contrasena-sesion',
-  middlewareAutenticacionSinExigirCambio,
-  limitarIntentos({
-    ventanaMs: quinceMinutos,
-    maximo: ajustarMaximo(10),
-    mensaje: 'Demasiados intentos de cambio de contraseña. Intenta más tarde.',
-    contarSoloFallos: true,
-    clave: porUsuarioAutenticado('cambio-sesion')
-  }),
-  validarCuerpo(esquemaCambioContrasenaSesion),
-  cambiarContrasenaSesion
-);
-
-rutasAutenticacion.post('/logout', middlewareAutenticacionSinExigirCambio, cerrarSesion);
+rutasAutenticacion.post('/logout', middlewareAutenticacion, cerrarSesion);
 
 export { rutasAutenticacion };
