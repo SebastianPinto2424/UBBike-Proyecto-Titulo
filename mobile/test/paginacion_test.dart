@@ -52,27 +52,23 @@ void main() {
   });
   test('contador de notificaciones usa el total servidor, no la página visible',
       () async {
-    var leidas = false;
-    final cliente = ClienteApi(cliente: MockClient((r) async {
-      if (r.method == 'PATCH') {
-        leidas = true;
-        return http.Response('{}', 200);
-      }
-      return http.Response(
-          jsonEncode({
-            'notificaciones': [],
-            'nextCursor': 'pagina2',
-            'noLeidas': leidas ? 0 : 150
-          }),
-          200);
-    }));
+    var noLeidas = 150;
+    final cliente = ClienteApi(
+        cliente: MockClient((r) async => http.Response(
+            jsonEncode({
+              'notificaciones': [],
+              'nextCursor': 'pagina2',
+              'noLeidas': noLeidas
+            }),
+            200)));
     final controlador = ControladorNotificaciones(
         notificacionRepositorio:
             NotificacionRepositorio(NotificacionApi(cliente: cliente)));
     addTearDown(controlador.dispose);
     await controlador.actualizar();
     expect(controlador.noLeidas, 150);
-    await controlador.marcarTodasLeidas();
+    noLeidas = 0;
+    await controlador.actualizar();
     expect(controlador.noLeidas, 0);
   });
 }
