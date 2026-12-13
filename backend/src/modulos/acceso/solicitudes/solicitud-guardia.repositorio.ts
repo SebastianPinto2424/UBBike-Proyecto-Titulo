@@ -1,7 +1,6 @@
 import { Prisma } from '../../../generated/prisma/client';
 import { prisma, type ClientePrisma } from '../../../configuracion/prisma';
 import { EstadoSolicitudGuardia } from './estado-solicitud-guardia';
-import { TipoSolicitudGuardia } from './tipo-solicitud-guardia';
 import { bloquearFila } from '../../../comun/utilidades/bloqueos';
 
 export const includeSolicitudCompleta = {
@@ -26,7 +25,6 @@ export const buscarSolicitudAbierta = (
   params: {
     usuarioId: string;
     bicicleteroId: string;
-    tipo: TipoSolicitudGuardia;
     estadosCerrados: EstadoSolicitudGuardia[];
   },
   client: ClientePrisma = prisma
@@ -35,7 +33,6 @@ export const buscarSolicitudAbierta = (
     where: {
       solicitadaPorUsuarioId: params.usuarioId,
       bicicleteroId: params.bicicleteroId,
-      tipo: params.tipo,
       estado: {
         notIn: params.estadosCerrados
       }
