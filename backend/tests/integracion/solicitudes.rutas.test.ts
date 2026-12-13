@@ -35,8 +35,7 @@ const autenticar = (rol: RolUsuario) => {
     rol,
     versionSesion: 1,
     cuentaActiva: true,
-    correoVerificado: true,
-    debeCambiarContrasena: false
+    correoVerificado: true
   });
   return `Bearer ${crearTokenSesion('u1', rol, 1)}`;
 };
