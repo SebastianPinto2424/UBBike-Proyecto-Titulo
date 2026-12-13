@@ -16,7 +16,6 @@ export const crear = controladorAsync<SolicitudAutenticada>(async (req, res) => 
   const solicitud = await crearSolicitudGuardia({
     usuarioId: req.usuario!.usuarioId,
     bicicleteroId: req.body.bicicleteroId,
-    tipo: req.body.tipo,
     mensaje: req.body.mensaje
   });
 
