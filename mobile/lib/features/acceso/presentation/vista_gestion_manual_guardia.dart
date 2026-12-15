@@ -51,10 +51,6 @@ class _VistaGestionManualGuardiaState
   bool actualizandoCampos = false;
   bool registrando = false;
 
-  bool get _retiroBloqueadoPorRegistroParcial =>
-      coincidenciaManual?.usuario.registroParcial == true &&
-      operacion == 'RETIRO';
-
   bool get _debeMostrarOperacion =>
       bicicletaSeleccionadaId != null ||
       busquedaRealizada ||
@@ -123,7 +119,9 @@ class _VistaGestionManualGuardiaState
     final rolSesion = rolSesionActual(context);
     final requiereBicicletero =
         rolSesion != RolUsuario.guardia && operacion == 'INGRESO';
-    final retiroRegistroParcialBloqueado = _retiroBloqueadoPorRegistroParcial;
+    final retiroBloqueado =
+        coincidenciaManual?.usuario.registroParcial == true &&
+            operacion == 'RETIRO';
     final mostrarOperacion = _debeMostrarOperacion;
 
     return ListView(
@@ -148,7 +146,9 @@ class _VistaGestionManualGuardiaState
                   ),
                   SeccionUsuarioManual(
                     campos: campos,
-                    usuarioEncontrado: coincidenciaManual != null,
+                    coincidencia: coincidenciaManual,
+                    retiroBloqueado: retiroBloqueado,
+                    onActualizada: _aplicarCoincidenciaManual,
                     requiereDatosNuevos: _requiereDatosUsuarioNuevo,
                     buscando: buscandoCoincidencia,
                     errorBusqueda: errorBusquedaManual,
@@ -174,7 +174,7 @@ class _VistaGestionManualGuardiaState
                   AccionesGestionManual(
                     campos: campos,
                     operacion: operacion,
-                    retiroBloqueado: retiroRegistroParcialBloqueado,
+                    retiroBloqueado: retiroBloqueado,
                     registrando: registrando,
                     buscando: buscandoCoincidencia,
                     onRegistrar: _registrarDesdeFormulario,
