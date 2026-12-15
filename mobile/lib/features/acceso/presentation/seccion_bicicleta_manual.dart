@@ -129,24 +129,22 @@ class SeccionBicicletaManual extends StatelessWidget {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
-                child: UnconstrainedBox(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: ColoresUbb.azulApp,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ColoresUbb.azulApp,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
-                    onPressed: onUsarNoRegistrada,
-                    icon: const Icon(
-                      Icons.pedal_bike_outlined,
-                      size: 16,
-                    ),
-                    label: const Text('Registrar otra bicicleta'),
                   ),
+                  onPressed: onUsarNoRegistrada,
+                  icon: const Icon(
+                    Icons.pedal_bike_outlined,
+                    size: 16,
+                  ),
+                  label: const Text('Registrar otra bicicleta'),
                 ),
               ),
               const SizedBox(height: 8),
