@@ -32,7 +32,7 @@ describe('crearCorreoCuentaAdministrativa', () => {
       );
       expect(contenido).not.toMatch(/\.\./);
       expect(contenido).toContain('crea la contraseña con la que ingresarás a la app');
-      expect(contenido).toContain('¿Has olvidado tu contraseña?');
+      expect(contenido).toContain('Recuperar');
       expect(contenido).not.toMatch(/[«»]/);
       expect(contenido).not.toContain('primer ingreso');
       expect(contenido).not.toContain('nunca te enviamos una');
