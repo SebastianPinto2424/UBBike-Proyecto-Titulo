@@ -114,14 +114,26 @@ export const crearBicicleta = (
     }
   });
 
-export const buscarUsuarioGestionManual = (
+export const buscarIdentidadesManuales = (
   criterios: Prisma.UsuarioWhereInput[],
   client: ClientePrisma = prisma
 ) =>
+  client.usuario.findMany({
+    where: { OR: criterios },
+    select: { id: true, correo: true, rut: true, cuentaActiva: true, eliminadoEn: true },
+    take: 2
+  });
+
+export const bloquearUsuarioManual = async (id: string, client: ClientePrisma) => {
+  await client.$queryRaw`SELECT id::text FROM usuarios WHERE id = ${id}::uuid FOR NO KEY UPDATE`;
+};
+
+export const buscarUsuarioGestionManual = (
+  where: Prisma.UsuarioWhereInput & { id: string },
+  client: ClientePrisma = prisma
+) =>
   client.usuario.findFirst({
-    where: {
-      OR: criterios
-    },
+    where,
     include: {
       bicicletas: {
         where: {
@@ -149,16 +161,6 @@ export const crearUsuario = (
   data: Prisma.UsuarioUncheckedCreateInput,
   client: ClientePrisma = prisma
 ) => client.usuario.create({ data });
-
-export const actualizarUsuario = (
-  id: string,
-  data: Prisma.UsuarioUpdateInput,
-  client: ClientePrisma = prisma
-) =>
-  client.usuario.update({
-    where: { id },
-    data
-  });
 
 export const buscarBicicletaParaGestionManual = (
   where: Prisma.BicicletaWhereInput,
