@@ -3,6 +3,12 @@ import { controladorAsync } from '../../../comun/utilidades/controlador-async';
 import { buscarCoincidenciaGestionManual, registrarGestionManual } from './gestion-manual.servicio';
 import { confirmarQr, denegarQr } from './acceso.servicio';
 import { registrarMovimientoPropio } from './movimiento-propio.servicio';
+import { reenviarEnlaceManual } from './reenvio-manual.servicio';
+
+export const reenviarRegistroManual = controladorAsync<SolicitudAutenticada>(async (req, res) => {
+  const { usuarioId, rol } = req.usuario!;
+  return res.json(await reenviarEnlaceManual(req.body.usuarioId, usuarioId, rol));
+});
 
 export const confirmarAccesoQr = controladorAsync<SolicitudAutenticada>(async (req, res) => {
   const movimiento = await confirmarQr({
