@@ -43,6 +43,10 @@ export const esquemaBuscarGestionManual = Joi.object({
   .or('correo', 'rut')
   .messages({ 'object.missing': 'Debes indicar correo o RUT para buscar coincidencias' });
 
+export const esquemaReenvioRegistroManual = Joi.object({
+  usuarioId: Joi.string().uuid().required()
+});
+
 export const esquemaGestionManual = Joi.object({
   nombre: Joi.string().trim().min(3).max(120).optional(),
   correo: esquemaCorreoGestionManual.optional(),
