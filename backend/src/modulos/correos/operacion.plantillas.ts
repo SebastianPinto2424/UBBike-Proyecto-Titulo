@@ -2,7 +2,7 @@ import { escaparHtml } from '../../comun/utilidades/html';
 import { envolverHtml, pieHtml, pieTexto, saludoHtml, saludoTexto } from './correo.formato';
 
 type DatosCorreoMovimiento = {
-  nombre: string;
+  nombre?: string;
   tipo: string;
   estado: string;
   origen: string;
