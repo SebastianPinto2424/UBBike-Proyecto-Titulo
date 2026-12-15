@@ -7,6 +7,7 @@ import {
   crearCorreoVerificacion
 } from '../correos/cuenta.plantillas';
 import { enviarCorreo } from '../correos/correo.servicio';
+import { reenviarRegistroParcial } from '../autenticacion/registro.servicio';
 import {
   crearTokenSeguro,
   hashearToken,
@@ -39,6 +40,12 @@ export const reenviarVerificacionCorreoAdmin = async (
   }
   if (usuario.eliminadoEn) {
     throw new ErrorHttp(409, 'No puedes reenviar la verificación a una cuenta eliminada');
+  }
+  if (!usuario.cuentaActiva) {
+    throw new ErrorHttp(409, 'Reactiva el acceso antes de reenviar el correo');
+  }
+  if (usuario.registroParcial) {
+    return reenviarRegistroParcial(usuario.id, actorUsuarioId);
   }
   if (usuario.correoVerificado) {
     throw new ErrorHttp(409, 'El correo ya está verificado');
@@ -96,6 +103,9 @@ export const reenviarCorreoAccesoAdmin = async (usuarioId: string, actorUsuarioI
   }
   if (!usuario.cuentaActiva) {
     throw new ErrorHttp(409, 'Reactiva el acceso antes de reenviar el correo');
+  }
+  if (usuario.registroParcial) {
+    return reenviarRegistroParcial(usuario.id, actorUsuarioId);
   }
   if (!usuario.debeCambiarContrasena) {
     throw new ErrorHttp(409, 'La cuenta ya tiene su contraseña configurada');
