@@ -52,14 +52,16 @@ class _HojaRecuperacionState extends State<HojaRecuperacion> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Recuperar contraseña',
+                  'Recuperar acceso',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w900,
                       ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Enviaremos un enlace seguro al correo registrado.',
+                  'Ingresa tu correo para restablecer la contraseña. '
+                  'Si te registraron en el bicicletero y aún no activas tu '
+                  'cuenta, recibirás un enlace para completar tu registro.',
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
