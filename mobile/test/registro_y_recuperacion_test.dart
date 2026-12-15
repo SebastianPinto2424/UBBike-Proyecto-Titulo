@@ -233,7 +233,7 @@ void main() {
 
       await tester.enterText(
           _campo('Correo electrónico'), 'ana@alumnos.ubiobio.cl');
-      await tocar(tester, _enlace('Recuperar contraseña o enlace de registro'));
+      await tocar(tester, _enlace('Recuperar'));
       expect(find.text('Recuperar acceso'), findsOneWidget);
       expect(find.textContaining('para completar tu registro'), findsOneWidget);
       expect(find.text('ana@alumnos.ubiobio.cl'), findsWidgets);
