@@ -4,6 +4,7 @@ import { crearEnlaceCorreo } from '../enlaces/enlace.servicio';
 import * as usuarioRepositorio from './usuario.repositorio';
 import { registrarAuditoria } from '../auditoria/auditoria.servicio';
 import {
+  crearCorreoCompletarRegistro,
   crearCorreoCuentaAdministrativa,
   crearCorreoCuentaDesactivada,
   crearCorreoCuentaReactivada,
@@ -118,8 +119,10 @@ export const actualizarPermisosUsuario = async (
       datosActualizacion.correoVerificado = false;
       datosActualizacion.tokenVerificacionCorreo = null;
       datosActualizacion.tokenVerificacionCorreoExpiraEn = null;
+      datosActualizacion.tokenCambioContrasena = null;
+      datosActualizacion.tokenCambioContrasenaExpiraEn = null;
 
-      if (usuario.debeCambiarContrasena) {
+      if (usuario.debeCambiarContrasena && !usuario.registroParcial) {
         const {
           tokenCambioContrasenaHash,
           tokenCambioContrasenaExpiraEn,
@@ -130,7 +133,7 @@ export const actualizarPermisosUsuario = async (
         correoAccesoPendiente = {
           enlace: enlaceDefinirContrasena
         };
-      } else {
+      } else if (!usuario.registroParcial || (datos.cuentaActiva ?? usuario.cuentaActiva)) {
         const tokenVerificacion = crearTokenSeguro();
         const venceEn = new Date(Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo);
         datosActualizacion.tokenVerificacionCorreo = hashearToken(tokenVerificacion);
@@ -196,13 +199,18 @@ export const actualizarPermisosUsuario = async (
   }
 
   if (correoVerificacionPendiente) {
-    const enlace = crearEnlaceCorreo('verificar-correo', correoVerificacionPendiente.token);
-    const correo = crearCorreoNuevoCorreo(
-      usuarioGuardado.nombre,
-      usuarioGuardado.correo,
-      enlace,
-      correoVerificacionPendiente.venceEn
-    );
+    const { token, venceEn } = correoVerificacionPendiente;
+    const correo = usuarioGuardado.registroParcial
+      ? crearCorreoCompletarRegistro(
+          usuarioGuardado.correo,
+          crearEnlaceCorreo('completar-registro', token)
+        )
+      : crearCorreoNuevoCorreo(
+          usuarioGuardado.nombre,
+          usuarioGuardado.correo,
+          crearEnlaceCorreo('verificar-correo', token),
+          venceEn
+        );
     await enviarCorreo({
       para: usuarioGuardado.correo,
       asunto: correo.asunto,
