@@ -199,7 +199,9 @@ const prepararCorreoMovimiento = async (
   const fotoCid = hayFoto ? `foto-bicicleta-${movimientoCompleto.id}@ubbike` : null;
 
   const correo = crearCorreoMovimiento({
-    nombre: movimientoCompleto.usuario.nombre,
+    nombre: movimientoCompleto.usuario.registroParcial
+      ? undefined
+      : movimientoCompleto.usuario.nombre,
     tipo: movimientoCompleto.tipo,
     estado: movimientoCompleto.estado,
     origen: esAutorregistro(movimientoCompleto) ? 'AUTORREGISTRO' : movimientoCompleto.origen,
