@@ -131,7 +131,7 @@ export const obtenerUsuarioActual = async (usuarioId: string) => {
 export const refrescarToken = async (usuarioId: string, tokenRenovacionRecibido: string) => {
   const usuario = await autenticacionRepositorio.buscarPorId(usuarioId);
 
-  if (!usuario || !usuario.cuentaActiva || !usuario.correoVerificado) {
+  if (!usuario || !usuario.cuentaActiva || !usuario.correoVerificado || usuario.registroParcial) {
     throw new ErrorHttp(401, 'Sesión inválida');
   }
 
