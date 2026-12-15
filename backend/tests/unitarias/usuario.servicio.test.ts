@@ -11,6 +11,9 @@ jest.mock('../../src/modulos/notificaciones/notificacion.servicio', () => ({
 }));
 
 jest.mock('../../src/modulos/correos/cuenta.plantillas', () => ({
+  crearCorreoCompletarRegistro: jest
+    .fn()
+    .mockReturnValue({ asunto: 'Completar registro', texto: 'texto', html: 'html' }),
   crearCorreoCuentaAdministrativa: jest
     .fn()
     .mockReturnValue({ asunto: 'Cuenta UBBike', texto: 'texto', html: 'html' }),
@@ -55,6 +58,7 @@ import {
 } from '../../src/modulos/usuarios/invitacion.servicio';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 import {
+  crearCorreoCompletarRegistro,
   crearCorreoCuentaAdministrativa,
   crearCorreoCuentaDesactivada,
   crearCorreoCuentaReactivada,
@@ -273,6 +277,44 @@ describe('reenviarVerificacionCorreoAdmin', () => {
     jest.clearAllMocks();
   });
 
+  it.each([false, true])(
+    'envía el formulario de registro parcial aunque correoVerificado sea %s',
+    async (correoVerificado) => {
+      const parcial = {
+        ...usuarioBase,
+        correoVerificado,
+        registroParcial: true,
+        tokenVerificacionCorreo: 'hash-anterior'
+      };
+      prismaSimulado.usuario.findUnique.mockResolvedValue(parcial as never);
+      prismaSimulado.usuario.updateMany.mockResolvedValue({ count: 1 });
+
+      await reenviarVerificacionCorreoAdmin(parcial.id, 'admin-1');
+
+      expect(crearCorreoVerificacion).not.toHaveBeenCalled();
+      expect(crearCorreoCompletarRegistro).toHaveBeenCalledWith(
+        parcial.correo,
+        expect.stringContaining('/enlaces/completar-registro?token=')
+      );
+      expect(prismaSimulado.usuario.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: parcial.id,
+          correo: parcial.correo,
+          registroParcial: true,
+          cuentaActiva: true,
+          eliminadoEn: null,
+          tokenVerificacionCorreo: 'hash-anterior'
+        },
+        data: {
+          tokenVerificacionCorreo: expect.any(String),
+          tokenVerificacionCorreoExpiraEn: expect.any(Date),
+          tokenCambioContrasena: null,
+          tokenCambioContrasenaExpiraEn: null
+        }
+      });
+    }
+  );
+
   it('genera nuevo token y reenvia correo cuando esta pendiente', async () => {
     const pendiente = {
       ...usuarioBase,
@@ -383,6 +425,39 @@ describe('reenviarCorreoAccesoAdmin', () => {
 describe('actualizarPermisosUsuario', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('al corregir el correo de un parcial reemplaza los enlaces por uno de completar registro', async () => {
+    const correo = 'ana@alumnos.ubiobio.cl';
+    const parcial = {
+      ...usuarioBase,
+      correo: 'otro@alumnos.ubiobio.cl',
+      rol: RolUsuario.ESTUDIANTE,
+      registroParcial: true,
+      correoVerificado: false
+    };
+    prismaSimulado.usuario.findUnique
+      .mockResolvedValueOnce(parcial as never)
+      .mockResolvedValueOnce(null);
+    prismaSimulado.usuario.update.mockResolvedValue({ ...parcial, correo } as never);
+
+    await actualizarPermisosUsuario(parcial.id, { correo }, 'admin-1');
+
+    expect(prismaSimulado.usuario.update).toHaveBeenCalledWith({
+      where: { id: parcial.id },
+      data: expect.objectContaining({
+        correo,
+        correoVerificado: false,
+        tokenVerificacionCorreo: expect.any(String),
+        tokenCambioContrasena: null,
+        tokenCambioContrasenaExpiraEn: null
+      })
+    });
+    expect(crearCorreoCompletarRegistro).toHaveBeenCalledWith(
+      correo,
+      expect.stringContaining('/enlaces/completar-registro?token=')
+    );
+    expect(crearCorreoNuevoCorreo).not.toHaveBeenCalled();
   });
 
   it('revoca la verificacion y envia correo si cambia el correo de una cuenta configurada', async () => {
