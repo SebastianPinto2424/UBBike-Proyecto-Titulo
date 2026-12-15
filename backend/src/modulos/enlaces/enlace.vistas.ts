@@ -293,7 +293,7 @@ const resultados: Record<
   'enlace-reenviado': {
     titulo: 'Revisa tu correo',
     mensaje:
-      'Te enviamos un enlace nuevo para confirmar tu correo. Vence en 24 horas; si no lo ves, revisa la carpeta de spam.',
+      'Te enviamos un enlace nuevo para activar tu cuenta. Vence en 24 horas. Si no lo ves, revisa la carpeta de spam.',
     icono: 'correo',
     abrirApp: false
   }
