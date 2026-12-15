@@ -90,13 +90,8 @@ class _VistaGestionUsuariosState extends ConsumerState<VistaGestionUsuarios> {
   Future<void> _reenviarCorreoCuenta(UsuarioApp usuario) async {
     try {
       await vm.reenviarCorreoCuenta(usuario);
-      if (mounted) {
-        context.mostrarExito(
-          usuario.debeCambiarContrasena
-              ? 'Correo de acceso reenviado'
-              : 'Correo de verificación reenviado',
-        );
-      }
+      final mensaje = EstadoRegistro.de(usuario).confirmacion;
+      if (mounted && mensaje != null) context.mostrarExito(mensaje);
     } on ExcepcionApi catch (error) {
       if (mounted) {
         context.mostrarError(error.mensaje);
