@@ -19,10 +19,15 @@ jest.mock('../../src/modulos/acceso/operaciones/acceso.repositorio', () => ({
   buscarMovimientoCompleto: jest.fn(),
   desactivarBicicletasDeUsuario: jest.fn(),
   crearBicicleta: jest.fn(),
+  buscarIdentidadesManuales: jest.fn(),
+  bloquearUsuarioManual: jest.fn(),
   buscarUsuarioPorCriterios: jest.fn(),
   crearUsuario: jest.fn(),
-  actualizarUsuario: jest.fn(),
   buscarBicicletaParaGestionManual: jest.fn()
+}));
+
+jest.mock('../../src/modulos/autenticacion/autenticacion.repositorio', () => ({
+  renovarTokenRegistroParcial: jest.fn()
 }));
 
 jest.mock('../../src/modulos/bicicletas/foto-bicicleta.servicio', () => ({
@@ -60,8 +65,10 @@ jest.mock('../../src/tiempo-real/tiempo-real', () => ({
 }));
 
 import * as accesoRepositorio from '../../src/modulos/acceso/operaciones/acceso.repositorio';
+import { renovarTokenRegistroParcial } from '../../src/modulos/autenticacion/autenticacion.repositorio';
 import { registrarGestionManual } from '../../src/modulos/acceso/operaciones/gestion-manual.servicio';
 import { crearCorreoCompletarRegistro } from '../../src/modulos/correos/cuenta.plantillas';
+import { crearCorreoMovimiento } from '../../src/modulos/correos/operacion.plantillas';
 import { enviarCorreo } from '../../src/modulos/correos/correo.servicio';
 import { TipoMovimiento } from '../../src/modulos/historial/tipo-movimiento';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
@@ -70,11 +77,18 @@ import { emitirATodos } from '../../src/tiempo-real/tiempo-real';
 const repo = accesoRepositorio as jest.Mocked<typeof accesoRepositorio>;
 
 const rack = { id: 'r1', nombre: 'Biblioteca Central', activo: true, capacidad: 20 };
-const usuario = {
+const identidad = {
   id: 'u1',
-  nombre: 'Ana Rojas',
   correo: 'ana@alumnos.ubiobio.cl',
   rut: '11.111.111-1',
+  cuentaActiva: true,
+  eliminadoEn: null
+};
+const usuario = {
+  ...identidad,
+  nombre: 'Ana Rojas',
+  tokenVerificacionCorreo: null,
+  tokenVerificacionCorreoExpiraEn: null,
   registroParcial: false
 };
 const bici = (cambios: Record<string, unknown> = {}) => ({
@@ -122,6 +136,7 @@ const datosBiciNueva = {
 beforeEach(() => {
   repo.ejecutarEnTransaccion.mockImplementation(((callback: (db: unknown) => unknown) =>
     callback({})) as never);
+  repo.buscarIdentidadesManuales.mockResolvedValue([identidad]);
   repo.buscarUsuarioPorCriterios.mockResolvedValue(usuario as never);
   repo.buscarBicicletaParaGestionManual.mockResolvedValue(bici() as never);
   repo.buscarBicicletero.mockResolvedValue(rack as never);
@@ -141,7 +156,7 @@ describe('validaciones de la gestión manual', () => {
   });
 
   it('un retiro de alguien sin cuenta responde 404', async () => {
-    repo.buscarUsuarioPorCriterios.mockResolvedValue(null);
+    repo.buscarIdentidadesManuales.mockResolvedValue([]);
 
     await expect(
       registrarGestionManual({ ...base, rut: '11.111.111-1', tipo: TipoMovimiento.RETIRO })
@@ -149,9 +164,46 @@ describe('validaciones de la gestión manual', () => {
   });
 
   it('para crear a alguien nuevo exige correo y RUT', async () => {
-    repo.buscarUsuarioPorCriterios.mockResolvedValue(null);
+    repo.buscarIdentidadesManuales.mockResolvedValue([]);
 
     await expect(registrarGestionManual(base)).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  it.each([
+    ['solo coincide el correo', [identidad]],
+    ['solo coincide el RUT', [{ ...identidad, correo: 'otra@ubiobio.cl', rut: '22.222.222-2' }]],
+    ['coinciden dos personas', [identidad, { ...identidad, id: 'u2', rut: '22.222.222-2' }]]
+  ] as const)('evita una asociación errónea si %s', async (_, coincidencias) => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([...coincidencias]);
+    await expect(
+      registrarGestionManual({ ...base, rut: '22.222.222-2', ...datosBiciNueva })
+    ).rejects.toMatchObject({ statusCode: 409 });
+    expect(repo.crearUsuario).not.toHaveBeenCalled();
+    expect(repo.crearBicicleta).not.toHaveBeenCalled();
+    expect(repo.crearMovimiento).not.toHaveBeenCalled();
+    expect(enviarCorreo).not.toHaveBeenCalled();
+  });
+
+  it.each([{ cuentaActiva: false }, { eliminadoEn: new Date() }])(
+    'impide movimientos y renovaciones sobre una cuenta no habilitada (%j)',
+    async (estado) => {
+      repo.buscarIdentidadesManuales.mockResolvedValue([{ ...identidad, ...estado }]);
+      await expect(registrarGestionManual(base)).rejects.toMatchObject({ statusCode: 409 });
+      expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
+      expect(repo.crearMovimiento).not.toHaveBeenCalled();
+      expect(repo.crearUsuario).not.toHaveBeenCalled();
+    }
+  );
+
+  it('si la cuenta cambia durante el bloqueo, no crea otra ni registra un movimiento', async () => {
+    repo.buscarUsuarioPorCriterios.mockResolvedValue(null);
+    await expect(registrarGestionManual({ ...base, rut: '11111111-1' })).rejects.toMatchObject({
+      statusCode: 409
+    });
+    expect(repo.bloquearUsuarioManual).toHaveBeenCalledWith(identidad.id, {});
+    expect(repo.buscarUsuarioPorCriterios).toHaveBeenCalledWith([identidad], {});
+    expect(repo.crearUsuario).not.toHaveBeenCalled();
+    expect(repo.crearMovimiento).not.toHaveBeenCalled();
   });
 
   it('un registro parcial no puede retirar', async () => {
@@ -268,6 +320,7 @@ describe('registro del movimiento', () => {
   it('un ingreso confirmado mueve la bicicleta y actualiza la ocupación', async () => {
     const resultado = await registrarGestionManual({ ...base, comentario: '  sin novedad ' });
 
+    expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
     expect(repo.crearMovimiento).toHaveBeenCalledWith(
       expect.objectContaining({
         estado: 'CONFIRMADO',
@@ -320,8 +373,13 @@ describe('registro del movimiento', () => {
   });
 
   it('una persona nueva queda con registro parcial y recibe el enlace', async () => {
-    repo.buscarUsuarioPorCriterios.mockResolvedValue(null);
-    repo.crearUsuario.mockResolvedValue({ ...usuario, id: 'u9', registroParcial: true } as never);
+    repo.buscarIdentidadesManuales.mockResolvedValue([]);
+    repo.crearUsuario.mockResolvedValue({
+      ...usuario,
+      id: 'u9',
+      correo: 'nueva.persona@alumnos.ubiobio.cl',
+      registroParcial: true
+    } as never);
     repo.buscarBicicletaParaGestionManual.mockResolvedValue(null);
 
     await registrarGestionManual({
@@ -355,23 +413,114 @@ describe('registro del movimiento', () => {
     );
   });
 
+  it('una persona nueva con el ingreso denegado queda sin enlace de activación', async () => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([]);
+    repo.crearUsuario.mockResolvedValue({
+      ...usuario,
+      id: 'u9',
+      correo: 'nueva.persona@alumnos.ubiobio.cl',
+      registroParcial: true
+    } as never);
+    repo.buscarBicicletaParaGestionManual.mockResolvedValue(null);
+    repo.buscarMovimientoCompleto.mockResolvedValue(movimiento('DENEGADO') as never);
+
+    await registrarGestionManual({
+      ...base,
+      correo: 'nueva.persona@alumnos.ubiobio.cl',
+      rut: '11.111.111-1',
+      ...datosBiciNueva,
+      denegar: true,
+      motivo: 'Datos no coinciden'
+    });
+
+    expect(repo.crearUsuario).toHaveBeenCalledWith(
+      expect.objectContaining({
+        registroParcial: true,
+        tokenVerificacionCorreo: null,
+        tokenVerificacionCorreoExpiraEn: null
+      }),
+      {}
+    );
+    expect(repo.crearMovimiento).toHaveBeenCalledWith(
+      expect.objectContaining({ estado: 'DENEGADO' }),
+      {}
+    );
+    expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
+    expect(crearCorreoCompletarRegistro).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['una cuenta activa', { nombre: 'Ana Rojas', registroParcial: false }, 'Ana Rojas'],
+    ['un registro parcial', { nombre: 'Registro pendiente', registroParcial: true }, undefined]
+  ] as const)(
+    'el comprobante de %s solo saluda con un nombre confirmado',
+    async (_, cuenta, nombreSaludo) => {
+      repo.buscarUsuarioPorCriterios.mockResolvedValue({ ...usuario, ...cuenta } as never);
+      jest.mocked(renovarTokenRegistroParcial).mockResolvedValue({ count: 1 });
+      repo.buscarMovimientoCompleto.mockResolvedValue({
+        ...movimiento('CONFIRMADO'),
+        usuario: { ...usuario, ...cuenta }
+      } as never);
+
+      await registrarGestionManual(base);
+
+      expect(jest.mocked(crearCorreoMovimiento).mock.calls[0][0].nombre).toBe(nombreSaludo);
+    }
+  );
+
   it('a un registro parcial que ingresa se le renueva el enlace', async () => {
     repo.buscarUsuarioPorCriterios.mockResolvedValue({
       ...usuario,
       registroParcial: true
     } as never);
-    repo.actualizarUsuario.mockResolvedValue({ ...usuario, registroParcial: true } as never);
+    jest.mocked(renovarTokenRegistroParcial).mockResolvedValue({ count: 1 });
 
     await registrarGestionManual(base);
 
-    expect(repo.actualizarUsuario).toHaveBeenCalledWith(
-      'u1',
-      expect.objectContaining({ tokenVerificacionCorreo: expect.any(String) }),
+    expect(renovarTokenRegistroParcial).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'u1', registroParcial: true }),
+      expect.any(String),
+      expect.any(Date),
       {}
     );
     expect(crearCorreoCompletarRegistro).toHaveBeenCalledWith(
       'ana@alumnos.ubiobio.cl',
       expect.stringContaining('/enlaces/completar-registro?token=')
     );
+  });
+
+  it('no envía otro enlace si la renovación perdió la carrera con la activación', async () => {
+    repo.buscarUsuarioPorCriterios.mockResolvedValue({
+      ...usuario,
+      registroParcial: true
+    } as never);
+    jest.mocked(renovarTokenRegistroParcial).mockResolvedValue({ count: 0 });
+    await registrarGestionManual(base);
+    expect(renovarTokenRegistroParcial).toHaveBeenCalledTimes(1);
+    expect(crearCorreoCompletarRegistro).not.toHaveBeenCalled();
+  });
+
+  it('conserva un enlace recién emitido sin impedir un ingreso válido', async () => {
+    repo.buscarUsuarioPorCriterios.mockResolvedValue({
+      ...usuario,
+      registroParcial: true,
+      tokenVerificacionCorreo: 'hash-anterior',
+      tokenVerificacionCorreoExpiraEn: new Date(Date.now() + 24 * 60 * 60 * 1000)
+    } as never);
+    await registrarGestionManual(base);
+    expect(repo.crearMovimiento).toHaveBeenCalledTimes(1);
+    expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
+    expect(crearCorreoCompletarRegistro).not.toHaveBeenCalled();
+  });
+
+  it('un ingreso denegado no reemplaza el enlace de una cuenta parcial', async () => {
+    repo.buscarUsuarioPorCriterios.mockResolvedValue({
+      ...usuario,
+      registroParcial: true
+    } as never);
+    repo.buscarMovimientoCompleto.mockResolvedValue(movimiento('DENEGADO') as never);
+    await registrarGestionManual({ ...base, denegar: true, motivo: 'Datos no coinciden' });
+    expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
+    expect(crearCorreoCompletarRegistro).not.toHaveBeenCalled();
   });
 });
