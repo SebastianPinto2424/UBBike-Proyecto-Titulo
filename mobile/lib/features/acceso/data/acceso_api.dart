@@ -24,6 +24,14 @@ class AccesoApi {
         : CoincidenciaManualApp.desdeJson(coincidencia);
   }
 
+  Future<String> reenviarRegistroParcial(String usuarioId) async {
+    final respuesta = await cliente.post(
+      '/accesos/manual/reenviar-registro',
+      body: {'usuarioId': usuarioId},
+    );
+    return respuesta['message'] as String;
+  }
+
   Future<QrValidadoApp> validarQr(String token) async {
     final respuesta = await cliente.post('/qr/validar', body: {'token': token});
     return QrValidadoApp.desdeJson(respuesta['qr'] as Map<String, dynamic>);
