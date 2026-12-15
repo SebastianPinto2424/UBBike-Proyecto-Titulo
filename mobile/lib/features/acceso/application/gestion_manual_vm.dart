@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ubbike/core/modelos/rol_usuario.dart';
+import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/providers/versiones_provider.dart';
 import 'package:ubbike/shared/utilidades/bicicleta_preferida.dart';
 import 'package:ubbike/features/acceso/data/acceso_repositorio.dart';
@@ -22,6 +24,9 @@ class GestionManualVm {
             correo: correo,
             rut: rut,
           );
+
+  Future<String> reenviarRegistroParcial(String usuarioId) =>
+      _ref.read(accesoRepositorioProvider).reenviarRegistroParcial(usuarioId);
 
   Future<MovimientoApp> registrarManual(SolicitudRegistroManual solicitud) =>
       _ref.read(accesoRepositorioProvider).registrarManual(solicitud);
@@ -51,3 +56,21 @@ final bicicleterosGestionManualProvider =
     return ref.watch(bicicleterosRepositorioProvider).listar();
   },
 );
+
+final puedeReenviarRegistroManualProvider =
+    Provider.autoDispose.family<bool, CoincidenciaManualApp>((ref, datos) {
+  final sesion = ref.watch(sesionProvider).valueOrNull;
+  if (sesion is! SesionActiva) return false;
+  final actor = sesion.usuario;
+  if (actor.rol == RolUsuario.administrador) return true;
+  if (actor.rol != RolUsuario.guardia) return false;
+
+  final bicicleteros = ref.watch(bicicleterosGestionManualProvider).valueOrNull;
+  final turno = bicicleteros
+      ?.where((sitio) => sitio.guardiaActivoId == actor.id)
+      .firstOrNull;
+  return turno != null &&
+      datos.bicicletas.any((bicicleta) =>
+          bicicleta.dentroBicicletero &&
+          bicicleta.bicicleteroActualId == turno.id);
+});
