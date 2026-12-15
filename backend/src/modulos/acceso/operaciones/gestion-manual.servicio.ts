@@ -1,11 +1,12 @@
 import { bloquearClave } from '../../../comun/utilidades/bloqueos';
 import bcrypt from 'bcrypt';
 import { ErrorHttp } from '../../../comun/errores/error-http';
-import { crearEnlaceCorreo } from '../../enlaces/enlace.servicio';
 import type { ClientePrisma } from '../../../configuracion/prisma';
 import { Prisma } from '../../../generated/prisma/client';
-import { crearCorreoCompletarRegistro } from '../../correos/cuenta.plantillas';
-import { enviarCorreo } from '../../correos/correo.servicio';
+import {
+  enviarCorreoCompletarRegistro,
+  renovarEnlaceParcial
+} from '../../autenticacion/registro.servicio';
 import { EstadoMovimiento } from '../../historial/estado-movimiento';
 import { TipoMovimiento } from '../../historial/tipo-movimiento';
 import {
@@ -85,19 +86,43 @@ const obtenerVariantesRut = (rut?: string) => {
   ];
 };
 
-const construirCriteriosUsuarioManual = ({ correo, rut }: DatosBuscarGestionManual) => {
+const buscarIdentidadManual = async (datos: DatosBuscarGestionManual, db?: ClientePrisma) => {
   const criterios: Prisma.UsuarioWhereInput[] = [];
-  const correoNormalizado = correo?.trim().toLowerCase();
+  const correo = datos.correo?.trim().toLowerCase();
+  const rut = datos.rut?.trim();
 
-  if (correoNormalizado) {
-    criterios.push({ correo: correoNormalizado });
+  if (correo) {
+    criterios.push({ correo });
   }
 
   for (const varianteRut of obtenerVariantesRut(rut)) {
     criterios.push({ rut: varianteRut });
   }
 
-  return criterios;
+  if (!criterios.length) {
+    throw new ErrorHttp(400, 'Debes indicar correo o RUT para buscar coincidencias');
+  }
+
+  const coincidencias = await accesoRepositorio.buscarIdentidadesManuales(criterios, db);
+  const usuario = coincidencias[0];
+  if (!usuario) return null;
+  if (
+    coincidencias.length > 1 ||
+    (correo && correo !== usuario.correo) ||
+    (rut && (!usuario.rut || limpiarRut(rut) !== limpiarRut(usuario.rut)))
+  ) {
+    throw new ErrorHttp(
+      409,
+      'El correo y el RUT no identifican una única cuenta. Revisa los datos.'
+    );
+  }
+  if (!usuario.cuentaActiva || usuario.eliminadoEn) {
+    throw new ErrorHttp(409, 'La cuenta no está habilitada. Solicita apoyo a administración.');
+  }
+
+  impedirAutovalidacion(usuario.id, datos.guardiaId, datos.rol);
+  if (db) await accesoRepositorio.bloquearUsuarioManual(usuario.id, db);
+  return usuario;
 };
 
 const mapearBicicletaManual = (
@@ -170,39 +195,11 @@ const crearBicicletaManual = async (
   };
 };
 
-const enviarCorreoCompletarRegistro = async (
-  correoUsuario: string,
-  token: string,
-  db: ClientePrisma
-) => {
-  const enlace = crearEnlaceCorreo('completar-registro', token);
-  const correo = crearCorreoCompletarRegistro(correoUsuario, enlace);
-
-  await enviarCorreo(
-    {
-      para: correoUsuario,
-      asunto: correo.asunto,
-      texto: correo.texto,
-      html: correo.html
-    },
-    db
-  );
-};
-
 export const buscarCoincidenciaGestionManual = async (datos: DatosBuscarGestionManual) => {
-  const criteriosUsuario = construirCriteriosUsuarioManual(datos);
-
-  if (!criteriosUsuario.length) {
-    throw new ErrorHttp(400, 'Debes indicar correo o RUT para buscar coincidencias');
-  }
-
-  const usuario = await accesoRepositorio.buscarUsuarioGestionManual(criteriosUsuario);
-
-  if (!usuario) {
-    return null;
-  }
-
-  impedirAutovalidacion(usuario.id, datos.guardiaId, datos.rol);
+  const identidad = await buscarIdentidadManual(datos);
+  if (!identidad) return null;
+  const usuario = await accesoRepositorio.buscarUsuarioGestionManual(identidad);
+  if (!usuario) throw new ErrorHttp(409, 'Los datos de la cuenta cambiaron. Vuelve a consultar.');
 
   return {
     usuario: {
@@ -220,24 +217,19 @@ export const buscarCoincidenciaGestionManual = async (datos: DatosBuscarGestionM
 };
 
 export const registrarGestionManual = async (datos: DatosGestionManual) => {
-  let tokenCompletarRegistro: string | null = null;
-  let correoCompletarRegistro: string | null = null;
-
+  const estado = datos.denegar ? EstadoMovimiento.DENEGADO : EstadoMovimiento.CONFIRMADO;
   const movimientoCompleto = await accesoRepositorio.ejecutarEnTransaccion(async (db) => {
-    const criteriosUsuario = construirCriteriosUsuarioManual(datos);
-
-    if (!criteriosUsuario.length) {
-      throw new ErrorHttp(400, 'Debes indicar correo o RUT');
+    const identidad = await buscarIdentidadManual(datos, db);
+    let usuario = identidad
+      ? await accesoRepositorio.buscarUsuarioPorCriterios([identidad], db)
+      : null;
+    if (identidad && !usuario) {
+      throw new ErrorHttp(409, 'Los datos de la cuenta cambiaron. Vuelve a consultar.');
     }
 
-    let usuario = await accesoRepositorio.buscarUsuarioPorCriterios(criteriosUsuario, db);
-
-    if (usuario) {
-      impedirAutovalidacion(usuario.id, datos.guardiaId, datos.rol);
-    }
-
+    let tokenCompletarRegistro: string | null = null;
     if (!usuario) {
-      if (!datos.correo || !datos.rut) {
+      if (!datos.correo?.trim() || !datos.rut?.trim()) {
         throw new ErrorHttp(
           400,
           'Para registrar un usuario nuevo debes indicar correo institucional y RUT'
@@ -248,10 +240,9 @@ export const registrarGestionManual = async (datos: DatosGestionManual) => {
         throw new ErrorHttp(404, 'Usuario no encontrado para registrar retiro manual');
       }
 
-      const correoNormalizado = datos.correo.toLowerCase();
+      const correoNormalizado = datos.correo.trim().toLowerCase();
       const rolAsignado = resolverRolRegistrable(correoNormalizado);
-      tokenCompletarRegistro = crearTokenSeguro();
-      correoCompletarRegistro = correoNormalizado;
+      tokenCompletarRegistro = estado === EstadoMovimiento.CONFIRMADO ? crearTokenSeguro() : null;
 
       usuario = await accesoRepositorio.crearUsuario(
         {
@@ -263,33 +254,19 @@ export const registrarGestionManual = async (datos: DatosGestionManual) => {
           cuentaActiva: true,
           correoVerificado: false,
           registroParcial: true,
-          tokenVerificacionCorreo: hashearToken(tokenCompletarRegistro),
-          tokenVerificacionCorreoExpiraEn: new Date(
-            Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo
-          )
+          tokenVerificacionCorreo: tokenCompletarRegistro
+            ? hashearToken(tokenCompletarRegistro)
+            : null,
+          tokenVerificacionCorreoExpiraEn: tokenCompletarRegistro
+            ? new Date(Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo)
+            : null
         },
         db
       );
-    } else if (usuario.registroParcial) {
-      if (datos.tipo === TipoMovimiento.RETIRO) {
-        throw new ErrorHttp(
-          409,
-          'El usuario debe completar su registro (revisa el correo de activación) antes de retirar la bicicleta.'
-        );
-      }
-
-      tokenCompletarRegistro = crearTokenSeguro();
-      correoCompletarRegistro = usuario.correo;
-
-      usuario = await accesoRepositorio.actualizarUsuario(
-        usuario.id,
-        {
-          tokenVerificacionCorreo: hashearToken(tokenCompletarRegistro),
-          tokenVerificacionCorreoExpiraEn: new Date(
-            Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo
-          )
-        },
-        db
+    } else if (usuario.registroParcial && datos.tipo === TipoMovimiento.RETIRO) {
+      throw new ErrorHttp(
+        409,
+        'El usuario debe completar su registro (revisa el correo de activación) antes de retirar la bicicleta.'
       );
     }
 
@@ -329,15 +306,15 @@ export const registrarGestionManual = async (datos: DatosGestionManual) => {
       db
     );
 
-    const estado = datos.denegar ? EstadoMovimiento.DENEGADO : EstadoMovimiento.CONFIRMADO;
-
     if (estado === EstadoMovimiento.CONFIRMADO) {
       validarReglaMovimiento(bicicleta, datos.tipo);
       validarBicicleteroDelRetiro(bicicleta, datos.tipo, bicicletero.id);
     }
 
-    if (tokenCompletarRegistro && correoCompletarRegistro) {
-      await enviarCorreoCompletarRegistro(correoCompletarRegistro, tokenCompletarRegistro, db);
+    if (tokenCompletarRegistro) {
+      await enviarCorreoCompletarRegistro(usuario.correo, tokenCompletarRegistro, db);
+    } else if (usuario.registroParcial && estado === EstadoMovimiento.CONFIRMADO) {
+      await renovarEnlaceParcial(usuario, db, datos.guardiaId);
     }
 
     return registrarMovimiento({
