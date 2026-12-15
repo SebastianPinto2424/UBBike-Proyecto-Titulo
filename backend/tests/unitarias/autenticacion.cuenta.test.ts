@@ -6,6 +6,7 @@ jest.mock('bcrypt', () => ({
 }));
 
 jest.mock('../../src/modulos/autenticacion/autenticacion.repositorio', () => ({
+  ejecutarEnTransaccion: jest.fn((operacion) => operacion({ transaccion: true })),
   buscarPorId: jest.fn(),
   buscarPorCorreo: jest.fn(),
   buscarPorTokenVerificacion: jest.fn(),
@@ -14,8 +15,9 @@ jest.mock('../../src/modulos/autenticacion/autenticacion.repositorio', () => ({
   limpiarTokenVerificacion: jest.fn().mockResolvedValue(undefined),
   marcarCorreoVerificado: jest.fn(),
   completarRegistroParcial: jest.fn(),
+  renovarTokenRegistroParcial: jest.fn().mockResolvedValue({ count: 1 }),
   guardarTokenCambioContrasena: jest.fn(),
-  actualizarContrasena: jest.fn().mockResolvedValue(undefined),
+  actualizarContrasena: jest.fn().mockResolvedValue({ count: 1 }),
   actualizar: jest.fn().mockResolvedValue(undefined)
 }));
 
@@ -30,6 +32,7 @@ jest.mock('../../src/modulos/correos/cuenta.plantillas', () => {
   const correo = { asunto: 'a', texto: 't', html: 'h' };
   return {
     crearCorreoCambioContrasena: jest.fn().mockReturnValue(correo),
+    crearCorreoCompletarRegistro: jest.fn().mockReturnValue(correo),
     crearCorreoContrasenaActualizada: jest.fn().mockReturnValue(correo),
     crearCorreoCuentaActivada: jest.fn().mockReturnValue(correo),
     crearCorreoCuentaVerificada: jest.fn().mockReturnValue(correo),
@@ -42,6 +45,7 @@ jest.mock('../../src/modulos/correos/correo.servicio', () => ({
 }));
 
 jest.mock('../../src/modulos/notificaciones/notificacion.servicio', () => ({
+  ejecutarEfectosDiferidos: jest.fn(),
   crearNotificacion: jest.fn().mockResolvedValue(undefined),
   notificarUsuariosPorRol: jest.fn().mockResolvedValue(undefined),
   olvidarDispositivosDeUsuario: jest.fn().mockResolvedValue(undefined)
@@ -77,6 +81,7 @@ import {
 import {
   completarRegistro,
   mensajeReenvioVerificacion,
+  reenviarRegistroParcial,
   reenviarVerificacion,
   reenviarVerificacionConEnlace,
   verificarCorreo
@@ -90,6 +95,7 @@ import {
 } from '../../src/modulos/autenticacion/autenticacion.tokens';
 import {
   crearCorreoCambioContrasena,
+  crearCorreoCompletarRegistro,
   crearCorreoContrasenaActualizada,
   crearCorreoCuentaActivada,
   crearCorreoVerificacion
@@ -188,7 +194,7 @@ describe('completarRegistro', () => {
     await expect(completarRegistro(datos)).rejects.toMatchObject({ statusCode: 400 });
   });
 
-  it('un enlace vencido se invalida', async () => {
+  it('rechaza un enlace vencido sin borrar un posible reenvío simultáneo', async () => {
     repo.buscarRegistroParcialPorToken.mockResolvedValue(
       crearUsuario({ registroParcial: true, tokenVerificacionCorreoExpiraEn: enMinutos(-1) })
     );
@@ -197,7 +203,7 @@ describe('completarRegistro', () => {
       statusCode: 400,
       message: expect.stringContaining('expiró')
     });
-    expect(repo.limpiarTokenVerificacion).toHaveBeenCalledWith('u1');
+    expect(repo.limpiarTokenVerificacion).not.toHaveBeenCalled();
     expect(repo.completarRegistroParcial).not.toHaveBeenCalled();
   });
 
@@ -207,15 +213,149 @@ describe('completarRegistro', () => {
 
     const resultado = await completarRegistro(datos);
 
-    expect(repo.completarRegistroParcial).toHaveBeenCalledWith('u1', {
-      nombre: 'Ana Rojas',
-      contrasenaHash: 'hash:Nueva#Clave2026'
-    });
-    expect(registrarAuditoria).toHaveBeenCalledWith(
-      expect.objectContaining({ accion: 'REGISTRO_PARCIAL_COMPLETADO' })
+    expect(repo.completarRegistroParcial).toHaveBeenCalledWith(
+      'u1',
+      hashearToken(datos.token),
+      {
+        nombre: 'Ana Rojas',
+        contrasenaHash: 'hash:Nueva#Clave2026'
+      },
+      { transaccion: true }
     );
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({ accion: 'REGISTRO_PARCIAL_COMPLETADO' }),
+      { transaccion: true }
+    );
+    expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
     expect(resultado.message).toBe('Registro completado correctamente');
   });
+
+  it('solo la primera activación concurrente envía la confirmación y deja auditoría', async () => {
+    repo.buscarRegistroParcialPorToken.mockResolvedValue(crearUsuario({ registroParcial: true }));
+    repo.completarRegistroParcial.mockResolvedValueOnce(crearUsuario()).mockResolvedValueOnce(null);
+
+    const resultados = await Promise.allSettled([
+      completarRegistro(datos),
+      completarRegistro(datos)
+    ]);
+    expect(resultados).toMatchObject([
+      { status: 'fulfilled' },
+      { status: 'rejected', reason: { statusCode: 400 } }
+    ]);
+    expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
+    expect(enviarCorreo).toHaveBeenCalledTimes(1);
+    expect(crearNotificacion).toHaveBeenCalledTimes(1);
+    expect(registrarAuditoria).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([{ cuentaActiva: false }, { eliminadoEn: new Date() }])(
+    'rechaza una cuenta parcial no disponible %o',
+    async (estado) => {
+      repo.buscarRegistroParcialPorToken.mockResolvedValue(
+        crearUsuario({ registroParcial: true, ...estado })
+      );
+      await expect(completarRegistro(datos)).rejects.toMatchObject({ statusCode: 400 });
+      expect(repo.completarRegistroParcial).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe('reenvío para completar un registro parcial', () => {
+  const correo = 'ana@alumnos.ubiobio.cl';
+  const parcial = (cambios = {}) =>
+    crearUsuario({
+      registroParcial: true,
+      correoVerificado: false,
+      tokenVerificacionCorreo: 'hash-anterior',
+      tokenVerificacionCorreoExpiraEn: enMinutos(-60),
+      ...cambios
+    });
+
+  it.each([false, true])(
+    'Recuperar permite completar el registro con correoVerificado=%s',
+    async (correoVerificado) => {
+      repo.buscarPorCorreo.mockResolvedValue(
+        parcial({
+          correoVerificado,
+          tokenVerificacionCorreo: null,
+          tokenVerificacionCorreoExpiraEn: null
+        })
+      );
+      await expect(solicitarCambioContrasena(correo)).resolves.toEqual({
+        message: 'Si el correo existe, enviaremos instrucciones de recuperación.'
+      });
+      expect(repo.guardarTokenCambioContrasena).not.toHaveBeenCalled();
+      expect(crearCorreoCambioContrasena).not.toHaveBeenCalled();
+      const enlace = new URL(jest.mocked(crearCorreoCompletarRegistro).mock.calls[0][1]);
+      expect(enlace.pathname).toBe('/enlaces/completar-registro');
+      const token = enlace.searchParams.get('token')!;
+      expect(token).toMatch(/^[a-f0-9]{64}$/);
+      const [, hash, venceEn] = repo.renovarTokenRegistroParcial.mock.calls[0];
+      expect(hash).toBe(hashearToken(token));
+      expect(venceEn.getTime() - Date.now()).toBeGreaterThan(23 * 60 * 60 * 1000);
+      expect(enviarCorreo).toHaveBeenCalledWith(expect.objectContaining({ para: correo }), {
+        transaccion: true
+      });
+    }
+  );
+
+  it('reenviar por correo o desde un enlace vencido conserva el tipo de enlace', async () => {
+    repo.buscarPorCorreo.mockResolvedValue(parcial());
+    repo.buscarPorTokenVerificacion.mockResolvedValue(parcial());
+    await expect(reenviarVerificacion(correo)).resolves.toEqual({
+      message: mensajeReenvioVerificacion
+    });
+    await expect(reenviarVerificacionConEnlace('token')).resolves.toBe(true);
+    expect(crearCorreoCompletarRegistro).toHaveBeenCalledTimes(2);
+    expect(crearCorreoVerificacion).not.toHaveBeenCalled();
+  });
+
+  it('registra al guardia que solicitó el reenvío', async () => {
+    repo.buscarPorId.mockResolvedValue(parcial());
+    await expect(reenviarRegistroParcial('u1', 'guardia')).resolves.toMatchObject({
+      message: expect.stringContaining('reenviado')
+    });
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorUsuarioId: 'guardia',
+        entidadId: 'u1',
+        accion: 'REGISTRO_PARCIAL_REENVIADO'
+      }),
+      { transaccion: true }
+    );
+  });
+
+  it('una renovación concurrente invalida el reenvío sin emitir otro correo', async () => {
+    repo.buscarPorCorreo.mockResolvedValue(parcial());
+    repo.renovarTokenRegistroParcial.mockResolvedValueOnce({ count: 0 });
+    await expect(reenviarVerificacion(correo)).resolves.toEqual({
+      message: mensajeReenvioVerificacion
+    });
+    expect(enviarCorreo).not.toHaveBeenCalled();
+    expect(registrarAuditoria).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [404, null],
+    [409, parcial({ cuentaActiva: false })],
+    [409, parcial({ eliminadoEn: new Date() })],
+    [429, parcial({ tokenVerificacionCorreoExpiraEn: enMinutos(24 * 60 - 0.5) })]
+  ] as const)(
+    'responde %s al operador y no revela el estado al público',
+    async (statusCode, usuario) => {
+      repo.buscarPorCorreo.mockResolvedValue(usuario);
+      repo.buscarPorId.mockResolvedValue(usuario);
+      await expect(reenviarRegistroParcial('u1', 'guardia')).rejects.toMatchObject({ statusCode });
+      await expect(reenviarVerificacion(correo)).resolves.toEqual({
+        message: mensajeReenvioVerificacion
+      });
+      await expect(solicitarCambioContrasena(correo)).resolves.toEqual({
+        message: 'Si el correo existe, enviaremos instrucciones de recuperación.'
+      });
+      expect(repo.renovarTokenRegistroParcial).not.toHaveBeenCalled();
+      expect(enviarCorreo).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe('solicitarCambioContrasena', () => {
@@ -256,6 +396,27 @@ describe('solicitarCambioContrasena', () => {
 });
 
 describe('cambiarContrasena', () => {
+  it('un enlace de recuperación antiguo no puede modificar un registro parcial', async () => {
+    repo.buscarPorTokenCambioContrasena.mockResolvedValue(crearUsuario({ registroParcial: true }));
+    await expect(revisarEnlaceCuenta('cambiar-contrasena', 'token')).resolves.toMatchObject({
+      valido: false
+    });
+    await expect(cambiarContrasena('token', 'Nueva#Clave2026')).rejects.toMatchObject({
+      statusCode: 400
+    });
+    expect(repo.actualizarContrasena).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un token renovado o consumido mientras calculaba el hash', async () => {
+    repo.buscarPorTokenCambioContrasena.mockResolvedValue(crearUsuario());
+    repo.actualizarContrasena.mockResolvedValueOnce({ count: 0 });
+    await expect(cambiarContrasena('token', 'Nueva#Clave2026')).rejects.toMatchObject({
+      statusCode: 400
+    });
+    expect(revocarTodosLosTokensRenovacion).not.toHaveBeenCalled();
+    expect(enviarCorreo).not.toHaveBeenCalled();
+  });
+
   it('rechaza un enlace invalido', async () => {
     repo.buscarPorTokenCambioContrasena.mockResolvedValue(null);
 
@@ -282,7 +443,11 @@ describe('cambiarContrasena', () => {
     await cambiarContrasena('token', 'Nueva#Clave2026');
 
     expect(repo.buscarPorTokenCambioContrasena).toHaveBeenCalledWith(hashearToken('token'));
-    expect(repo.actualizarContrasena).toHaveBeenCalledWith('u1', 'hash:Nueva#Clave2026');
+    expect(repo.actualizarContrasena).toHaveBeenCalledWith(
+      'u1',
+      hashearToken('token'),
+      'hash:Nueva#Clave2026'
+    );
     expect(revocarTodosLosTokensRenovacion).toHaveBeenCalledWith('u1');
     expect(cerrarSesionesTiempoReal).toHaveBeenCalledWith('u1', 'CONTRASENA_ACTUALIZADA');
     expect(crearCorreoContrasenaActualizada).toHaveBeenCalledWith('Ana Rojas');
@@ -309,6 +474,7 @@ describe('refrescarToken', () => {
   it.each([
     ['inexistente', null],
     ['desactivada', crearUsuario({ cuentaActiva: false })],
+    ['con registro parcial', crearUsuario({ registroParcial: true })],
     ['sin verificar', crearUsuario({ correoVerificado: false })]
   ])('rechaza una cuenta %s', async (_caso, usuario) => {
     repo.buscarPorId.mockResolvedValue(usuario);
@@ -421,7 +587,7 @@ describe('revisarEnlaceCuenta', () => {
       crearUsuario({ tokenCambioContrasenaExpiraEn: enMinutos(-1) })
     );
     await expect(revisarEnlaceCuenta('cambiar-contrasena', 'token')).resolves.toMatchObject({
-      mensaje: expect.stringContaining('¿Has olvidado tu contraseña?')
+      mensaje: expect.stringContaining('Recuperar')
     });
   });
 
@@ -436,7 +602,8 @@ describe('revisarEnlaceCuenta', () => {
       crearUsuario({ registroParcial: true, tokenVerificacionCorreoExpiraEn: enMinutos(-5) })
     );
     await expect(revisarEnlaceCuenta('completar-registro', 'token')).resolves.toMatchObject({
-      titulo: 'Enlace vencido'
+      titulo: 'Enlace vencido',
+      reenviable: true
     });
 
     repo.buscarRegistroParcialPorToken.mockResolvedValue(null);
@@ -512,7 +679,6 @@ describe('reenvío del enlace para confirmar el correo', () => {
     ['no existe', null],
     ['ya confirmó su correo', crearUsuario()],
     ['está desactivada', pendiente({ cuentaActiva: false })],
-    ['es un registro parcial', pendiente({ registroParcial: true })],
     ['espera crear su contraseña', pendiente({ debeCambiarContrasena: true })],
     ['fue eliminada', pendiente({ eliminadoEn: new Date() })]
   ])('no envía nada si la cuenta %s', async (_caso, usuario) => {
