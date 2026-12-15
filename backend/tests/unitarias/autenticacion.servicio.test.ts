@@ -44,6 +44,11 @@ import { olvidarDispositivosDeUsuario } from '../../src/modulos/notificaciones/n
 import { cerrarSesionesTiempoReal } from '../../src/tiempo-real/tiempo-real';
 import { iniciarSesion } from '../../src/modulos/autenticacion/autenticacion.servicio';
 import {
+  buscarRegistroParcialPorToken,
+  completarRegistroParcial,
+  buscarPorTokenCambioContrasena
+} from '../../src/modulos/autenticacion/autenticacion.repositorio';
+import {
   registrarUsuario,
   verificarCorreo
 } from '../../src/modulos/autenticacion/registro.servicio';
@@ -69,6 +74,62 @@ const usuarioBase = {
   actualizadoEn: new Date()
 };
 
+describe('enlaces de registros parciales', () => {
+  it('la consulta web separa las cuentas parciales de las ya configuradas', async () => {
+    await buscarRegistroParcialPorToken('hash-registro');
+    await buscarPorTokenCambioContrasena('hash-recuperacion');
+    expect(prismaSimulado.usuario.findFirst).toHaveBeenNthCalledWith(1, {
+      where: {
+        tokenVerificacionCorreo: 'hash-registro',
+        registroParcial: true,
+        cuentaActiva: true,
+        eliminadoEn: null
+      }
+    });
+    expect(prismaSimulado.usuario.findFirst).toHaveBeenNthCalledWith(2, {
+      where: {
+        tokenCambioContrasena: 'hash-recuperacion',
+        registroParcial: false,
+        cuentaActiva: true,
+        eliminadoEn: null
+      }
+    });
+  });
+
+  it('condiciona la única escritura al enlace vigente y elimina ambos tokens al activar', async () => {
+    prismaSimulado.usuario.updateManyAndReturn.mockResolvedValue([]);
+    const datos = { nombre: usuarioBase.nombre, contrasenaHash: 'hash-nueva-clave' };
+    const resultado = await completarRegistroParcial(
+      usuarioBase.id,
+      'hash-registro',
+      datos,
+      prismaSimulado
+    );
+    expect(resultado).toBeNull();
+    expect(prismaSimulado.usuario.updateManyAndReturn).toHaveBeenCalledWith({
+      where: {
+        id: usuarioBase.id,
+        registroParcial: true,
+        cuentaActiva: true,
+        eliminadoEn: null,
+        tokenVerificacionCorreo: 'hash-registro',
+        tokenVerificacionCorreoExpiraEn: { gt: expect.any(Date) }
+      },
+      data: {
+        ...datos,
+        correoVerificado: true,
+        registroParcial: false,
+        debeCambiarContrasena: false,
+        tokenVerificacionCorreo: null,
+        tokenVerificacionCorreoExpiraEn: null,
+        tokenCambioContrasena: null,
+        tokenCambioContrasenaExpiraEn: null,
+        versionSesion: { increment: 1 }
+      }
+    });
+  });
+});
+
 describe('registrarUsuario', () => {
   it('lanza 409 si el correo ya existe', async () => {
     prismaSimulado.usuario.findUnique.mockResolvedValue(usuarioBase as any);
@@ -79,7 +140,45 @@ describe('registrarUsuario', () => {
         correo: 'juan@alumnos.ubiobio.cl',
         contrasena: 'UBBike2026*Test!'
       })
-    ).rejects.toMatchObject({ statusCode: 409 });
+    ).rejects.toMatchObject({ statusCode: 409, message: 'El correo ya está registrado' });
+  });
+
+  it('orienta a completar con Recuperar el registro parcial del mismo correo', async () => {
+    prismaSimulado.usuario.findUnique.mockResolvedValue({
+      ...usuarioBase,
+      registroParcial: true
+    } as any);
+
+    await expect(
+      registrarUsuario({
+        nombre: 'Juan Perez',
+        correo: usuarioBase.correo,
+        contrasena: 'UBBike2026*Test!'
+      })
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining('selecciona Recuperar')
+    });
+    expect(prismaSimulado.usuario.create).not.toHaveBeenCalled();
+  });
+
+  it('orienta a completar con Recuperar el registro parcial del mismo RUT', async () => {
+    prismaSimulado.usuario.findUnique
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...usuarioBase, registroParcial: true } as any);
+
+    await expect(
+      registrarUsuario({
+        nombre: 'Juan Perez',
+        rut: usuarioBase.rut,
+        correo: 'juan.perez@alumnos.ubiobio.cl',
+        contrasena: 'UBBike2026*Test!'
+      })
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining('selecciona Recuperar')
+    });
+    expect(prismaSimulado.usuario.create).not.toHaveBeenCalled();
   });
 
   it('crea el usuario si el correo no existe', async () => {
