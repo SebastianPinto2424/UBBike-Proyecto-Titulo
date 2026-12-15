@@ -233,8 +233,9 @@ void main() {
 
       await tester.enterText(
           _campo('Correo electrónico'), 'ana@alumnos.ubiobio.cl');
-      await tocar(tester, _enlace('Recuperar'));
-      expect(find.text('Recuperar contraseña'), findsOneWidget);
+      await tocar(tester, _enlace('Recuperar contraseña o enlace de registro'));
+      expect(find.text('Recuperar acceso'), findsOneWidget);
+      expect(find.textContaining('para completar tu registro'), findsOneWidget);
       expect(find.text('ana@alumnos.ubiobio.cl'), findsWidgets);
 
       await tocarTexto(tester, 'Enviar correo');
@@ -257,7 +258,7 @@ void main() {
       await tocar(tester, _enlace('Recuperar'));
       await tocarTexto(tester, 'Enviar correo');
 
-      expect(find.text('Recuperar contraseña'), findsOneWidget);
+      expect(find.text('Recuperar acceso'), findsOneWidget);
       expect(api.llamadas, isEmpty);
     });
   });
@@ -283,11 +284,7 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('No pudimos iniciar sesión'), findsOneWidget);
       expect(
-        find.text(
-          'El correo o la contraseña ingresados no son válidos. '
-          'Revisa tus datos e inténtalo nuevamente. Si aún no tienes una '
-          'cuenta, regístrate para comenzar a usar UBBike.',
-        ),
+        _enDialogo('selecciona Recuperar'),
         findsOneWidget,
       );
       expect(find.text('Revisar datos'), findsOneWidget);
