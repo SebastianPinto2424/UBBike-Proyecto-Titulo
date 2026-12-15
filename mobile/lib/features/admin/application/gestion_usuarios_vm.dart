@@ -6,6 +6,42 @@ import 'package:ubbike/features/admin/data/usuarios_admin_repositorio.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/core/modelos/usuario_app.dart';
 
+enum EstadoRegistro {
+  parcial(
+    'Registro parcial',
+    'Registro pendiente de completar',
+    accion: 'Reenviar enlace de registro',
+    confirmacion: 'Enlace de registro reenviado',
+  ),
+  invitado(
+    'Acceso pendiente',
+    'Acceso pendiente de activación',
+    accion: 'Reenviar correo de acceso',
+    confirmacion: 'Correo de acceso reenviado',
+  ),
+  sinVerificar(
+    'Correo pendiente',
+    'Correo pendiente de verificación',
+    accion: 'Reenviar verificación',
+    confirmacion: 'Correo de verificación reenviado',
+  ),
+  completo('Correo verificado', 'Correo verificado');
+
+  const EstadoRegistro(this.etiqueta, this.detalle,
+      {this.accion, this.confirmacion});
+
+  final String etiqueta;
+  final String detalle;
+  final String? accion;
+  final String? confirmacion;
+
+  static EstadoRegistro de(UsuarioApp usuario) {
+    if (usuario.registroParcial) return parcial;
+    if (usuario.debeCambiarContrasena) return invitado;
+    return usuario.correoVerificado ? completo : sinVerificar;
+  }
+}
+
 enum FiltroEstadoCuenta { todos, activos, denegados }
 
 extension DatosFiltroEstadoCuenta on FiltroEstadoCuenta {
@@ -177,7 +213,7 @@ class GestionUsuariosVm extends AutoDisposeAsyncNotifier<List<UsuarioApp>> {
 
   Future<void> reenviarCorreoCuenta(UsuarioApp usuario) {
     final usuariosRepositorio = ref.read(usuariosAdminRepositorioProvider);
-    return usuario.debeCambiarContrasena
+    return EstadoRegistro.de(usuario) == EstadoRegistro.invitado
         ? usuariosRepositorio.reenviarAcceso(usuario.id)
         : usuariosRepositorio.reenviarVerificacion(usuario.id);
   }
