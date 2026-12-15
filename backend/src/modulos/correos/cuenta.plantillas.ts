@@ -94,23 +94,23 @@ export const crearCorreoCompletarRegistro = (correoUsuario: string, enlace: stri
   asunto: 'Activa tu cuenta UBBike para gestionar tu bicicleta',
   texto: `${saludoTexto()}
 
-Un guardia registró un movimiento de tu bicicleta el ${fechaLegible()}, pero esta cuenta (${correoUsuario}) aún no está activa.
-Actívala para ver tu historial y generar tus códigos QR (el enlace vence en 24 horas):
+Tu bicicleta quedó asociada a ${correoUsuario} durante el registro manual. Para poder retirarla, completa tu nombre y crea tu contraseña en este enlace de un solo uso:
 ${enlace}
 
-Si no reconoces este movimiento, escríbenos a ${CORREO_SOPORTE}.
+El enlace vence en 24 horas. Si vence, solicita otro desde “Recuperar” en la app o pide ayuda a un guardia.
+Si no reconoces este registro, escríbenos a ${CORREO_SOPORTE}.
 ${pieTexto()}`,
   html: envolverHtml(
     `
     <h2 style="color: #014898;">Activa tu cuenta UBBike</h2>
     ${saludoHtml()}
-    <p>Un guardia registró un movimiento de tu bicicleta el <strong>${escaparHtml(fechaLegible())}</strong>, pero esta cuenta aún no está activa.</p>
-    <p>Actívala para ver tu historial y generar tus códigos QR.</p>
+    <p>Tu bicicleta quedó asociada a <strong>${escaparHtml(correoUsuario)}</strong> durante el registro manual. Para poder retirarla, completa tu nombre y crea tu contraseña.</p>
     ${boton(enlace, 'Activar mi cuenta')}
-    <p>El enlace vence en <strong>24 horas</strong>. Si no reconoces este movimiento, contáctanos.</p>
+    <p>El enlace es de un solo uso y vence en <strong>24 horas</strong>. Si vence, solicita otro desde <strong>Recuperar</strong> en la app o pide ayuda a un guardia.</p>
+    <p>Si no reconoces este registro, contáctanos.</p>
     ${pieHtml()}
   `,
-    'Un guardia registró tu bicicleta. Activa tu cuenta para ver tu historial.'
+    'Completa el registro en UBBike para poder retirar tu bicicleta.'
   )
 });
 
@@ -173,7 +173,7 @@ La administración de UBBike creó tu cuenta de ${rolTexto} el ${fecha}. Con ell
 Para activarla, crea la contraseña con la que ingresarás a la app:
 ${enlace}
 
-El enlace es de un solo uso y vence en ${horasExpiracion} horas. Si vence, abre la app y, en el inicio de sesión, toca "¿Has olvidado tu contraseña?" para recibir uno nuevo.
+El enlace es de un solo uso y vence en ${horasExpiracion} horas. Si vence, abre la app y, en el inicio de sesión, toca "Recuperar" para recibir uno nuevo.
 ${pieTexto({ antiPhishing: true })}`,
     html: envolverHtml(
       `
@@ -182,7 +182,7 @@ ${pieTexto({ antiPhishing: true })}`,
     <p>La administración de UBBike creó tu cuenta de <strong>${escaparHtml(rolTexto)}</strong> el ${escaparHtml(fecha)}. Con ella podrás ${propositoCuenta(rol)}.</p>
     <p>Para activarla, crea la contraseña con la que ingresarás a la app.</p>
     ${boton(enlace, 'Crear mi contraseña')}
-    <p>El enlace es de <strong>un solo uso</strong> y vence en ${horasExpiracion} horas. Si vence, abre la app y, en el inicio de sesión, toca <strong>¿Has olvidado tu contraseña?</strong> para recibir uno nuevo.</p>
+    <p>El enlace es de <strong>un solo uso</strong> y vence en ${horasExpiracion} horas. Si vence, abre la app y, en el inicio de sesión, toca <strong>Recuperar</strong> para recibir uno nuevo.</p>
     ${pieHtml({ antiPhishing: true })}
   `,
       `Crea tu contraseña para activar tu cuenta de ${rolTexto}.`
