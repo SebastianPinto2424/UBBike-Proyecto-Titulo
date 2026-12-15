@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+
+import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
+import 'package:ubbike/features/acceso/presentation/aviso_registro_parcial.dart';
 import 'package:ubbike/features/acceso/presentation/botones_decision_movimiento.dart';
 import 'package:ubbike/features/acceso/presentation/campos_gestion_manual.dart';
-import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart';
 import 'package:ubbike/features/acceso/presentation/validaciones_gestion_manual.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
@@ -12,7 +15,9 @@ class SeccionUsuarioManual extends StatelessWidget {
   const SeccionUsuarioManual({
     super.key,
     required this.campos,
-    required this.usuarioEncontrado,
+    required this.coincidencia,
+    required this.retiroBloqueado,
+    required this.onActualizada,
     required this.requiereDatosNuevos,
     required this.buscando,
     required this.errorBusqueda,
@@ -20,7 +25,9 @@ class SeccionUsuarioManual extends StatelessWidget {
   });
 
   final CamposGestionManual campos;
-  final bool usuarioEncontrado;
+  final CoincidenciaManualApp? coincidencia;
+  final bool retiroBloqueado;
+  final ValueChanged<CoincidenciaManualApp> onActualizada;
   final bool requiereDatosNuevos;
   final bool buscando;
   final String? errorBusqueda;
@@ -28,6 +35,7 @@ class SeccionUsuarioManual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final datos = coincidencia;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -78,7 +86,7 @@ class SeccionUsuarioManual extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        if (usuarioEncontrado)
+        if (datos != null)
           CampoSoloLectura(
             decoracion: decoracionCampoGestionManual(labelText: 'Nombre'),
             controlador: campos.nombre,
@@ -107,6 +115,15 @@ class SeccionUsuarioManual extends StatelessWidget {
           buscando: buscando,
           error: errorBusqueda,
         ),
+        if (datos != null &&
+            datos.usuario.registroParcial &&
+            datos.usuario.cuentaActiva)
+          AvisoRegistroParcial(
+            key: ValueKey(datos.usuario.id),
+            coincidencia: datos,
+            retiroBloqueado: retiroBloqueado,
+            onActualizada: onActualizada,
+          ),
       ],
     );
   }
@@ -157,18 +174,6 @@ class AccionesGestionManual extends StatelessWidget {
           ),
           validator: (valor) => validarCampoOpcionalGestionManual(valor, 600),
         ),
-        if (retiroBloqueado) ...[
-          const SizedBox(height: 12),
-          const CajaBusquedaManual(
-            icono: Icons.lock_outline,
-            color: ColoresUbb.rojoInstitucional,
-            children: [
-              Text(
-                'Retiro bloqueado: el usuario debe completar su registro desde el correo de activación antes de retirar la bicicleta.',
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: 16),
         BotonesDecisionMovimiento(
           esIngreso: operacion == 'INGRESO',
