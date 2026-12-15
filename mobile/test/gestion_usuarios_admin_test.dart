@@ -12,6 +12,7 @@ Map<String, dynamic> _usuario({
   String rol = 'ESTUDIANTE',
   bool activa = true,
   bool verificado = true,
+  bool parcial = false,
 }) =>
     {
       'id': id,
@@ -20,7 +21,7 @@ Map<String, dynamic> _usuario({
       'rut': '11.111.111-1',
       'rol': rol,
       'correoVerificado': verificado,
-      'registroParcial': false,
+      'registroParcial': parcial,
       'cuentaActiva': activa,
       'debeCambiarContrasena': false,
     };
@@ -240,6 +241,33 @@ void main() {
 
     expect(api.llamadas, contains('DELETE /usuarios/u1'));
     expect(find.text('Cuenta eliminada'), findsOneWidget);
+  });
+
+  for (final verificado in [false, true]) {
+    testWidgets(
+        'reenviar enlace de registro parcial con correo verificado '
+        'en $verificado', (tester) async {
+      const ruta = 'POST /usuarios/u1/reenviar-verificacion';
+      final api = await _montar(
+        tester,
+        usuarios: [_usuario(parcial: true, verificado: verificado)],
+        extra: {ruta: const {}},
+      );
+      expect(find.text('Registro parcial'), findsOneWidget);
+      await tocarTexto(tester, 'Ana Rojas');
+      expect(find.text('Reenviar verificación'), findsNothing);
+      expect(find.text('Reenviar correo de acceso'), findsNothing);
+      await tocarTexto(tester, 'Reenviar enlace de registro');
+      expect(api.llamadas.where((ruta) => ruta.startsWith('POST')), [ruta]);
+      expect(find.text('Enlace de registro reenviado'), findsOneWidget);
+    });
+  }
+
+  testWidgets('no permite reenviar el enlace de una cuenta desactivada',
+      (tester) async {
+    await _montar(tester, usuarios: [_usuario(parcial: true, activa: false)]);
+    await tocarTexto(tester, 'Ana Rojas');
+    expect(find.text('Reenviar enlace de registro'), findsNothing);
   });
 
   testWidgets('el correo de una cuenta nueva debe calzar con el rol',
