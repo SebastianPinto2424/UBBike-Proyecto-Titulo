@@ -105,8 +105,8 @@ class FormularioIngreso extends StatelessWidget {
               text: TextSpan(
                 style: estiloEnlace,
                 children: [
-                  const TextSpan(text: '¿Has olvidado tu contraseña? '),
                   TextSpan(text: 'Recuperar', style: estiloEnlaceDestacado),
+                  const TextSpan(text: ' contraseña o enlace de registro'),
                 ],
               ),
             ),
