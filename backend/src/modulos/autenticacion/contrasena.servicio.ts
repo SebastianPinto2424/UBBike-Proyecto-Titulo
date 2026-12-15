@@ -16,16 +16,18 @@ import {
   revocarTodosLosTokensRenovacion
 } from './autenticacion.tokens';
 import * as autenticacionRepositorio from './autenticacion.repositorio';
+import { solicitarEnlaceParcial } from './registro.servicio';
 import { emitirCambioUsuarios } from '../usuarios/usuario.eventos';
 import { cerrarSesionesTiempoReal } from '../../tiempo-real/tiempo-real';
 
 export const solicitarCambioContrasena = async (correo: string) => {
-  const usuario = await autenticacionRepositorio.buscarPorCorreo(correo.toLowerCase());
+  const usuario = await autenticacionRepositorio.buscarPorCorreo(correo.trim().toLowerCase());
+  const respuesta = { message: 'Si el correo existe, enviaremos instrucciones de recuperación.' };
 
-  if (!usuario) {
-    return {
-      message: 'Si el correo existe, enviaremos instrucciones de recuperación.'
-    };
+  if (!usuario || !usuario.cuentaActiva || usuario.eliminadoEn) return respuesta;
+  if (usuario.registroParcial) {
+    await solicitarEnlaceParcial(usuario);
+    return respuesta;
   }
 
   const tokenCambioContrasena = crearTokenSeguro();
@@ -59,30 +61,31 @@ export const solicitarCambioContrasena = async (correo: string) => {
     entidadId: usuarioActualizado.id
   });
 
-  return {
-    message: 'Si el correo existe, enviaremos instrucciones de recuperación.'
-  };
+  return respuesta;
 };
 
 export const cambiarContrasena = async (token: string, contrasena: string) => {
-  const usuario = await autenticacionRepositorio.buscarPorTokenCambioContrasena(
-    hashearToken(token)
-  );
+  const tokenHash = hashearToken(token);
+  const usuario = await autenticacionRepositorio.buscarPorTokenCambioContrasena(tokenHash);
 
-  if (!usuario || !usuario.tokenCambioContrasenaExpiraEn) {
+  if (!usuario || usuario.registroParcial || !usuario.tokenCambioContrasenaExpiraEn) {
     throw new ErrorHttp(400, 'El enlace para cambiar tu contraseña no es válido');
   }
 
-  if (usuario.tokenCambioContrasenaExpiraEn.getTime() < Date.now()) {
+  if (usuario.tokenCambioContrasenaExpiraEn.getTime() <= Date.now()) {
     throw new ErrorHttp(400, 'El enlace para cambiar tu contraseña expiró. Solicita uno nuevo.');
   }
 
   const esPrimeraActivacion = usuario.debeCambiarContrasena;
 
-  await autenticacionRepositorio.actualizarContrasena(
+  const { count } = await autenticacionRepositorio.actualizarContrasena(
     usuario.id,
+    tokenHash,
     await bcrypt.hash(contrasena, 12)
   );
+  if (count !== 1) {
+    throw new ErrorHttp(400, 'El enlace para cambiar tu contraseña ya no es válido');
+  }
   await revocarTodosLosTokensRenovacion(usuario.id);
   cerrarSesionesTiempoReal(usuario.id, 'CONTRASENA_ACTUALIZADA');
   if (esPrimeraActivacion) {
