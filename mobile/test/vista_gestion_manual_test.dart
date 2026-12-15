@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,6 +146,73 @@ Future<void> _escribirComentario(WidgetTester tester, String texto) async {
   await tester.pump();
 }
 
+const _rutaReenvio = 'POST /accesos/manual/reenviar-registro';
+const _rutaBusqueda = 'GET /accesos/manual/buscar';
+
+Map<String, dynamic> _coincidencia({bool parcial = true, bool dentro = true}) =>
+    {
+      'coincidencia': {
+        'usuario': {
+          'id': _usuario.id,
+          'correo': _usuario.correo,
+          'rut': _usuario.rut,
+          'nombre': parcial ? 'Registro pendiente' : _usuario.nombre,
+          'registroParcial': parcial,
+          'correoVerificado': !parcial,
+          'cuentaActiva': true,
+        },
+        'bicicletas': [
+          {
+            'id': 'bici-1',
+            'descripcion': 'Bici roja',
+            'activa': true,
+            'dentroBicicletero': dentro,
+            if (dentro) 'bicicleteroActual': {'id': 'estacion-1'},
+          }
+        ],
+      }
+    };
+
+Future<ApiFalsa> _montarParcial(
+  WidgetTester tester,
+  Object respuesta, {
+  bool dentro = true,
+  RolUsuario rol = RolUsuario.guardia,
+  String? turno = 'estacion-1',
+}) async {
+  final api = await montarConApi(
+    tester,
+    const VistaGestionManualGuardia(),
+    rol: rol,
+    rutas: {
+      'GET /bicicleteros': {
+        'bicicleteros': [
+          if (turno != null)
+            {
+              'id': turno,
+              'nombre': 'Bicicletero principal',
+              'guardiaActivo': {'id': usuarioDePrueba(rol).id},
+            },
+        ],
+      },
+      _rutaBusqueda: _coincidencia(dentro: dentro),
+      _rutaReenvio: respuesta,
+    },
+  );
+  await _buscarAna(tester);
+  return api;
+}
+
+void _verificarRetiro(WidgetTester tester, {required bool habilitado}) {
+  for (final texto in ['Confirmar retiro', 'Rechazar retiro']) {
+    final boton = tester.widget<ElevatedButton>(
+      find.ancestor(
+          of: find.text(texto), matching: find.bySubtype<ElevatedButton>()),
+    );
+    expect(boton.enabled, habilitado);
+  }
+}
+
 Future<void> _montar(
   WidgetTester tester, {
   GestionManualVm Function(Ref ref) crearVm = _VmConCoincidencia.new,
@@ -191,6 +260,7 @@ void main() {
     expect(find.text('Bici roja'), findsWidgets);
     expect(find.text('Trek'), findsWidgets);
     expect(find.text('Confirmar retiro'), findsOneWidget);
+    expect(find.text('Reenviar enlace de registro'), findsNothing);
   });
 
   testWidgets('cancelar limpia el formulario', (tester) async {
@@ -210,6 +280,85 @@ void main() {
     expect(find.text('Ana Pérez'), findsNothing);
     expect(find.text('Bici roja'), findsNothing);
     expect(find.text('Confirmar ingreso'), findsOneWidget);
+  });
+
+  testWidgets(
+      'el reenvío no registra un movimiento ni habilita el retiro '
+      'hasta comprobar la activación', (tester) async {
+    final api = await _montarParcial(tester, {'message': 'Enlace reenviado'});
+    _verificarRetiro(tester, habilitado: false);
+    await tocarTexto(tester, 'Reenviar enlace de registro');
+
+    expect(api.cuerpoDe(_rutaReenvio), {'usuarioId': _usuario.id});
+    expect(find.text('Enlace reenviado'), findsOneWidget);
+    _verificarRetiro(tester, habilitado: false);
+    await tocarTexto(tester, 'Comprobar activación');
+    _verificarRetiro(tester, habilitado: false);
+
+    api.responder(_rutaBusqueda, _coincidencia(parcial: false));
+    await tocarTexto(tester, 'Comprobar activación');
+    expect(find.text('Ana Pérez'), findsOneWidget);
+    expect(find.text('Reenviar enlace de registro'), findsNothing);
+    _verificarRetiro(tester, habilitado: true);
+    expect(
+        api.llamadas.where((ruta) => ruta.startsWith('POST')), [_rutaReenvio]);
+  });
+
+  testWidgets('un reenvío rechazado conserva el bloqueo y muestra la espera',
+      (tester) async {
+    await _montarParcial(
+        tester,
+        const RespuestaFalsa(
+          429,
+          {'message': 'Espera 60 segundos antes de reenviar.'},
+        ));
+    await tocarTexto(tester, 'Reenviar enlace de registro');
+    expect(find.text('Espera 60 segundos antes de reenviar.'), findsOneWidget);
+    _verificarRetiro(tester, habilitado: false);
+  });
+
+  testWidgets('un guardia sin ingreso activo solo ve el aviso de registro',
+      (tester) async {
+    final api = await _montarParcial(tester, {}, dentro: false);
+    expect(find.text('Ingreso detectado'), findsOneWidget);
+    expect(
+        find.textContaining('antes de retirar la bicicleta'), findsOneWidget);
+    expect(find.text('Reenviar enlace de registro'), findsNothing);
+    expect(api.llamadas, isNot(contains(_rutaReenvio)));
+  });
+
+  for (final turno in [null, 'estacion-2']) {
+    testWidgets('un guardia no puede reenviar con turno en $turno',
+        (tester) async {
+      final api = await _montarParcial(tester, {}, turno: turno);
+      expect(find.text('Reenviar enlace de registro'), findsNothing);
+      expect(find.text('Comprobar activación'), findsOneWidget);
+      _verificarRetiro(tester, habilitado: false);
+      expect(api.llamadas, isNot(contains(_rutaReenvio)));
+    });
+  }
+
+  testWidgets(
+      'el administrador reenvía sin ingreso ni turno y evita duplicados',
+      (tester) async {
+    final respuesta = Completer<Object>();
+    final api = await _montarParcial(
+      tester,
+      respuesta.future,
+      dentro: false,
+      rol: RolUsuario.administrador,
+      turno: null,
+    );
+    expect(find.text('Ingreso detectado'), findsOneWidget);
+    final boton = find.text('Reenviar enlace de registro');
+    await tester.tap(boton);
+    await tester.pump();
+    await tester.tap(boton);
+    respuesta.complete({'message': 'Enlace reenviado'});
+    await tester.pumpAndSettle();
+    expect(
+        api.llamadas.where((ruta) => ruta.startsWith('POST')), [_rutaReenvio]);
+    expect(find.text('Enlace reenviado'), findsOneWidget);
   });
 
   testWidgets(
@@ -260,8 +409,7 @@ void main() {
     );
 
     final marca = find.widgetWithText(CampoSoloLectura, 'Trek');
-    await tester.tap(marca);
-    await tester.pump();
+    await tocar(tester, marca);
     final campoMarca = tester.widget<EditableText>(
       find.descendant(of: marca, matching: find.byType(EditableText)),
     );
