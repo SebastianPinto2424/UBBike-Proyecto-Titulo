@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/core/modelos/usuario_app.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/features/admin/application/gestion_usuarios_vm.dart';
 import 'package:ubbike/features/admin/presentation/formularios_cuenta_admin.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/dialogo_accion.dart';
@@ -33,10 +34,22 @@ class TarjetaUsuarioAdmin extends StatefulWidget {
 
 class _TarjetaUsuarioAdminState extends State<TarjetaUsuarioAdmin> {
   bool abierto = false;
+  bool reenviando = false;
+
+  Future<void> _reenviar(UsuarioApp usuario) async {
+    if (reenviando) return;
+    setState(() => reenviando = true);
+    try {
+      await widget.onReenviarCorreoCuenta(usuario);
+    } finally {
+      if (mounted) setState(() => reenviando = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final usuario = widget.usuario;
+    final registro = EstadoRegistro.de(usuario);
 
     return Card(
       child: InkWell(
@@ -100,13 +113,8 @@ class _TarjetaUsuarioAdminState extends State<TarjetaUsuarioAdmin> {
                         : ColoresUbb.rojoInstitucional,
                   ),
                   _IndicadorEstadoUsuario(
-                    texto: usuario.debeCambiarContrasena
-                        ? 'Acceso pendiente'
-                        : usuario.correoVerificado
-                            ? 'Correo verificado'
-                            : 'Correo pendiente',
-                    color: usuario.correoVerificado &&
-                            !usuario.debeCambiarContrasena
+                    texto: registro.etiqueta,
+                    color: registro == EstadoRegistro.completo
                         ? ColoresUbb.exito
                         : ColoresUbb.amarilloInstitucional,
                   ),
@@ -116,7 +124,7 @@ class _TarjetaUsuarioAdminState extends State<TarjetaUsuarioAdmin> {
                 _PanelGestionUsuario(
                   usuario: usuario,
                   onActualizar: widget.onActualizar,
-                  onReenviarCorreoCuenta: widget.onReenviarCorreoCuenta,
+                  onReenviarCorreoCuenta: reenviando ? null : _reenviar,
                   onEditarCredenciales: widget.onEditarCredenciales,
                   onEliminar: widget.onEliminar,
                 ),
@@ -186,18 +194,22 @@ class _IndicadorEstadoUsuario extends StatelessWidget {
 class _ControlAccesoUsuario extends StatelessWidget {
   const _ControlAccesoUsuario({
     required this.habilitado,
+    required this.registroCompleto,
     required this.onChanged,
   });
 
   final bool habilitado;
+  final bool registroCompleto;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final titulo = habilitado ? 'Acceso habilitado' : 'Acceso denegado';
-    final detalle = habilitado
-        ? 'Puede iniciar sesión y usar las funciones asignadas.'
-        : 'No puede iniciar sesión hasta reactivar el acceso.';
+    final detalle = !habilitado
+        ? 'No puede iniciar sesión hasta reactivar el acceso.'
+        : registroCompleto
+            ? 'Puede iniciar sesión y usar las funciones asignadas.'
+            : 'Podrá iniciar sesión cuando complete la activación.';
 
     return Row(
       children: [
@@ -254,12 +266,15 @@ class _PanelGestionUsuario extends StatelessWidget {
     RolUsuario? rol,
     bool? cuentaActiva,
   }) onActualizar;
-  final Future<void> Function(UsuarioApp usuario) onReenviarCorreoCuenta;
+  final Future<void> Function(UsuarioApp usuario)? onReenviarCorreoCuenta;
   final Future<void> Function(UsuarioApp usuario) onEditarCredenciales;
   final Future<void> Function(UsuarioApp usuario) onEliminar;
 
   @override
   Widget build(BuildContext context) {
+    final registro = EstadoRegistro.de(usuario);
+    final accion = registro.accion;
+    final reenviar = onReenviarCorreoCuenta;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: DecoratedBox(
@@ -292,32 +307,26 @@ class _PanelGestionUsuario extends StatelessWidget {
               const Divider(height: 20),
               _DatoUsuarioFila(
                 etiqueta: 'Estado de la cuenta',
-                valor: usuario.debeCambiarContrasena
-                    ? 'Acceso pendiente de activación'
-                    : usuario.correoVerificado
-                        ? 'Correo verificado'
-                        : 'Correo pendiente de verificación',
+                valor: registro.detalle,
               ),
               const Divider(height: 24),
               const _EtiquetaSeccion('Acceso'),
               const SizedBox(height: 8),
               _ControlAccesoUsuario(
                 habilitado: usuario.cuentaActiva,
+                registroCompleto: registro == EstadoRegistro.completo,
                 onChanged: (habilitado) =>
                     onActualizar(usuario, cuentaActiva: habilitado),
               ),
-              if (usuario.debeCambiarContrasena ||
-                  !usuario.correoVerificado) ...[
+              if (accion != null &&
+                  usuario.cuentaActiva &&
+                  usuario.eliminadoEn == null) ...[
                 const SizedBox(height: 10),
                 OutlinedButton(
-                  onPressed: () => onReenviarCorreoCuenta(usuario),
+                  onPressed: reenviar == null ? null : () => reenviar(usuario),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      usuario.debeCambiarContrasena
-                          ? 'Reenviar correo de acceso'
-                          : 'Reenviar verificación',
-                    ),
+                    child: Text(reenviar == null ? 'Reenviando…' : accion),
                   ),
                 ),
               ],
