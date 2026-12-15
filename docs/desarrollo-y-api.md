@@ -232,9 +232,27 @@ POST /qr/validar
 POST /qr/liberar
 POST /accesos/qr/confirmar
 POST /accesos/qr/denegar
+GET  /accesos/manual/buscar
 POST /accesos/manual
+POST /accesos/manual/reenviar-registro
 POST /accesos/propio
 ```
+
+En gestión manual, si se indican correo y RUT deben identificar a la misma cuenta
+activa. Un ingreso de una persona nueva crea un registro parcial. Si el ingreso se
+confirma, el correo trae el enlace y el titular tiene 24 horas para definir su
+nombre y contraseña. Si se deniega, no se envía enlace hasta un ingreso confirmado
+o una solicitud desde Recuperar. Mientras tanto, el retiro queda bloqueado y el
+comprobante del movimiento saluda sin el nombre provisional. Desde Recuperar se
+solicita otro enlace para completar el registro. La respuesta pública es la misma
+que para cualquier otro correo. El autorregistro con el correo o el RUT de un
+registro parcial responde 409 e indica completarlo desde Recuperar.
+
+`POST /accesos/manual/reenviar-registro` recibe `{"usuarioId":"<uuid>"}` y
+envía el enlace al correo registrado sin generar un movimiento. El guardia debe
+tener turno vigente en un bicicletero activo con una bicicleta del usuario dentro.
+El administrador también puede reenviar desde Usuarios. Se espera un minuto
+entre envíos. Un nuevo enlace invalida el anterior y solo puede usarse una vez.
 
 `liberar` lo usa el guardia al escanear nuevamente: suelta el QR escaneado para que
 vuelva a quedar disponible. `estado` solo lo consulta el dueño del QR y permite a la
