@@ -271,6 +271,22 @@ describe('plantillas de correo', () => {
     expect(correo.html).toContain('Datos &lt;b&gt;distintos&lt;/b&gt;');
   });
 
+  it('el correo de movimiento sin nombre confirmado saluda sin nombre', () => {
+    const correo = crearCorreoMovimiento({
+      tipo: 'INGRESO',
+      estado: 'CONFIRMADO',
+      origen: 'MANUAL',
+      bicicleta: 'Urbana azul',
+      bicicletero: 'Biblioteca Central',
+      guardia: 'Pedro Soto',
+      fecha
+    });
+
+    esCorreoCompleto(correo);
+    expect(correo.texto).toMatch(/^Hola:\n/);
+    expect(correo.html).toContain('<p>Hola:</p>');
+  });
+
   it('los avisos de incidencia distinguen el recordatorio', () => {
     const datos = {
       nombreDestinatario: 'Central',
