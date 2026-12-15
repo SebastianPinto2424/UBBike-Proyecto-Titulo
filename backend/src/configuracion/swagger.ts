@@ -17,6 +17,36 @@ const opciones: swaggerJsdoc.Options = {
         description: 'Desarrollo local'
       }
     ],
+    paths: {
+      '/accesos/manual/reenviar-registro': {
+        post: {
+          tags: ['Accesos'],
+          summary: 'Reenviar el enlace de registro parcial sin registrar un movimiento',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['usuarioId'],
+                  properties: { usuarioId: { type: 'string', format: 'uuid' } }
+                }
+              }
+            }
+          },
+          responses: {
+            200: { description: 'Enlace encolado para el correo registrado' },
+            400: { description: 'Identificador inválido' },
+            401: { description: 'Sesión inválida' },
+            403: { description: 'Rol, turno o bicicletero no autorizado' },
+            404: { description: 'Usuario inexistente' },
+            409: { description: 'La cuenta no admite el reenvío' },
+            429: { description: 'Debe esperar antes de reenviar' }
+          }
+        }
+      }
+    },
     components: {
       securitySchemes: {
         bearerAuth: {
@@ -45,6 +75,7 @@ const opciones: swaggerJsdoc.Options = {
               enum: ['ESTUDIANTE', 'FUNCIONARIO', 'GUARDIA', 'ADMIN_CENTRAL', 'ADMINISTRADOR']
             },
             correoVerificado: { type: 'boolean' },
+            registroParcial: { type: 'boolean' },
             cuentaActiva: { type: 'boolean' },
             creadoEn: { type: 'string', format: 'date-time' }
           }
