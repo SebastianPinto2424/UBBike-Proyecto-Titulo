@@ -15,6 +15,9 @@ class AccesoRepositorio {
   }) =>
       _api.buscarCoincidenciaManual(correo: correo, rut: rut);
 
+  Future<String> reenviarRegistroParcial(String usuarioId) =>
+      _api.reenviarRegistroParcial(usuarioId);
+
   Future<QrValidadoApp> validarQr(String token) => _api.validarQr(token);
 
   Future<void> liberarQr(String token) => _api.liberarQr(token);
