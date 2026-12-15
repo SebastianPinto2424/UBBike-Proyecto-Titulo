@@ -44,9 +44,9 @@ class DialogoCredencialesInvalidas extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'El correo o la contraseña ingresados no son válidos. '
-            'Revisa tus datos e inténtalo nuevamente. Si aún no tienes una '
-            'cuenta, regístrate para comenzar a usar UBBike.',
+            'Revisa tu correo y contraseña. Si te registraron en el '
+            'bicicletero, selecciona Recuperar en el inicio de sesión '
+            'para pedir un nuevo enlace de registro.',
             textAlign: TextAlign.center,
             style: tema.textTheme.bodyMedium?.copyWith(
               color: ColoresUbb.textoSecundario,
