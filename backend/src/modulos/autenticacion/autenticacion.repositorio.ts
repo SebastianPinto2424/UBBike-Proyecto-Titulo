@@ -30,14 +30,19 @@ export const buscarRegistroParcialPorToken = (tokenHash: string, client: Cliente
   client.usuario.findFirst({
     where: {
       tokenVerificacionCorreo: tokenHash,
-      registroParcial: true
+      registroParcial: true,
+      cuentaActiva: true,
+      eliminadoEn: null
     }
   });
 
 export const buscarPorTokenCambioContrasena = (tokenHash: string, client: ClientePrisma = prisma) =>
   client.usuario.findFirst({
     where: {
-      tokenCambioContrasena: tokenHash
+      tokenCambioContrasena: tokenHash,
+      registroParcial: false,
+      cuentaActiva: true,
+      eliminadoEn: null
     }
   });
 
@@ -75,25 +80,60 @@ export const marcarCorreoVerificado = (id: string, client: ClientePrisma = prism
     client
   );
 
-export const completarRegistroParcial = (
-  id: string,
-  data: Pick<Prisma.UsuarioUpdateInput, 'nombre' | 'contrasenaHash'>,
-  client: ClientePrisma = prisma
+export const renovarTokenRegistroParcial = (
+  usuario: { id: string; correo: string; tokenVerificacionCorreo: string | null },
+  tokenHash: string,
+  venceEn: Date,
+  client: ClientePrisma
 ) =>
-  actualizar(
-    id,
-    {
+  client.usuario.updateMany({
+    where: {
+      id: usuario.id,
+      correo: usuario.correo,
+      registroParcial: true,
+      cuentaActiva: true,
+      eliminadoEn: null,
+      tokenVerificacionCorreo: usuario.tokenVerificacionCorreo
+    },
+    data: {
+      tokenVerificacionCorreo: tokenHash,
+      tokenVerificacionCorreoExpiraEn: venceEn,
+      tokenCambioContrasena: null,
+      tokenCambioContrasenaExpiraEn: null
+    }
+  });
+
+export const completarRegistroParcial = async (
+  id: string,
+  tokenHash: string,
+  data: { nombre: string; contrasenaHash: string },
+  client: ClientePrisma
+) => {
+  const usuarios = await client.usuario.updateManyAndReturn({
+    where: {
+      id,
+      registroParcial: true,
+      cuentaActiva: true,
+      eliminadoEn: null,
+      tokenVerificacionCorreo: tokenHash,
+      tokenVerificacionCorreoExpiraEn: { gt: new Date() }
+    },
+    data: {
       ...data,
       correoVerificado: true,
       registroParcial: false,
+      debeCambiarContrasena: false,
       tokenVerificacionCorreo: null,
       tokenVerificacionCorreoExpiraEn: null,
+      tokenCambioContrasena: null,
+      tokenCambioContrasenaExpiraEn: null,
       versionSesion: {
         increment: 1
       }
-    },
-    client
-  );
+    }
+  });
+  return usuarios.at(0) ?? null;
+};
 
 export const guardarTokenCambioContrasena = (
   id: string,
@@ -112,12 +152,20 @@ export const guardarTokenCambioContrasena = (
 
 export const actualizarContrasena = (
   id: string,
+  tokenHash: string,
   contrasenaHash: string,
   client: ClientePrisma = prisma
 ) =>
-  actualizar(
-    id,
-    {
+  client.usuario.updateMany({
+    where: {
+      id,
+      registroParcial: false,
+      cuentaActiva: true,
+      eliminadoEn: null,
+      tokenCambioContrasena: tokenHash,
+      tokenCambioContrasenaExpiraEn: { gt: new Date() }
+    },
+    data: {
       contrasenaHash,
       correoVerificado: true,
       debeCambiarContrasena: false,
@@ -128,6 +176,5 @@ export const actualizarContrasena = (
       versionSesion: {
         increment: 1
       }
-    },
-    client
-  );
+    }
+  });
