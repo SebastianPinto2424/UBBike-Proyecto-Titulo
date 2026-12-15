@@ -1,16 +1,25 @@
 import bcrypt from 'bcrypt';
+import type { ClientePrisma } from '../../configuracion/prisma';
+import type { Usuario } from '../../generated/prisma/client';
 import { ErrorHttp } from '../../comun/errores/error-http';
 import { crearEnlaceCorreo } from '../enlaces/enlace.servicio';
 import { registrarAuditoria } from '../auditoria/auditoria.servicio';
-import { crearCorreoCuentaVerificada, crearCorreoVerificacion } from '../correos/cuenta.plantillas';
+import {
+  crearCorreoCompletarRegistro,
+  crearCorreoCuentaVerificada,
+  crearCorreoVerificacion
+} from '../correos/cuenta.plantillas';
 import { enviarCorreo } from '../correos/correo.servicio';
 import { etiquetaRol } from '../correos/correo.formato';
 import {
   crearNotificacion,
+  ejecutarEfectosDiferidos,
+  type EfectosDiferidos,
   notificarUsuariosPorRol
 } from '../notificaciones/notificacion.servicio';
 import { TipoNotificacion } from '../notificaciones/tipo-notificacion';
 import { mapearUsuarioPublico } from '../usuarios/usuario.mapeador';
+import { emitirCambioUsuarios } from '../usuarios/usuario.eventos';
 import { RolUsuario } from '../usuarios/rol-usuario';
 import {
   crearTokenSeguro,
@@ -40,6 +49,23 @@ const archivarCorreoEliminado = (correo: string, usuarioId: string) => {
   return `${correo.slice(0, disponible)}${sufijo}`;
 };
 
+type CuentaParcial = Pick<
+  Usuario,
+  | 'id'
+  | 'correo'
+  | 'registroParcial'
+  | 'cuentaActiva'
+  | 'eliminadoEn'
+  | 'tokenVerificacionCorreo'
+  | 'tokenVerificacionCorreoExpiraEn'
+>;
+
+const esParcialActivo = (usuario: CuentaParcial) =>
+  usuario.registroParcial && usuario.cuentaActiva && !usuario.eliminadoEn;
+
+const mensajeRegistroPendiente =
+  'Ya tienes un registro pendiente del bicicletero. Para completarlo, selecciona Recuperar en el inicio de sesión con el correo que indicaste al guardia.';
+
 export const registrarUsuario = async (datos: DatosRegistro) => {
   const correoNormalizado = datos.correo.trim().toLowerCase();
   const rut = datos.rut?.trim() || null;
@@ -48,11 +74,17 @@ export const registrarUsuario = async (datos: DatosRegistro) => {
   const usuarioPorRut = rut ? await autenticacionRepositorio.buscarPorRut(rut) : null;
 
   if (usuarioPorCorreo && !usuarioPorCorreo.eliminadoEn) {
-    throw new ErrorHttp(409, 'El correo ya está registrado');
+    throw new ErrorHttp(
+      409,
+      esParcialActivo(usuarioPorCorreo) ? mensajeRegistroPendiente : 'El correo ya está registrado'
+    );
   }
 
   if (usuarioPorRut && !usuarioPorRut.eliminadoEn) {
-    throw new ErrorHttp(409, 'El RUT ya está registrado');
+    throw new ErrorHttp(
+      409,
+      esParcialActivo(usuarioPorRut) ? mensajeRegistroPendiente : 'El RUT ya está registrado'
+    );
   }
 
   const contrasenaHash = await bcrypt.hash(datos.contrasena, 12);
@@ -150,6 +182,70 @@ type CuentaPorConfirmar = {
 };
 
 const esperaEntreReenviosMs = 60 * 1000;
+const duracionMs = 1000 * 60 * 60 * horasExpiracionVerificacionCorreo;
+
+const envioReciente = (venceEn: Date | null) =>
+  venceEn !== null && Date.now() - (venceEn.getTime() - duracionMs) < esperaEntreReenviosMs;
+
+export const enviarCorreoCompletarRegistro = (
+  correoUsuario: string,
+  token: string,
+  db: ClientePrisma
+) => {
+  const enlace = crearEnlaceCorreo('completar-registro', token);
+  return enviarCorreo(
+    { para: correoUsuario, ...crearCorreoCompletarRegistro(correoUsuario, enlace) },
+    db
+  );
+};
+
+export const renovarEnlaceParcial = async (
+  usuario: CuentaParcial,
+  db: ClientePrisma,
+  actorUsuarioId?: string
+) => {
+  if (!esParcialActivo(usuario) || envioReciente(usuario.tokenVerificacionCorreoExpiraEn)) {
+    return false;
+  }
+
+  const token = crearTokenSeguro();
+  const { count } = await autenticacionRepositorio.renovarTokenRegistroParcial(
+    usuario,
+    hashearToken(token),
+    new Date(Date.now() + duracionMs),
+    db
+  );
+  if (count !== 1) return false;
+
+  await enviarCorreoCompletarRegistro(usuario.correo, token, db);
+  await registrarAuditoria(
+    {
+      actorUsuarioId: actorUsuarioId ?? null,
+      accion: 'REGISTRO_PARCIAL_REENVIADO',
+      entidad: 'usuarios',
+      entidadId: usuario.id
+    },
+    db
+  );
+  return true;
+};
+
+export const solicitarEnlaceParcial = (usuario: CuentaParcial, actorUsuarioId?: string) =>
+  autenticacionRepositorio.ejecutarEnTransaccion((db) =>
+    renovarEnlaceParcial(usuario, db, actorUsuarioId)
+  );
+
+export const reenviarRegistroParcial = async (usuarioId: string, actorUsuarioId?: string) => {
+  const usuario = await autenticacionRepositorio.buscarPorId(usuarioId);
+  if (!usuario) throw new ErrorHttp(404, 'Usuario no encontrado');
+  if (!esParcialActivo(usuario)) {
+    throw new ErrorHttp(409, 'La cuenta no tiene un registro parcial activo');
+  }
+  if (!(await solicitarEnlaceParcial(usuario, actorUsuarioId))) {
+    throw new ErrorHttp(429, 'Espera un minuto antes de solicitar otro enlace de registro');
+  }
+  return { message: 'Enlace para completar el registro reenviado' };
+};
 
 export const mensajeReenvioVerificacion =
   'Si hay una cuenta pendiente de confirmar con ese correo, te enviamos un enlace nuevo.';
@@ -162,11 +258,7 @@ const puedeConfirmarCorreo = (usuario: CuentaPorConfirmar) =>
   !usuario.eliminadoEn;
 
 const enviarNuevoEnlaceVerificacion = async (usuario: CuentaPorConfirmar) => {
-  const duracionMs = 1000 * 60 * 60 * horasExpiracionVerificacionCorreo;
-  const emitidoEn = usuario.tokenVerificacionCorreoExpiraEn
-    ? usuario.tokenVerificacionCorreoExpiraEn.getTime() - duracionMs
-    : 0;
-  if (Date.now() - emitidoEn < esperaEntreReenviosMs) {
+  if (envioReciente(usuario.tokenVerificacionCorreoExpiraEn)) {
     return;
   }
 
@@ -200,7 +292,9 @@ const enviarNuevoEnlaceVerificacion = async (usuario: CuentaPorConfirmar) => {
 
 export const reenviarVerificacion = async (correo: string) => {
   const usuario = await autenticacionRepositorio.buscarPorCorreo(correo.trim().toLowerCase());
-  if (usuario && puedeConfirmarCorreo(usuario)) {
+  if (usuario?.registroParcial) {
+    await solicitarEnlaceParcial(usuario);
+  } else if (usuario && puedeConfirmarCorreo(usuario)) {
     await enviarNuevoEnlaceVerificacion(usuario);
   }
   return { message: mensajeReenvioVerificacion };
@@ -208,6 +302,7 @@ export const reenviarVerificacion = async (correo: string) => {
 
 export const reenviarVerificacionConEnlace = async (token: string) => {
   const usuario = await autenticacionRepositorio.buscarPorTokenVerificacion(hashearToken(token));
+  if (usuario?.registroParcial) return solicitarEnlaceParcial(usuario);
   if (!usuario || !puedeConfirmarCorreo(usuario)) {
     return false;
   }
@@ -271,51 +366,65 @@ export const verificarCorreo = async (token: string) => {
 };
 
 export const completarRegistro = async (datos: DatosCompletarRegistro) => {
-  const usuario = await autenticacionRepositorio.buscarRegistroParcialPorToken(
-    hashearToken(datos.token)
-  );
+  const tokenHash = hashearToken(datos.token);
+  const usuario = await autenticacionRepositorio.buscarRegistroParcialPorToken(tokenHash);
 
-  if (!usuario) {
+  if (!usuario || !esParcialActivo(usuario)) {
     throw new ErrorHttp(400, 'El enlace de registro no es válido');
   }
 
   if (
     !usuario.tokenVerificacionCorreoExpiraEn ||
-    usuario.tokenVerificacionCorreoExpiraEn.getTime() < Date.now()
+    usuario.tokenVerificacionCorreoExpiraEn.getTime() <= Date.now()
   ) {
-    await autenticacionRepositorio.limpiarTokenVerificacion(usuario.id);
-    throw new ErrorHttp(400, 'El enlace de registro expiró. Solicita apoyo a un guardia.');
+    throw new ErrorHttp(
+      400,
+      'El enlace de registro expiró. Pide uno nuevo desde la app o a un guardia.'
+    );
   }
 
-  const usuarioGuardado = await autenticacionRepositorio.completarRegistroParcial(usuario.id, {
-    nombre: datos.nombre,
-    contrasenaHash: await bcrypt.hash(datos.contrasena, 12)
+  const contrasenaHash = await bcrypt.hash(datos.contrasena, 12);
+  const efectos: EfectosDiferidos = [];
+  const usuarioGuardado = await autenticacionRepositorio.ejecutarEnTransaccion(async (db) => {
+    const actualizado = await autenticacionRepositorio.completarRegistroParcial(
+      usuario.id,
+      tokenHash,
+      { nombre: datos.nombre, contrasenaHash },
+      db
+    );
+    if (!actualizado) {
+      throw new ErrorHttp(400, 'El enlace de registro ya no es válido');
+    }
+    await crearNotificacion(
+      {
+        usuarioId: actualizado.id,
+        titulo: 'Cuenta activada',
+        mensaje: 'Completaste tu registro. Tu cuenta está lista para usar UBBike.',
+        tipo: TipoNotificacion.CUENTA
+      },
+      db,
+      efectos
+    );
+    await enviarCorreo(
+      {
+        para: actualizado.correo,
+        ...crearCorreoCuentaVerificada(actualizado.nombre, actualizado.rol)
+      },
+      db
+    );
+    await registrarAuditoria(
+      {
+        actorUsuarioId: actualizado.id,
+        accion: 'REGISTRO_PARCIAL_COMPLETADO',
+        entidad: 'usuarios',
+        entidadId: actualizado.id
+      },
+      db
+    );
+    return actualizado;
   });
-
-  await crearNotificacion({
-    usuarioId: usuarioGuardado.id,
-    titulo: 'Cuenta activada',
-    mensaje: 'Completaste tu registro. Tu cuenta está lista para usar UBBike.',
-    tipo: TipoNotificacion.CUENTA
-  });
-
-  const correoCuentaVerificada = crearCorreoCuentaVerificada(
-    usuarioGuardado.nombre,
-    usuarioGuardado.rol
-  );
-  await enviarCorreo({
-    para: usuarioGuardado.correo,
-    asunto: correoCuentaVerificada.asunto,
-    texto: correoCuentaVerificada.texto,
-    html: correoCuentaVerificada.html
-  });
-
-  await registrarAuditoria({
-    actorUsuarioId: usuarioGuardado.id,
-    accion: 'REGISTRO_PARCIAL_COMPLETADO',
-    entidad: 'usuarios',
-    entidadId: usuarioGuardado.id
-  });
+  ejecutarEfectosDiferidos(efectos);
+  emitirCambioUsuarios();
 
   return {
     message: 'Registro completado correctamente',
