@@ -94,6 +94,9 @@ export const obtenerBicicletaActivaUsuario = async (usuarioId: string) => {
   return bicicleta ? mapearBicicleta(bicicleta) : null;
 };
 
+export const tieneBicicletaDentro = async (usuarioId: string) =>
+  (await bicicletaRepositorio.contarDentroDeUsuario(usuarioId)) > 0;
+
 export const crearBicicleta = async (datos: DatosCrearBicicleta) => {
   const fotoGuardada = esFotoNueva(datos.fotoUrl)
     ? await guardarFotoBicicleta('bicicleta', datos.fotoUrl!)
