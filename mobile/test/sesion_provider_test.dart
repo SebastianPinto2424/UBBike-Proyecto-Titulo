@@ -128,6 +128,8 @@ void main() {
 
   test('cada motivo del servidor tiene su mensaje', () {
     expect(mensajeCierreRemoto('CUENTA_ELIMINADA'), mensajeCuentaEliminada);
+    expect(mensajeCierreRemoto('CUENTA_ELIMINADA_POR_TITULAR'),
+        mensajeCuentaEliminadaPorTitular);
     expect(mensajeCierreRemoto('CUENTA_DESACTIVADA'), mensajeCuentaDesactivada);
     expect(mensajeCierreRemoto('CUENTA_ACTUALIZADA'), mensajeCuentaActualizada);
     expect(mensajeCierreRemoto('CONTRASENA_ACTUALIZADA'),
