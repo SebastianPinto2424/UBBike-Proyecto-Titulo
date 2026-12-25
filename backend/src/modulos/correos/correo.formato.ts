@@ -90,7 +90,9 @@ const avisoSeguridad = 'Por seguridad, UBBike nunca te pedirá tu contraseña ni
 const motivoCorreo =
   'Recibiste este correo porque esta dirección está asociada a una cuenta de UBBike.';
 
-export const pieHtml = (opciones: { antiPhishing?: boolean } = {}): string => `
+type OpcionesPie = { antiPhishing?: boolean; motivo?: string };
+
+export const pieHtml = (opciones: OpcionesPie = {}): string => `
     <p style="margin:22px 0 0;">Saludos cordiales,<br /><strong>Equipo UBBike</strong></p>
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:22px 0 14px;" />
     ${
@@ -99,9 +101,9 @@ export const pieHtml = (opciones: { antiPhishing?: boolean } = {}): string => `
         : ''
     }
     <p style="color:#6b7280;font-size:13px;margin:4px 0;">¿Necesitas ayuda o no reconoces esta actividad? Escríbenos a <a href="mailto:${escaparHtml(CORREO_SOPORTE)}" style="color:#014898;">${escaparHtml(CORREO_SOPORTE)}</a>.</p>
-    <p style="color:#6b7280;font-size:13px;margin:4px 0;">${motivoCorreo}</p>`;
+    <p style="color:#6b7280;font-size:13px;margin:4px 0;">${escaparHtml(opciones.motivo ?? motivoCorreo)}</p>`;
 
-export const pieTexto = (opciones: { antiPhishing?: boolean } = {}): string =>
+export const pieTexto = (opciones: OpcionesPie = {}): string =>
   [
     '',
     'Saludos cordiales,',
@@ -109,5 +111,5 @@ export const pieTexto = (opciones: { antiPhishing?: boolean } = {}): string =>
     '',
     ...(opciones.antiPhishing ? [avisoSeguridad] : []),
     `¿Necesitas ayuda o no reconoces esta actividad? Escríbenos a ${CORREO_SOPORTE}.`,
-    motivoCorreo
+    opciones.motivo ?? motivoCorreo
   ].join('\n');
