@@ -5,7 +5,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
 	<string>UBBike</string>
 	<key>CFBundleExecutable</key>
@@ -14,6 +14,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>UBBike</string>
 	<key>CFBundlePackageType</key>
@@ -37,6 +41,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
@@ -50,6 +56,8 @@
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>UBBike necesita acceder a la red local para conectarse al servidor durante el uso.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>UBBike no graba audio. La cámara se usa solo para leer códigos QR y tomar fotos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>UBBike usa tus fotos para adjuntar imágenes de bicicletas e incidencias.</string>
 	<key>UIApplicationSceneManifest</key>
