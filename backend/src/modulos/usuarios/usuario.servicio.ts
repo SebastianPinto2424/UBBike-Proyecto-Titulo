@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import { ErrorHttp } from '../../comun/errores/error-http';
+import type { ClientePrisma } from '../../configuracion/prisma';
 import { liberarBicicleteroGuardia } from '../acceso/asignaciones/asignacion-guardia.servicio';
 import * as usuarioRepositorio from './usuario.repositorio';
 import { registrarAuditoria } from '../auditoria/auditoria.servicio';
@@ -34,10 +35,11 @@ type FiltrosListarUsuarios = {
   correoVerificado?: boolean;
 };
 
-export const asegurarNoEsUltimoAdministrador = async (usuarioId: string) => {
-  const administradoresRestantes = await usuarioRepositorio.contarAdministradoresActivos(usuarioId);
+export const esUltimoAdministrador = async (usuarioId: string, db?: ClientePrisma) =>
+  (await usuarioRepositorio.contarAdministradoresActivos(usuarioId, db)) === 0;
 
-  if (administradoresRestantes === 0) {
+export const asegurarNoEsUltimoAdministrador = async (usuarioId: string) => {
+  if (await esUltimoAdministrador(usuarioId)) {
     throw new ErrorHttp(400, 'Debe existir al menos un administrador activo y verificado');
   }
 };
