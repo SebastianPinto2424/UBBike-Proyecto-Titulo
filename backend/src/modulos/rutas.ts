@@ -9,7 +9,9 @@ import { rutasEnlaces } from './enlaces/enlace.rutas';
 import { rutasHistorial } from './historial/historial.rutas';
 import { rutasIncidencias } from './incidencias/incidencia.rutas';
 import { rutasNotificaciones } from './notificaciones/notificacion.rutas';
+import { rutasPrivacidad } from './privacidad/privacidad.rutas';
 import { rutasQr } from './qr/qr.rutas';
+import { rutasSoporte } from './soporte/soporte.rutas';
 import { rutasUsuarios } from './usuarios/usuario.rutas';
 
 export const registrarRutasModulos = (aplicacion: Express): void => {
@@ -25,4 +27,6 @@ export const registrarRutasModulos = (aplicacion: Express): void => {
   aplicacion.use('/incidencias', rutasIncidencias);
   aplicacion.use('/usuarios', rutasUsuarios);
   aplicacion.use('/enlaces', rutasEnlaces);
+  aplicacion.use('/privacidad', rutasPrivacidad);
+  aplicacion.use('/soporte', rutasSoporte);
 };
