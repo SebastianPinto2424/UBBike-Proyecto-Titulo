@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { origenPermitido } from '../utilidades/origenes';
 
-const paginasDeNavegador = ['/enlaces/'];
+const paginasDeNavegador = ['/enlaces/', '/privacidad/eliminar-cuenta'];
 
 export const restringirOrigen = (req: Request, res: Response, next: NextFunction) => {
   if (
