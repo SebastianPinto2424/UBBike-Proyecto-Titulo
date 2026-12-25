@@ -2,10 +2,14 @@ import { aplicacion } from './aplicacion';
 import { cargarDatosIniciales } from './configuracion/datos-iniciales';
 import { entorno } from './configuracion/entorno';
 import { prisma } from './configuracion/prisma';
+import { iniciarTareaPeriodica } from './comun/utilidades/tarea-periodica';
 import { inicializarTiempoReal } from './tiempo-real/tiempo-real';
 import { iniciarEntregas } from './modulos/entregas/entrega.procesador';
+import { anonimizarCuentasVencidas } from './modulos/privacidad/anonimizacion-cuenta.servicio';
 import { cerrarRedis } from './configuracion/redis';
 import { asegurarAdministradorInicial } from './modulos/usuarios/administrador-inicial.servicio';
+
+const intervaloAnonimizacionMs = 6 * 60 * 60 * 1000;
 
 const iniciarServidor = async (): Promise<void> => {
   try {
@@ -23,6 +27,11 @@ const iniciarServidor = async (): Promise<void> => {
 
     const tiempoReal = inicializarTiempoReal(servidor);
     const detenerEntregas = iniciarEntregas();
+    const detenerAnonimizacion = iniciarTareaPeriodica(
+      'privacidad',
+      anonimizarCuentasVencidas,
+      intervaloAnonimizacionMs
+    );
     let cerrando = false;
 
     const cerrar = async () => {
@@ -32,6 +41,7 @@ const iniciarServidor = async (): Promise<void> => {
       limite.unref();
       await new Promise<void>((resolve) => tiempoReal.close(() => resolve()));
       await detenerEntregas();
+      await detenerAnonimizacion();
       await cerrarRedis();
       await prisma.$disconnect();
       clearTimeout(limite);
