@@ -14,3 +14,10 @@ export const validarCorreoParaRol = (correo: string, rol: string) => {
     throw new ErrorHttp(400, `${regla.quien} debe usar un correo ${regla.dominio}`);
   }
 };
+
+export const archivarCorreoEliminado = (correo: string, usuarioId: string) => {
+  const sufijo = `.eliminado.${usuarioId.slice(0, 8)}`;
+  const disponible = 160 - sufijo.length;
+
+  return `${correo.slice(0, disponible)}${sufijo}`;
+};
