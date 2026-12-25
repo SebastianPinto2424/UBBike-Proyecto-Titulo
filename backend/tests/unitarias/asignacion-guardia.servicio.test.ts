@@ -150,6 +150,25 @@ it('al liberar, las solicitudes sin respuesta vuelven a pendientes y se avisa a 
   );
 });
 
+it('si el guardia eliminó su cuenta, central recibe el aviso sin su nombre', async () => {
+  prismaSimulado.solicitudGuardia.findMany.mockResolvedValue([
+    {
+      id: 's1',
+      solicitadaPorUsuarioId: 'p1',
+      bicicletero: { id: 'rack', nombre: 'Biblioteca' },
+      guardiaAsignado: { nombre: 'Cuenta eliminada', eliminadoEn: new Date() }
+    }
+  ] as never);
+
+  await liberarBicicleteroGuardia('u');
+
+  expect(avisosCentral()).toContainEqual(
+    expect.objectContaining({
+      mensaje: 'El guardia dejó de gestionar Biblioteca. Hay 1 solicitud pendiente sin guardia.'
+    })
+  );
+});
+
 it('central libera el bicicletero de un guardia y le avisa', async () => {
   prismaSimulado.asignacionGuardia.findFirst.mockResolvedValue({
     id: 'a1',
