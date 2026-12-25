@@ -11,6 +11,10 @@ import {
   revisarEnlaceCuenta,
   type RevisionEnlaceCuenta
 } from '../autenticacion/enlace-cuenta.servicio';
+import {
+  eliminarCuentaConEnlace,
+  revisarEnlaceEliminacion
+} from '../privacidad/enlace-eliminacion.servicio';
 import type { AccionEnlace, ResultadoEnlace } from './enlace.servicio';
 import { esquemaFormularioContrasena, esquemaFormularioRegistro } from './enlace.validacion';
 
@@ -51,8 +55,12 @@ const enlaceIncompleto: RevisionEnlaceCuenta = {
 export const revisarEnlace = async (
   accion: AccionEnlace,
   token: string
-): Promise<RevisionEnlaceCuenta> =>
-  formatoToken.test(token) ? revisarEnlaceCuenta(accion, token) : enlaceIncompleto;
+): Promise<RevisionEnlaceCuenta> => {
+  if (!formatoToken.test(token)) return enlaceIncompleto;
+  return accion === 'eliminar-cuenta'
+    ? revisarEnlaceEliminacion(token)
+    : revisarEnlaceCuenta(accion, token);
+};
 
 const leerErrores = (error: ValidationError): ErroresFormulario => {
   const errores: ErroresFormulario = {};
@@ -92,6 +100,11 @@ export const procesarEnlace = async (
     if (accion === 'verificar-correo') {
       await verificarCorreo(token);
       return { tipo: 'listo', resultado: 'correo-verificado' };
+    }
+
+    if (accion === 'eliminar-cuenta') {
+      await eliminarCuentaConEnlace(token);
+      return { tipo: 'listo', resultado: 'cuenta-eliminada' };
     }
 
     const esquema =
