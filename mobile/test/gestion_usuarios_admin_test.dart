@@ -151,7 +151,7 @@ void main() {
     final cuerpo = api.cuerpoDe('POST /usuarios');
     expect(cuerpo['nombre'], 'Camila Andrea Torres Vega');
     expect(cuerpo['correo'], 'ctorres@ubiobio.cl');
-    expect(find.text('Cuenta creada. Se envio el correo de acceso.'),
+    expect(find.text('Cuenta creada. Se envió el correo de acceso.'),
         findsOneWidget);
   });
 
