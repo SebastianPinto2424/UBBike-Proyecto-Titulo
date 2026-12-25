@@ -2,6 +2,7 @@ import { ErrorHttp } from '../../comun/errores/error-http';
 import { alcancePropio, type AlcanceConsulta } from '../../comun/utilidades/esquemas-comunes';
 import { Prisma } from '../../generated/prisma/client';
 import { listarBicicleteros } from '../bicicleteros/bicicletero.servicio';
+import { correoVisible } from '../privacidad/eliminacion-cuenta.textos';
 import { RolUsuario } from '../usuarios/rol-usuario';
 import { esAutorregistro } from './autorregistro';
 import * as historialRepositorio from './historial.repositorio';
@@ -84,7 +85,7 @@ const mapearMovimiento = (movimiento: MovimientoCompleto) => ({
   usuario: {
     id: movimiento.usuario.id,
     nombre: movimiento.usuario.nombre,
-    correo: movimiento.usuario.correo,
+    correo: correoVisible(movimiento.usuario.correo),
     rut: movimiento.usuario.rut
   },
   bicicleta: {
@@ -103,7 +104,7 @@ const mapearMovimiento = (movimiento: MovimientoCompleto) => ({
   guardia: {
     id: movimiento.validadoPorGuardia.id,
     nombre: movimiento.validadoPorGuardia.nombre,
-    correo: movimiento.validadoPorGuardia.correo
+    correo: correoVisible(movimiento.validadoPorGuardia.correo)
   }
 });
 
