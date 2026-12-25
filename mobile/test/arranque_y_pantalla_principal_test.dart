@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -49,6 +51,33 @@ void main() {
       expect(find.byType(PantallaInicioSesion, skipOffstage: false),
           findsOneWidget);
       expect(find.textContaining('Cuenta activada'), findsNothing);
+    });
+
+    testWidgets('al terminar la sesión cierra las pantallas abiertas encima',
+        (tester) async {
+      await montarConApi(tester, const AplicacionUBBike(),
+          conScaffold: false, rutas: const {});
+      final navegador = tester.state<NavigatorState>(
+        find.byType(Navigator).last,
+      );
+      unawaited(navegador.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Pantalla abierta')),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Pantalla abierta'), findsOneWidget);
+
+      await ProviderScope.containerOf(
+        tester.element(find.text('Pantalla abierta')),
+      ).read(sesionProvider.notifier).olvidar(
+            motivo: mensajeCuentaEliminadaPorTitular,
+          );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pantalla abierta'), findsNothing);
+      expect(find.byType(PantallaInicioSesion), findsOneWidget);
+      expect(find.text(mensajeCuentaEliminadaPorTitular), findsOneWidget);
     });
   });
 
