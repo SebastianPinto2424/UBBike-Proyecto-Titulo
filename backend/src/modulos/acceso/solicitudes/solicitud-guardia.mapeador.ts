@@ -1,3 +1,4 @@
+import { correoVisible } from '../../privacidad/eliminacion-cuenta.textos';
 import { EstadoSolicitudGuardia } from './estado-solicitud-guardia';
 import type { SolicitudCompleta } from './solicitud-guardia.repositorio';
 import { calcularSegundosParaRecordatorio } from './solicitud-guardia.reglas';
@@ -76,7 +77,7 @@ const mapearUsuarioSolicitud = (
   return {
     id: usuario.id,
     nombre: usuario.nombre,
-    correo: usuario.correo,
+    correo: correoVisible(usuario.correo),
     rut: usuario.rut,
     rol: usuario.rol
   };
