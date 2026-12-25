@@ -45,6 +45,35 @@ const opciones: swaggerJsdoc.Options = {
             429: { description: 'Debe esperar antes de reenviar' }
           }
         }
+      },
+      '/privacidad/cuenta': {
+        delete: {
+          tags: ['Privacidad'],
+          summary: 'Eliminar la cuenta propia',
+          security: [{ bearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['contrasena'],
+                  properties: { contrasena: { type: 'string', format: 'password' } }
+                }
+              }
+            }
+          },
+          responses: {
+            200: {
+              description:
+                'Cuenta y sesiones cerradas. Los datos personales se borran a los 90 días'
+            },
+            400: { description: 'Contraseña ausente o incorrecta' },
+            401: { description: 'Sesión inválida' },
+            409: { description: 'Bicicleta dentro de un bicicletero o único administrador activo' },
+            429: { description: 'Demasiados intentos fallidos' }
+          }
+        }
       }
     },
     components: {
@@ -140,7 +169,8 @@ const opciones: swaggerJsdoc.Options = {
       { name: 'Historial', description: 'Historial de movimientos' },
       { name: 'Notificaciones', description: 'Notificaciones del usuario' },
       { name: 'Incidencias', description: 'Reporte y gestion de incidencias' },
-      { name: 'Solicitudes Guardia', description: 'Solicitudes de asistencia de guardia' }
+      { name: 'Solicitudes Guardia', description: 'Solicitudes de asistencia de guardia' },
+      { name: 'Privacidad', description: 'Eliminación de la cuenta propia' }
     ]
   },
   apis: ['./src/modulos/**/*.rutas.ts', './src/modulos/**/*.controlador.ts']
