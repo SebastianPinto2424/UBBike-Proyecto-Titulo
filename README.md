@@ -149,6 +149,18 @@ Con el `.env` completo (`PUBLIC_API_BASE_URL=https://SUBDOMINIO`, claves propias
 
 Los correos de verificacion, recuperacion de contrasena y activacion de cuenta apuntan a `https://DOMINIO/enlaces/...`. Esas paginas las sirve el backend con la paleta de la app y funcionan desde el computador o el celular: ahi la persona confirma su correo o crea su contrasena. Los formularios validan igual que la app (mismos mensajes, ayuda al tocar cada campo y un boton por campo para ver la contrasena) y piden la contrasena dos veces para confirmar que coincida. Al terminar, la pagina muestra el mensaje que corresponde (correo confirmado, cuenta activada o contrasena actualizada) y un boton que abre la app. Si el enlace para confirmar el correo vencio, la pagina ofrece enviar uno nuevo; tambien se puede pedir desde la app al registrarse o al intentar iniciar sesion. El token del correo nunca pasa por la app.
 
+## Privacidad y eliminacion de la cuenta
+
+El backend publica tres paginas que funcionan en cualquier navegador, sin la app ni una cuenta:
+
+| Pagina | Direccion |
+| --- | --- |
+| Politica de privacidad | `https://DOMINIO/privacidad` |
+| Eliminar la cuenta | `https://DOMINIO/privacidad/eliminar-cuenta` |
+| Ayuda y contacto | `https://DOMINIO/soporte` |
+
+Cada persona puede eliminar su cuenta desde la app, en Perfil o Mi cuenta, con su contrasena, o, si ya no la tiene instalada, desde una pagina publica de la API, con un enlace que llega a su correo. En ambos casos la cuenta se cierra en el momento. El historial mantiene su identidad durante 90 dias, para aclarar robos o reclamos, y despues el backend borra sus datos personales de forma automatica: los movimientos quedan sin identificarla.
+
 ## Cuentas de demostracion y paso a produccion
 
 Con `SEED_DEMO_DATA=true` el backend crea al iniciar las cuentas de demostracion (estudiante, funcionario, guardia, central y administrador) para probar todos los roles. Para dejar el sistema solo con registro normal:
@@ -186,4 +198,5 @@ La lista `palabras_es.txt` se deriva de [FrequencyWords](https://github.com/herm
 
 - `docs/despliegue.md`
 - `docs/desarrollo-y-api.md`
+- `docs/publicacion-tiendas.md`
 - `docs/modelo-relacional.md`
