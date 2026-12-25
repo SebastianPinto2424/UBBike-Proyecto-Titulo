@@ -157,7 +157,7 @@ export const listarSinRespuestaDeGuardia = (
       id: true,
       solicitadaPorUsuarioId: true,
       bicicletero: { select: { id: true, nombre: true } },
-      guardiaAsignado: { select: { nombre: true } }
+      guardiaAsignado: { select: { nombre: true, eliminadoEn: true } }
     },
     orderBy: { creadaEn: 'asc' }
   });
