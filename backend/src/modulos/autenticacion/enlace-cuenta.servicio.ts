@@ -1,4 +1,4 @@
-import { type AccionEnlace } from '../enlaces/enlace.servicio';
+import type { AccionEnlace } from '../enlaces/enlace.servicio';
 import { hashearToken, horasExpiracionVerificacionCorreo } from './autenticacion.tokens';
 import * as autenticacionRepositorio from './autenticacion.repositorio';
 
@@ -28,7 +28,7 @@ export const mensajeVerificacionUsada =
 const pedirNuevoDesdeApp = 'Pide uno nuevo desde la app. En el inicio de sesión toca "Recuperar".';
 
 export const revisarEnlaceCuenta = async (
-  accion: AccionEnlace,
+  accion: Exclude<AccionEnlace, 'eliminar-cuenta'>,
   token: string
 ): Promise<RevisionEnlaceCuenta> => {
   const tokenHash = hashearToken(token);
