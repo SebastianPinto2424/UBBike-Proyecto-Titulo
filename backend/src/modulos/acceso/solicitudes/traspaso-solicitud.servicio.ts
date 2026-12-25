@@ -100,11 +100,13 @@ export const devolverSolicitudesSinRespuesta = async (
 
   for (const grupo of porBicicletero.values()) {
     const { bicicletero, guardiaAsignado } = grupo[0];
+    const guardia =
+      guardiaAsignado && !guardiaAsignado.eliminadoEn ? guardiaAsignado.nombre : 'El guardia';
     await notificarUsuariosPorRol(
       {
         roles: [RolUsuario.ADMIN_CENTRAL, RolUsuario.ADMINISTRADOR],
         titulo: 'Solicitudes sin guardia',
-        mensaje: `${guardiaAsignado?.nombre ?? 'El guardia'} dejó de gestionar ${bicicletero.nombre}. Hay ${contarSolicitudes(grupo.length)} sin guardia.`,
+        mensaje: `${guardia} dejó de gestionar ${bicicletero.nombre}. Hay ${contarSolicitudes(grupo.length)} sin guardia.`,
         tipo: TipoNotificacion.SOLICITUD_GUARDIA,
         datos: { bicicleteroId: bicicletero.id }
       },
