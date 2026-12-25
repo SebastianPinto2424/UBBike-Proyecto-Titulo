@@ -34,6 +34,13 @@ class _EnrutadorRaiz extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sesionAsync = ref.watch(sesionProvider);
+    ref.listen(sesionProvider, (anterior, siguiente) {
+      final terminoSesion = anterior?.valueOrNull is SesionActiva &&
+          siguiente.valueOrNull is SesionVacia;
+      if (terminoSesion) {
+        Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+      }
+    });
 
     return sesionAsync.when(
       loading: () => const _PantallaCarga(),
