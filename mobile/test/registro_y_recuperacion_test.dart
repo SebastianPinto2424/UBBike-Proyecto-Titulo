@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ubbike/core/configuracion/configuracion_api.dart';
 import 'package:ubbike/core/servicios/cliente_api.dart';
 import 'package:ubbike/features/autenticacion/data/autenticacion_api.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_registro.dart';
 
 import 'soporte_api_falsa.dart';
+import 'soporte_enlaces_falsos.dart';
 
 const _clave = 'Bicicleta#2026ubb';
 
@@ -76,6 +78,16 @@ void main() {
         findsOneWidget,
       );
       expect(api.llamadas, isEmpty);
+    });
+
+    testWidgets('enlaza la política de privacidad', (tester) async {
+      final abiertos = escucharEnlaces(tester);
+      await _montarInicioSesion(tester);
+      await tocar(tester, _enlace('Registrarse'));
+
+      await tocar(tester, _enlace('Política de privacidad'));
+
+      expect(abiertos, ['${ConfiguracionApi.baseUrl}/privacidad']);
     });
 
     testWidgets('envía el registro y vuelve al ingreso', (tester) async {
