@@ -132,7 +132,7 @@ class _VistaGestionUsuariosState extends ConsumerState<VistaGestionUsuarios> {
         rol: resultado.rol,
       );
       if (mounted) {
-        context.mostrarExito('Cuenta creada. Se envio el correo de acceso.');
+        context.mostrarExito('Cuenta creada. Se envió el correo de acceso.');
       }
     } on ExcepcionApi catch (error) {
       if (mounted) {
