@@ -1,19 +1,11 @@
 import Joi from 'joi';
+import { mensajesCampo, type ReglaCampo } from '../../comun/utilidades/regla-campo';
 import {
   esquemaContrasena,
   esquemaNombre,
   reglasContrasena,
   reglasNombre
 } from '../autenticacion/autenticacion.validacion';
-
-export type ReglaCampo = {
-  minimo?: number;
-  maximo: number;
-  patron: RegExp;
-  normalizar: boolean;
-  ayuda: string;
-  mensajes: { obligatorio: string; maximo: string; formato: string };
-};
 
 export const reglasFormulario = {
   nombre: {
@@ -45,16 +37,6 @@ export const reglaConfirmacion = {
   ayuda: 'Escribe la misma contraseña otra vez',
   mensaje: 'Las contraseñas no coinciden.'
 };
-
-const mensajesCampo = ({ mensajes }: ReglaCampo) => ({
-  'any.required': mensajes.obligatorio,
-  'string.empty': mensajes.obligatorio,
-  'string.base': mensajes.formato,
-  'string.max': mensajes.maximo,
-  'string.min': mensajes.formato,
-  'string.pattern.base': mensajes.formato,
-  'any.invalid': mensajes.formato
-});
 
 const campoContrasena = esquemaContrasena.messages(mensajesCampo(reglasFormulario.contrasena));
 
