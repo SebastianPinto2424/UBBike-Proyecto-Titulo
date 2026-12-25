@@ -33,7 +33,6 @@ class _PantallaInicioSesionState extends ConsumerState<PantallaInicioSesion> {
   final controladorCorreo = TextEditingController();
   final controladorContrasena = TextEditingController();
   bool cargando = false;
-  bool mostrarContrasena = false;
 
   @override
   void initState() {
@@ -123,13 +122,6 @@ class _PantallaInicioSesionState extends ConsumerState<PantallaInicioSesion> {
                                     controladorContrasena:
                                         controladorContrasena,
                                     cargando: cargando,
-                                    mostrarContrasena: mostrarContrasena,
-                                    onAlternarContrasena: () {
-                                      setState(
-                                        () => mostrarContrasena =
-                                            !mostrarContrasena,
-                                      );
-                                    },
                                     onIngresar: _iniciarSesion,
                                     onRegistro: _abrirRegistro,
                                     onRecuperar: () =>

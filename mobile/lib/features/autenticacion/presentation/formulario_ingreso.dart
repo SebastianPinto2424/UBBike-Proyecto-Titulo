@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/autenticacion/presentation/validaciones_ingreso.dart';
+import 'package:ubbike/shared/widgets/campo_contrasena.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario_autenticacion.dart';
 
 class FormularioIngreso extends StatelessWidget {
@@ -10,8 +11,6 @@ class FormularioIngreso extends StatelessWidget {
     required this.controladorCorreo,
     required this.controladorContrasena,
     required this.cargando,
-    required this.mostrarContrasena,
-    required this.onAlternarContrasena,
     required this.onIngresar,
     required this.onRegistro,
     required this.onRecuperar,
@@ -20,8 +19,6 @@ class FormularioIngreso extends StatelessWidget {
   final TextEditingController controladorCorreo;
   final TextEditingController controladorContrasena;
   final bool cargando;
-  final bool mostrarContrasena;
-  final VoidCallback onAlternarContrasena;
   final VoidCallback onIngresar;
   final VoidCallback onRegistro;
   final VoidCallback onRecuperar;
@@ -66,30 +63,10 @@ class FormularioIngreso extends StatelessWidget {
           validator: validarCorreoIngreso,
         ),
         const SizedBox(height: 24),
-        TextFormField(
-          controller: controladorContrasena,
-          decoration: decoracionCampoAutenticacion(
-            labelText: 'Contraseña',
-            icono: Icons.lock_outline,
-            suffixIcon: IconButton(
-              tooltip: mostrarContrasena
-                  ? 'Ocultar contraseña'
-                  : 'Mostrar contraseña',
-              onPressed: onAlternarContrasena,
-              icon: Icon(
-                mostrarContrasena
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-              ),
-            ),
-          ),
-          obscureText: !mostrarContrasena,
-          autocorrect: false,
-          enableSuggestions: false,
-          autofillHints: const [AutofillHints.password],
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => onIngresar(),
-          validator: validarContrasenaIngreso,
+        CampoContrasena(
+          controlador: controladorContrasena,
+          alEnviar: onIngresar,
+          validador: validarContrasenaIngreso,
         ),
         const SizedBox(height: 5),
         Align(
