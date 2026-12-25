@@ -4,6 +4,7 @@ import type { ClientePrisma } from '../../configuracion/prisma';
 import { liberarBicicleteroGuardia } from '../acceso/asignaciones/asignacion-guardia.servicio';
 import * as usuarioRepositorio from './usuario.repositorio';
 import { registrarAuditoria } from '../auditoria/auditoria.servicio';
+import { tieneBicicletaDentro } from '../bicicletas/bicicleta.servicio';
 import {
   crearCorreoCuentaAdministrativa,
   crearCorreoCuentaDesactivada
@@ -211,6 +212,12 @@ export const eliminarUsuarioAdmin = async (usuarioId: string, actorUsuarioId?: s
   }
   if (usuario.rol === RolUsuario.ADMINISTRADOR) {
     await asegurarNoEsUltimoAdministrador(usuario.id);
+  }
+  if (await tieneBicicletaDentro(usuario.id)) {
+    throw new ErrorHttp(
+      409,
+      'No puedes eliminar una cuenta que tiene una bicicleta dentro de un bicicletero. Registra primero su retiro.'
+    );
   }
 
   const usuarioGuardado = await usuarioRepositorio.actualizar(usuario.id, {
