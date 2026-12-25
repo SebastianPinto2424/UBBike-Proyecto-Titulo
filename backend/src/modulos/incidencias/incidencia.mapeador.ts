@@ -1,3 +1,4 @@
+import { correoVisible } from '../privacidad/eliminacion-cuenta.textos';
 import { EstadoIncidencia } from './estado-incidencia';
 import type { IncidenciaCompleta } from './incidencia.repositorio';
 import { TipoIncidencia } from './tipo-incidencia';
@@ -50,7 +51,7 @@ const mapearUsuarioIncidencia = (
   return {
     id: usuario.id,
     nombre: usuario.nombre,
-    correo: usuario.correo,
+    correo: correoVisible(usuario.correo),
     rut: usuario.rut,
     rol: usuario.rol
   };
