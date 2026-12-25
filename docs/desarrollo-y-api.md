@@ -18,7 +18,7 @@ src/
 └── scripts/
 ```
 
-Las rutas definen los middlewares de cada endpoint, los controladores traducen la peticion HTTP, los servicios contienen la logica de negocio y los repositorios el acceso a datos. Las validaciones usan esquemas Joi sobre el cuerpo, los parametros de ruta y los filtros de consulta (`validarCuerpo`, `validarParametros` y `validarConsulta`): todo `:id` debe ser un UUID y cada filtro solo acepta los valores que conoce, asi un dato mal formado responde 400 antes de llegar a la base de datos. Los enumerados de cada modulo viven en archivos propios (`estado-*.ts`, `tipo-*.ts`), las reglas de negocio puras en `*.reglas.ts`, las conversiones a respuesta en `*.mapeador.ts` y las paginas HTML del modulo `enlaces` en `enlace.vistas.ts`, con su logo y su script en `publico/` (el script se sirve con version por contenido desde `enlace.recursos.ts` para que el navegador no use una copia vieja). `comun/` reune middlewares, errores y utilidades compartidas; `configuracion/` el entorno, Prisma, Redis, Firebase y los datos iniciales; `tiempo-real/` el servidor Socket.IO, y `scripts/` los comandos de mantenimiento como `quitar-demo`.
+Las rutas definen los middlewares de cada endpoint, los controladores traducen la peticion HTTP, los servicios contienen la logica de negocio y los repositorios el acceso a datos. Las validaciones usan esquemas Joi sobre el cuerpo, los parametros de ruta y los filtros de consulta (`validarCuerpo`, `validarParametros` y `validarConsulta`): todo `:id` debe ser un UUID y cada filtro solo acepta los valores que conoce, asi un dato mal formado responde 400 antes de llegar a la base de datos. Los enumerados de cada modulo viven en archivos propios (`estado-*.ts`, `tipo-*.ts`), las reglas de negocio puras en `*.reglas.ts`, las conversiones a respuesta en `*.mapeador.ts` y las paginas HTML de `enlaces`, `privacidad` y `soporte` en `*.vistas.ts`. `comun/` reune middlewares, errores, utilidades y las piezas de esas paginas (`comun/vistas/`: estilo, campos del formulario y respuestas; el logo y el script estan en `publico/` y el script se sirve con version por contenido para que el navegador no use una copia vieja); `configuracion/` el entorno, Prisma, Redis, Firebase y los datos iniciales; `tiempo-real/` el servidor Socket.IO, y `scripts/` los comandos de mantenimiento como `quitar-demo`.
 
 Antes de las rutas, `restringirOrigen` (`comun/middlewares/origen.middleware.ts`) rechaza con 403 las peticiones de navegador cuyo `Origin` no sea el dominio publico del backend (`ENLACES_BASE_URL`), el mismo host de la peticion o uno de `CORS_ORIGINS`, que por defecto esta vacio. Las paginas de `/enlaces/` quedan exentas, porque el navegador envia su formulario con `Origin: null` (`Referrer-Policy: no-referrer`); las protege el token del correo. El servidor Socket.IO aplica la misma regla con `allowRequest`. Las apps no envian `Origin`, asi que no se ven afectadas; la proteccion de los datos sigue siendo el token JWT de cada ruta.
 
@@ -30,7 +30,8 @@ Cuando una feature crece, su logica se reparte en servicios por tema dentro del 
 - `usuarios/`: `usuario.servicio.ts` (listar, crear y desactivar cuentas), `invitacion.servicio.ts` (reenvio de correos de acceso y verificacion) y `permisos.servicio.ts` (cambios de nombre, correo, rol y estado de la cuenta).
 - `acceso/operaciones/`: `acceso.servicio.ts` (flujo QR), `gestion-manual.servicio.ts` (ingreso y retiro sin QR) y `registro-movimiento.servicio.ts` (registro y aviso del movimiento, compartido por ambos flujos).
 - `acceso/solicitudes/` e `incidencias/`: el servicio principal crea y lista; `seguimiento-solicitud.servicio.ts` y `seguimiento-incidencia.servicio.ts` atienden los cambios de estado y recordatorios, con sus reglas y mapeadores aparte.
-- `correos/`: `correo.servicio.ts` (envio y entrega), `correo.formato.ts` (cabecera, boton y pie comunes), `cuenta.plantillas.ts` y `operacion.plantillas.ts`.
+- `privacidad/`: `eliminacion-cuenta.servicio.ts` (cierre inmediato de la cuenta), `anonimizacion-cuenta.servicio.ts` (borrado de los datos personales al vencer el plazo), `enlace-eliminacion.servicio.ts` (confirmacion por correo) y `eliminacion-cuenta.textos.ts` (que se borra, cuando y que se conserva).
+- `correos/`: `correo.servicio.ts` (envio y entrega), `correo.formato.ts` (cabecera, boton y pie comunes), `cuenta.plantillas.ts`, `eliminacion.plantillas.ts` y `operacion.plantillas.ts`.
 
 `tests/unitarias/arquitectura.test.ts` verifica en cada ejecucion que solo los repositorios y la infraestructura usen Prisma, que los controladores no accedan a datos, que no haya dependencias circulares, que cada modulo con controlador exponga sus rutas, que ningun archivo supere las 500 lineas y que las reglas y los mapeadores no dependan de servicios ni repositorios.
 
@@ -64,7 +65,9 @@ Convenciones de interfaz:
 
 - En cada par de botones, la accion que cancela o vuelve atras va a la izquierda y la accion principal a la derecha, como indican Material Design (Android) y las Human Interface Guidelines (iOS). Si no caben en una fila, se apilan con la accion principal arriba.
 - "Cancelar" y toda accion que niega o rechaza (Rechazar, Descartar, Cancelar solicitud) usan rojo; las acciones que confirman usan azul. En los dialogos destructivos (Eliminar, Liberar, Trasladar, Rechazar QR, Cerrar sin resolver) el rojo pasa a la accion, que no se puede deshacer, y "Cancelar" queda azul como salida segura.
-- Cada campo de contrasena tiene su propio boton para mostrarla u ocultarla.
+- Cada campo de contrasena tiene su propio boton para mostrarla u ocultarla (`CampoContrasena`, en `shared/widgets/campo_contrasena.dart`).
+- Las paginas web de UBBike se abren con `abrirEnlace()` (`shared/utilidades/abrir_enlace.dart`), que avisa si el celular no puede abrirlas.
+- Al terminar la sesion, `AplicacionUBBike` cierra todas las pantallas abiertas y vuelve al ingreso con el motivo.
 - Los mensajes de error nunca muestran detalles tecnicos: sin conexion, `ClienteApi` responde "No pudimos conectar con el servidor..." y ante un error 5xx o una respuesta que no es JSON, "El servidor no responde en este momento...".
 - Los campos de texto libre (motivos, comentarios, descripciones, nombre y referencia del bicicletero) activan la revision ortografica del teclado del sistema con `revisionOrtografica()`, que subraya las palabras mal escritas y ofrece sugerencias. Los campos de correo, RUT, contrasenas, marcas, modelos y numeros de serie no la usan para no marcar como error nombres propios ni codigos.
 - Las validaciones de cada formulario usan los mismos limites que el esquema Joi del endpoint correspondiente.
@@ -129,7 +132,8 @@ real la sesion abierta en cualquier otro dispositivo.
 Cuando administracion elimina o desactiva una cuenta, o le cambia el rol o el correo, el
 backend sube `versionSesion` y envia por tiempo real el evento `sesion` con su motivo
 (`CUENTA_ELIMINADA`, `CUENTA_DESACTIVADA` o `CUENTA_ACTUALIZADA`). Lo mismo ocurre al
-cambiar la contrasena con el enlace del correo (`CONTRASENA_ACTUALIZADA`), en todos los
+cambiar la contrasena con el enlace del correo (`CONTRASENA_ACTUALIZADA`) y cuando la
+persona elimina su propia cuenta (`CUENTA_ELIMINADA_POR_TITULAR`), en todos los
 dispositivos de esa cuenta. La app cierra la sesion al instante y muestra el motivo en un
 aviso temporal de la pantalla de ingreso. Si la app estaba cerrada, la sesion se rechaza en
 la siguiente peticion.
@@ -143,6 +147,8 @@ GET  /enlaces/cambiar-contrasena?token=...
 POST /enlaces/cambiar-contrasena
 GET  /enlaces/completar-registro?token=...
 POST /enlaces/completar-registro
+GET  /enlaces/eliminar-cuenta?token=...
+POST /enlaces/eliminar-cuenta
 POST /enlaces/reenviar-verificacion
 GET  /enlaces/resultado/:resultado
 GET  /enlaces/recursos/ubbike-logo.png
@@ -162,7 +168,8 @@ cuenta creada por administracion (la cuenta aun debe cambiar su contrasena) de u
 recuperacion, con titulos, botones y mensaje final distintos. Tras el `POST` exitoso
 responde `303` hacia `/enlaces/resultado/:resultado` (`correo-verificado`,
 `registro-completado`, `cuenta-activada` o `contrasena-actualizada`), cuyo boton abre la
-app con `ubbike://abrir`, sin token ni avisos.
+app con `ubbike://abrir`, sin token ni avisos. La eliminacion de la cuenta termina en
+`cuenta-eliminada`, sin boton.
 
 Los correos con boton siguen el estandar de los correos transaccionales: saludo con el
 primer nombre (`Hola, Ana:`, como indica la RAE), texto de vista previa oculto, un solo
@@ -190,8 +197,52 @@ abrirla desde el enlace no apile pantallas.
 
 Si `ADMIN_INICIAL_CORREO` esta definido y no existe una cuenta con ese correo, al
 iniciar el backend crea ese administrador y le envia el correo para definir su
-contrasena. Asi el sistema puede partir sin las cuentas demo. Una cuenta eliminada
-con ese correo no se vuelve a crear.
+contrasena. Asi el sistema puede partir sin las cuentas demo. Si administracion elimino
+esa cuenta, no se vuelve a crear; si la elimino su titular, si, porque ya no queda
+ningun registro de su correo.
+
+Privacidad y soporte:
+
+```text
+GET    /privacidad
+GET    /privacidad/eliminar-cuenta
+POST   /privacidad/eliminar-cuenta
+DELETE /privacidad/cuenta
+GET    /soporte
+```
+
+`/privacidad` es la politica de privacidad y `/soporte` la pagina de ayuda con el correo de
+`CORREO_SOPORTE`. Son publicas, no requieren la app y son las direcciones que piden Google
+Play y la App Store (ver `docs/publicacion-tiendas.md`).
+
+Cada persona puede eliminar su cuenta de dos formas:
+
+- Desde la app, en Perfil o Mi cuenta: `DELETE /privacidad/cuenta` recibe `{ contrasena }`.
+  Una contrasena incorrecta responde 400 con `codigo: "CONTRASENA_INCORRECTA"`, no 401, para
+  que la app no lo tome como una sesion vencida.
+- Desde el navegador, sin la app: el formulario de `/privacidad/eliminar-cuenta` envia un
+  enlace al correo de la cuenta. Vence en 30 minutos, sirve una sola vez y responde lo mismo
+  exista o no la cuenta. El token se guarda en Redis; sin Redis responde 503.
+
+Las dos usan `eliminarCuenta` (`eliminacion-cuenta.servicio.ts`), que cierra la cuenta en una
+sola transaccion: cambia su correo por uno terminado en `@eliminada.invalid`, agrega `(baja)`
+a su RUT, da de baja sus bicicletas y borra su contrasena, sus avisos, sus codigos QR y sus
+dispositivos. Asi la persona puede registrarse otra vez con el mismo correo y el mismo RUT.
+Tambien cierra sus cuentas anteriores que administracion hubiera eliminado.
+
+El historial y los reportes mantienen la identidad durante 90 dias (`diasConservacionIdentidad`,
+en `eliminacion-cuenta.reglas.ts`) para aclarar robos o reclamos. En lugar del correo muestran
+`Cuenta eliminada` (`correoVisible`, en `eliminacion-cuenta.textos.ts`). Al vencer el plazo,
+`anonimizarCuentasVencidas` (`anonimizacion-cuenta.servicio.ts`) elimina las fotos y deja sin
+datos personales la cuenta, sus bicicletas, solicitudes, incidencias, comentarios de los
+movimientos y auditoria. De cada movimiento quedan la fecha, el tipo y el bicicletero, que
+sostienen las estadisticas. `servidor.ts` la ejecuta al iniciar y cada seis horas con
+`iniciarTareaPeriodica` (`comun/utilidades/tarea-periodica.ts`). Si una cuenta falla, el error
+queda en el registro del servidor y se intenta de nuevo en la ejecucion siguiente.
+
+Responde 409 si la persona tiene una bicicleta dentro de un bicicletero o si es el unico
+administrador activo. Las solicitudes abiertas se cancelan, con aviso al guardia asignado, las
+incidencias abiertas se descartan y el bicicletero de un guardia queda libre.
 
 Bicicletas:
 
@@ -428,6 +479,11 @@ estudiante solo `@alumnos.ubiobio.cl`; funcionario, central y administrador solo
 `@ubiobio.cl`; guardia cualquier correo valido, porque puede pertenecer a una empresa
 externa. La regla se valida en el backend (`usuario.reglas.ts`) y en el formulario de la
 app, y al editar solo se aplica si cambia el correo o el rol.
+
+`DELETE /usuarios/:id` responde 409 si la persona tiene una bicicleta dentro de un
+bicicletero: primero hay que registrar su retiro. Esta eliminacion no tiene plazo: administracion
+puede restaurar la cuenta y el historial mantiene la identidad, salvo que la persona pida el
+borrado en `/privacidad/eliminar-cuenta`.
 
 Alias mantenido, que usan el healthcheck de Docker Compose y `compilar-apk.ps1`:
 
