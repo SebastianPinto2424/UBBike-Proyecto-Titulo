@@ -1,4 +1,6 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response } from 'express';
+import { paginaAviso } from '../../comun/vistas/pagina';
+import { enviarPagina, responderFallo } from '../../comun/vistas/respuesta-pagina';
 import { esAccionEnlace, esResultadoEnlace, type AccionEnlace } from './enlace.servicio';
 import {
   procesarEnlace,
@@ -8,44 +10,11 @@ import {
 } from './formulario-enlace.servicio';
 import { paginaError, paginaFormulario, paginaResultado } from './enlace.vistas';
 
-const politicaContenido = [
-  "default-src 'none'",
-  "img-src 'self'",
-  "script-src 'self'",
-  "style-src 'unsafe-inline'",
-  "form-action 'self'",
-  "base-uri 'none'",
-  "frame-ancestors 'none'"
-].join('; ');
-
-const enviarPagina = (res: Response, estado: number, html: string) =>
-  res.status(estado).type('html').send(html);
-
 const paginaNoEncontrada = () =>
-  paginaError(
+  paginaAviso(
     'Enlace no válido',
     'Este enlace no es válido o está incompleto. Vuelve a abrir el correo o solicita uno nuevo desde la app.'
   );
-
-const responderFallo = (res: Response, error: unknown) => {
-  console.error('[enlaces] No se pudo atender el enlace', error);
-  return enviarPagina(
-    res,
-    500,
-    paginaError(
-      'No pudimos completar la solicitud',
-      'Ocurrió un problema de nuestro lado. Intenta nuevamente en unos minutos.'
-    )
-  );
-};
-
-export const prepararRespuestaEnlace = (_req: Request, res: Response, next: NextFunction) => {
-  res.set({ 'Cache-Control': 'no-store', 'Content-Security-Policy': politicaContenido });
-  next();
-};
-
-export const responderBloqueoEnlace = (res: Response, mensaje: string) =>
-  enviarPagina(res, 429, paginaError('Demasiados intentos', mensaje));
 
 export const mostrarFormulario = async (req: Request, res: Response) => {
   const accion = req.params.accion;
