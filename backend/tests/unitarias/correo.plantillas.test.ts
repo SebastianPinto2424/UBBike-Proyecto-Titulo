@@ -29,6 +29,10 @@ import {
   crearCorreoVerificacion
 } from '../../src/modulos/correos/cuenta.plantillas';
 import {
+  crearCorreoCuentaEliminada,
+  crearCorreoEliminarCuenta
+} from '../../src/modulos/correos/eliminacion.plantillas';
+import {
   crearCorreoIncidenciaNueva,
   crearCorreoIncidenciaResuelta,
   crearCorreoMovimiento
@@ -56,6 +60,7 @@ describe('plantillas de correo', () => {
     ['nuevo correo', () => crearCorreoNuevoCorreo(nombreMalicioso, correoAna, enlace, fecha)],
     ['completar registro', () => crearCorreoCompletarRegistro('ana@alumnos.ubiobio.cl', enlace)],
     ['cambio de contraseña', () => crearCorreoCambioContrasena(nombreMalicioso, enlace)],
+    ['eliminación de la cuenta', () => crearCorreoEliminarCuenta(nombreMalicioso, enlace, 30)],
     [
       'cuenta creada por administración',
       () => crearCorreoCuentaAdministrativa(nombreMalicioso, enlace, 24, 'GUARDIA')
@@ -77,6 +82,7 @@ describe('plantillas de correo', () => {
     ['cuenta reactivada', () => crearCorreoCuentaReactivada(nombreMalicioso)],
     ['contraseña actualizada', () => crearCorreoContrasenaActualizada(nombreMalicioso)],
     ['cuenta activada', () => crearCorreoCuentaActivada(nombreMalicioso, 'GUARDIA')],
+    ['cuenta eliminada', () => crearCorreoCuentaEliminada(nombreMalicioso, 90)],
     [
       'rol actualizado',
       () => crearCorreoRolActualizado(nombreMalicioso, 'ESTUDIANTE', 'ADMIN_CENTRAL')
@@ -151,6 +157,27 @@ describe('plantillas de correo', () => {
       expect(correo.texto).not.toMatch(/Ref [a-z0-9]{6}/);
       expect(correo.html).toContain('href="mailto:');
     }
+  });
+
+  it('la solicitud de eliminación explica el plazo y qué hacer si no la pidió', () => {
+    const correo = crearCorreoEliminarCuenta('Ana Rojas', enlace, 30);
+
+    expect(correo.asunto).toBe('Confirma la eliminación de tu cuenta UBBike');
+    expect(correo.texto).toContain('El enlace vence en 30 minutos');
+    expect(correo.texto).toContain('la eliminación no se puede deshacer');
+    expect(correo.texto).toContain('Si no hiciste esta solicitud, ignora este correo');
+  });
+
+  it('la confirmación de la eliminación no dice que la dirección siga asociada a una cuenta', () => {
+    const correo = crearCorreoCuentaEliminada('Ana Rojas', 90);
+
+    expect(correo.texto).toContain('durante 90 días para aclarar robos o reclamos');
+    expect(correo.texto).toContain('Las copias de seguridad se borran a los 14 días.');
+    for (const contenido of [correo.texto, correo.html]) {
+      expect(contenido).toContain('esta dirección estaba asociada a una cuenta de UBBike');
+      expect(contenido).not.toContain('esta dirección está asociada');
+    }
+    expect(crearCorreoCuentaEliminada(undefined, 90).texto.startsWith('Hola:')).toBe(true);
   });
 
   it('el cambio de correo no agradece un registro', () => {
