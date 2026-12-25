@@ -270,6 +270,22 @@ describe('eliminarUsuarioAdmin', () => {
     });
     expect(prismaSimulado.usuario.update).not.toHaveBeenCalled();
   });
+
+  it('no elimina una cuenta que tiene una bicicleta dentro de un bicicletero', async () => {
+    jest.clearAllMocks();
+    prismaSimulado.usuario.findUnique.mockResolvedValue(usuarioBase as any);
+    prismaSimulado.bicicleta.count.mockResolvedValue(1);
+
+    await expect(eliminarUsuarioAdmin(usuarioBase.id, 'admin-1')).rejects.toMatchObject({
+      statusCode: 409,
+      message: expect.stringContaining('Registra primero su retiro')
+    });
+    expect(prismaSimulado.bicicleta.count).toHaveBeenCalledWith({
+      where: { usuarioId: usuarioBase.id, eliminadoEn: null, dentroBicicletero: true }
+    });
+    expect(prismaSimulado.usuario.update).not.toHaveBeenCalled();
+    expect(cerrarSesionesUsuario).not.toHaveBeenCalled();
+  });
 });
 
 describe('reenviarVerificacionCorreoAdmin', () => {
