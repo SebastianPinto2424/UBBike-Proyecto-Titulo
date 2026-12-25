@@ -46,7 +46,8 @@ describe('enlaces de correo', () => {
     expect(esAccionEnlace('verificar-correo')).toBe(true);
     expect(esAccionEnlace('cambiar-contrasena')).toBe(true);
     expect(esAccionEnlace('completar-registro')).toBe(true);
-    expect(esAccionEnlace('eliminar-cuenta')).toBe(false);
+    expect(esAccionEnlace('eliminar-cuenta')).toBe(true);
+    expect(esAccionEnlace('borrar-todo')).toBe(false);
     expect(esResultadoEnlace('cuenta-activada')).toBe(true);
     expect(esResultadoEnlace('cualquiera')).toBe(false);
   });
