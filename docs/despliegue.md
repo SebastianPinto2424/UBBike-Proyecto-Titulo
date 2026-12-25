@@ -46,7 +46,7 @@ cp .env.example .env
 | `COMPOSE_PROFILES` y `CLOUDFLARE_TUNNEL_TOKEN` | Solo en la opción A del paso 3 |
 | `BACKEND_BIND_ADDRESS` | `127.0.0.1`, para que el backend no quede expuesto directamente |
 | `SMTP_*` y `MAIL_FROM` | Ver el paso 5 |
-| `CORREO_SOPORTE` | Buzón real de soporte que alguien revise. Aparece en el pie de todos los correos y recibe las respuestas. Si se deja vacío, se usa `SMTP_USER` |
+| `CORREO_SOPORTE` | Buzón real de soporte que alguien revise. Aparece en el pie de todos los correos, en la política de privacidad y en la página de soporte, y recibe las respuestas. Si se deja vacío, se usa `SMTP_USER` |
 | `FIREBASE_CREDENTIALS_BASE64` | Ver el paso 4 |
 | `SWAGGER_ENABLED` | `false` |
 
@@ -229,6 +229,8 @@ Se hace en el equipo de desarrollo, no en el servidor.
 
 La dirección del backend queda dentro de la APK. Si cambia el subdominio, hay que volver a compilar.
 
+Para publicar la app en Google Play y en la App Store, sigue [`publicacion-tiendas.md`](publicacion-tiendas.md).
+
 ## 8. Operación
 
 | Tarea | Comando |
@@ -239,7 +241,10 @@ La dirección del backend queda dentro de la APK. Si cambia el subdominio, hay q
 | Respaldar la base de datos | `docker compose exec -T db pg_dump -U ubbike ubbike > respaldo-$(date +%F).sql` |
 | Restaurar la base de datos | `docker compose exec -T db psql -U ubbike -d ubbike < respaldo.sql` |
 | Respaldar las fotos | `docker run --rm -v ubbike_tesis_uploads_data:/datos -v "$PWD":/respaldo alpine tar czf /respaldo/fotos-$(date +%F).tgz -C /datos .` |
+| Borrar los respaldos de más de 14 días | `find . -maxdepth 1 \( -name 'respaldo-*.sql' -o -name 'fotos-*.tgz' \) -mtime +14 -delete` |
 | Detener | `docker compose down` (los datos quedan en los volúmenes) |
+
+La política de privacidad informa que las copias de seguridad se borran a los 14 días. Programa ese borrado junto con el respaldo.
 
 Los datos viven en tres volúmenes de Docker:
 - `ubbike_tesis_postgres_data`: la base de datos;
@@ -255,7 +260,7 @@ Si alguna vez se activaron las cuentas de demostración, se quitan siguiendo "Cu
 - **Puertos:** PostgreSQL, Redis y el backend escuchan solo en `127.0.0.1`. Al exterior solo sale el túnel de Cloudflare.
 - **CORS:**
   - La API y el tiempo real rechazan con `403 Origen no permitido` las peticiones de navegador que vienen de otro sitio web. Solo aceptan el propio subdominio.
-  - Las páginas de los enlaces de correo (`/enlaces/`) quedan fuera de ese filtro, porque al enviar su formulario el navegador manda `Origin: null`. Las protegen el token de un solo uso del correo, el límite de intentos y su propia CSP.
+  - Las páginas de los enlaces de correo (`/enlaces/`) y el formulario para eliminar la cuenta (`/privacidad/eliminar-cuenta`) quedan fuera de ese filtro, porque al enviar su formulario el navegador manda `Origin: null`. Las protegen el token de un solo uso del correo, el límite de intentos y su propia CSP.
   - Las apps no envían cabecera `Origin`, porque CORS es una regla de los navegadores, así que no se ven afectadas.
   - `CORS_ORIGINS` queda vacío. Solo se agregan orígenes si algún día existe un frontend web, separados por comas.
 - **Autenticación:** CORS no reemplaza la autenticación. Cada ruta protegida exige un token JWT de corta duración, con refresh token rotativo y una sola sesión por cuenta.
