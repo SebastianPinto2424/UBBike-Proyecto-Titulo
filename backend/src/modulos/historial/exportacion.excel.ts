@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { correoVisible } from '../privacidad/eliminacion-cuenta.textos';
 import { esAutorregistro } from './autorregistro';
 import type { MovimientoExportacion } from './historial.repositorio';
 
@@ -52,7 +53,7 @@ const filaExcel = (movimiento: MovimientoExportacion) => ({
   creadoEn: movimiento.creadoEn,
 
   usuarioNombre: movimiento.usuario.nombre,
-  usuarioCorreo: movimiento.usuario.correo,
+  usuarioCorreo: correoVisible(movimiento.usuario.correo),
   usuarioRut: movimiento.usuario.rut || '-',
   usuarioRol: movimiento.usuario.rol,
   usuarioCorreoVerificado: siNo(movimiento.usuario.correoVerificado),
@@ -73,7 +74,7 @@ const filaExcel = (movimiento: MovimientoExportacion) => ({
   bicicleteroUbicacion: movimiento.bicicletero.ubicacion,
 
   guardiaNombre: movimiento.validadoPorGuardia.nombre,
-  guardiaCorreo: movimiento.validadoPorGuardia.correo,
+  guardiaCorreo: correoVisible(movimiento.validadoPorGuardia.correo),
   guardiaRut: movimiento.validadoPorGuardia.rut || '-',
 
   motivoDenegacion: movimiento.motivoDenegacion || '-',
