@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:ubbike/features/autenticacion/application/autenticacion_vm.dart';
+import 'package:ubbike/features/autenticacion/presentation/aviso_politica_privacidad.dart';
+import 'package:ubbike/shared/widgets/campo_contrasena.dart';
 import 'package:ubbike/shared/widgets/dialogo_correo_enviado.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +33,6 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
   final correoFocusNode = FocusNode();
   final contrasenaFocusNode = FocusNode();
   bool cargando = false;
-  bool mostrarContrasena = false;
 
   @override
   void initState() {
@@ -184,38 +185,15 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                       },
                     ),
                     const SizedBox(height: 24),
-                    TextFormField(
-                      controller: controladorContrasena,
-                      focusNode: contrasenaFocusNode,
-                      decoration: decoracionCampoAutenticacion(
-                        labelText: 'Contraseña',
-                        icono: Icons.lock_outline,
-                        helperText: _ayudaSiActivo(
-                          contrasenaFocusNode,
-                          'Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo',
-                        ),
-                        suffixIcon: IconButton(
-                          tooltip: mostrarContrasena
-                              ? 'Ocultar contraseña'
-                              : 'Mostrar contraseña',
-                          onPressed: () {
-                            setState(
-                              () => mostrarContrasena = !mostrarContrasena,
-                            );
-                          },
-                          icon: Icon(
-                            mostrarContrasena
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                          ),
-                        ),
+                    CampoContrasena(
+                      controlador: controladorContrasena,
+                      nodoFoco: contrasenaFocusNode,
+                      autocompletado: AutofillHints.newPassword,
+                      ayuda: _ayudaSiActivo(
+                        contrasenaFocusNode,
+                        'Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo',
                       ),
-                      obscureText: !mostrarContrasena,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      autofillHints: const [AutofillHints.newPassword],
-                      textInputAction: TextInputAction.done,
-                      validator: (value) {
+                      validador: (value) {
                         if (value == null || value.isEmpty) {
                           return 'La contraseña es obligatoria.';
                         }
@@ -236,6 +214,8 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                           ? indicadorBotonAutenticacion()
                           : const Text('Registrar'),
                     ),
+                    const SizedBox(height: 12),
+                    const AvisoPoliticaPrivacidad(),
                   ],
                 ),
               ),
