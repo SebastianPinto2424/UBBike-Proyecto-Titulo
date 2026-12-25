@@ -98,7 +98,8 @@ ${formulario(accion, token, '', botonEnviar('Eliminar mi cuenta', 'boton peligro
       `${icono('persona')}
 <h1>Activa tu cuenta</h1>
 <p>Un guardia registró tu bicicleta en UBBike. Completa tus datos para activar tu cuenta.</p>
-${formulario(accion, token, campos, botonEnviar('Activar mi cuenta'))}`,
+${formulario(accion, token, campos, botonEnviar('Activar mi cuenta'))}
+<p class="nota">Al activar tu cuenta aceptas la <a href="/privacidad">Política de privacidad</a>.</p>`,
       { conFormulario: true }
     );
   }
