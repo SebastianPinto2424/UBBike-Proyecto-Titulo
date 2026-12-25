@@ -7,6 +7,7 @@ import {
   esquemaFormularioRegistro,
   reglasFormulario
 } from '../../src/modulos/enlaces/enlace.validacion';
+import { alcanceEliminacion } from '../../src/modulos/privacidad/eliminacion-cuenta.textos';
 
 const { validarValor } = require('../../publico/formulario-enlace.js') as {
   validarValor: (valor: string, reglas: Record<string, string>, referencia?: string) => string;
@@ -200,6 +201,31 @@ describe('formularios de los enlaces', () => {
 
     expect(html).toContain('<a class="boton" href="ubbike://abrir">Ingresar a UBBike</a>');
     expect(html).not.toContain('<script');
+  });
+});
+
+describe('eliminación de la cuenta', () => {
+  it('antes de confirmar muestra la cuenta, lo que se borra y lo que se conserva', () => {
+    const html = paginaFormulario('eliminar-cuenta', token, enlace(false));
+
+    expect(html).toContain('<strong>ana@<wbr>alumnos.ubiobio.cl</strong>');
+    expect(html).toContain('No se puede deshacer.');
+    for (const dato of alcanceEliminacion.flatMap(({ datos }) => datos)) {
+      expect(html).toContain(`<li>${dato}</li>`);
+    }
+    expect(html).toContain('<span class="texto">Eliminar mi cuenta</span>');
+    expect(html).not.toContain('type="password"');
+  });
+
+  it.each(['eliminacion-solicitada', 'cuenta-eliminada'] as const)(
+    'el resultado %s no ofrece ingresar a la app',
+    (resultado) => {
+      expect(paginaResultado(resultado)).not.toContain('Ingresar a UBBike');
+    }
+  );
+
+  it('el registro parcial enlaza la política de privacidad', () => {
+    expect(registro).toContain('Al activar tu cuenta aceptas la <a href="/privacidad">');
   });
 });
 
