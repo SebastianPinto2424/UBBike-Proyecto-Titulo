@@ -45,6 +45,8 @@ const mensajeSesionEnOtroDispositivo =
 const mensajeCuentaEliminada =
     'Administración eliminó tu cuenta, por eso se cerró la sesión.';
 
+const mensajeCuentaEliminadaPorTitular = 'Tu cuenta se eliminó.';
+
 const mensajeCuentaDesactivada =
     'Administración desactivó tu cuenta, por eso se cerró la sesión.';
 
@@ -56,6 +58,7 @@ const mensajeContrasenaActualizada =
 
 String mensajeCierreRemoto(String? motivo) => switch (motivo) {
       'CUENTA_ELIMINADA' => mensajeCuentaEliminada,
+      'CUENTA_ELIMINADA_POR_TITULAR' => mensajeCuentaEliminadaPorTitular,
       'CUENTA_DESACTIVADA' => mensajeCuentaDesactivada,
       'CUENTA_ACTUALIZADA' => mensajeCuentaActualizada,
       'CONTRASENA_ACTUALIZADA' => mensajeContrasenaActualizada,
