@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:ubbike/core/servicios/registro_dispositivo_push.dart';
+import 'package:ubbike/core/tema/colores_ubb.dart';
 
 @pragma('vm:entry-point')
 Future<void> manejarMensajeSegundoPlano(RemoteMessage mensaje) async {}
@@ -22,6 +23,8 @@ class FcmServicio {
   final ValueNotifier<Map<String, dynamic>?> notificacionTocada =
       ValueNotifier(null);
 
+  static const _iconoAndroid = '@drawable/icono_notificacion';
+
   static const AndroidNotificationChannel _canal = AndroidNotificationChannel(
     'ubbike_notificaciones',
     'Notificaciones UBBike',
@@ -37,7 +40,7 @@ class FcmServicio {
 
     await _plugin.initialize(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings(_iconoAndroid),
         iOS: DarwinInitializationSettings(),
       ),
       onDidReceiveNotificationResponse: (respuesta) {
@@ -84,7 +87,8 @@ class FcmServicio {
           channelDescription: _canal.description,
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: _iconoAndroid,
+          color: ColoresUbb.azulApp,
         ),
         iOS: const DarwinNotificationDetails(),
       ),
