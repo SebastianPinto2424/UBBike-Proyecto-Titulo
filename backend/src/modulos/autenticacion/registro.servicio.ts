@@ -20,6 +20,7 @@ import {
 import { TipoNotificacion } from '../notificaciones/tipo-notificacion';
 import { mapearUsuarioPublico } from '../usuarios/usuario.mapeador';
 import { emitirCambioUsuarios } from '../usuarios/usuario.eventos';
+import { archivarCorreoEliminado } from '../usuarios/usuario.reglas';
 import { RolUsuario } from '../usuarios/rol-usuario';
 import {
   crearTokenSeguro,
@@ -40,13 +41,6 @@ type DatosCompletarRegistro = {
   token: string;
   nombre: string;
   contrasena: string;
-};
-
-const archivarCorreoEliminado = (correo: string, usuarioId: string) => {
-  const sufijo = `.eliminado.${usuarioId.slice(0, 8)}`;
-  const disponible = 160 - sufijo.length;
-
-  return `${correo.slice(0, disponible)}${sufijo}`;
 };
 
 type CuentaParcial = Pick<
