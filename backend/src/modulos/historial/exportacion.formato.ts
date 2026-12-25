@@ -1,4 +1,5 @@
 import { alcancePropio, type AlcanceConsulta } from '../../comun/utilidades/esquemas-comunes';
+import { correoVisible } from '../privacidad/eliminacion-cuenta.textos';
 import { esAutorregistro } from './autorregistro';
 import { EstadoMovimiento } from './estado-movimiento';
 import type { MovimientoExportacion } from './historial.repositorio';
@@ -117,14 +118,14 @@ export const filaReporte = (movimiento: MovimientoExportacion) => {
     fecha,
     hora,
     movimiento.usuario.nombre,
-    movimiento.usuario.correo,
+    correoVisible(movimiento.usuario.correo),
     movimiento.usuario.rut || 'Sin RUT',
     movimiento.bicicleta.descripcion,
     detalleBicicleta(movimiento.bicicleta),
     movimiento.bicicleta.numeroSerie || '-',
     movimiento.bicicletero.nombre,
     movimiento.validadoPorGuardia.nombre,
-    movimiento.validadoPorGuardia.correo,
+    correoVisible(movimiento.validadoPorGuardia.correo),
     metodoMovimiento(movimiento)
   ];
 };
