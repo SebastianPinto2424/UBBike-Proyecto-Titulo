@@ -1,6 +1,7 @@
 import { escaparHtml } from '../../comun/utilidades/html';
 import { atributosRegla, botonEnviar, campo, trazosCampo } from '../../comun/vistas/formulario';
 import { correoPartible, icono, pagina, type Icono } from '../../comun/vistas/pagina';
+import { detalleEliminacion } from '../privacidad/privacidad.vistas';
 import type { AccionEnlace, ResultadoEnlace } from './enlace.servicio';
 import { reglaConfirmacion, reglasFormulario } from './enlace.validacion';
 import type { EnlaceValido, ErroresFormulario } from './formulario-enlace.servicio';
@@ -73,6 +74,18 @@ ${formulario(accion, token, '', botonEnviar('Confirmar mi correo'))}`,
     );
   }
 
+  if (accion === 'eliminar-cuenta') {
+    return pagina(
+      'Elimina tu cuenta',
+      `${icono('alerta')}
+<h1>Elimina tu cuenta</h1>
+<p>Vas a eliminar la cuenta UBBike de <strong>${correoPartible(enlace.correo)}</strong>. No se puede deshacer.</p>
+${detalleEliminacion()}
+${formulario(accion, token, '', botonEnviar('Eliminar mi cuenta', 'boton peligro'))}`,
+      { conFormulario: true }
+    );
+  }
+
   if (accion === 'completar-registro') {
     const campos = [
       usuarioOculto(enlace.correo),
@@ -139,6 +152,19 @@ const resultados: Record<
     mensaje:
       'Te enviamos un enlace nuevo para activar tu cuenta. Vence en 24 horas. Si no lo ves, revisa la carpeta de spam.',
     icono: 'correo',
+    abrirApp: false
+  },
+  'eliminacion-solicitada': {
+    titulo: 'Revisa tu correo',
+    mensaje:
+      'Si hay una cuenta UBBike con ese correo, te enviamos un enlace para eliminarla. Vence en 30 minutos. Si no lo ves, revisa la carpeta de spam.',
+    icono: 'correo',
+    abrirApp: false
+  },
+  'cuenta-eliminada': {
+    titulo: 'Cuenta eliminada',
+    mensaje:
+      'Cerramos tu cuenta UBBike y te enviamos la confirmación a tu correo. Si quieres volver a usar la app, tendrás que registrarte otra vez.',
     abrirApp: false
   }
 };

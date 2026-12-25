@@ -3,7 +3,8 @@ import { entorno } from '../../configuracion/entorno';
 export const accionesEnlace = [
   'verificar-correo',
   'cambiar-contrasena',
-  'completar-registro'
+  'completar-registro',
+  'eliminar-cuenta'
 ] as const;
 
 export type AccionEnlace = (typeof accionesEnlace)[number];
@@ -13,7 +14,9 @@ export const resultadosEnlace = [
   'registro-completado',
   'cuenta-activada',
   'contrasena-actualizada',
-  'enlace-reenviado'
+  'enlace-reenviado',
+  'eliminacion-solicitada',
+  'cuenta-eliminada'
 ] as const;
 
 export type ResultadoEnlace = (typeof resultadosEnlace)[number];
