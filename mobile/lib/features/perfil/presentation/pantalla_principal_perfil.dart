@@ -9,6 +9,8 @@ import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
+import 'package:ubbike/features/perfil/presentation/perfil_widgets.dart';
+import 'package:ubbike/features/perfil/presentation/seccion_privacidad_ayuda.dart';
 import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
 import 'package:ubbike/shared/widgets/chip_estado.dart';
 import 'package:ubbike/shared/widgets/dialogo_correo_enviado.dart';
@@ -132,40 +134,16 @@ class _VistaPerfilState extends ConsumerState<VistaPerfil> {
               const TituloApartado(titulo: 'Seguridad'),
               const SizedBox(height: 8),
               Card(
-                child: ListTile(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  leading: const _IconoPerfil(
-                    icono: Icons.lock_outline,
-                    color: ColoresUbb.azulApp,
-                  ),
-                  title: Text(
-                    _enviando
-                        ? 'Enviando enlace…'
-                        : _espera > 0
-                            ? 'Reenviar en ${_espera}s'
-                            : 'Cambiar contraseña',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: ColoresUbb.azulNoche,
-                        ),
-                  ),
-                  subtitle: const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: Text(
+                child: FilaAccionPerfil(
+                  icono: Icons.lock_outline,
+                  titulo: _enviando
+                      ? 'Enviando enlace…'
+                      : _espera > 0
+                          ? 'Reenviar en ${_espera}s'
+                          : 'Cambiar contraseña',
+                  detalle:
                       'Recibirás un enlace seguro en tu correo institucional.',
-                    ),
-                  ),
-                  trailing: _enviando
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(
-                          Icons.chevron_right,
-                          color: ColoresUbb.textoSecundario,
-                        ),
+                  cargando: _enviando,
                   onTap: usuario == null || _enviando || _espera > 0
                       ? null
                       : () => _cambiarContrasena(correo),
@@ -187,6 +165,8 @@ class _VistaPerfilState extends ConsumerState<VistaPerfil> {
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
+              const SizedBox(height: 28),
+              const SeccionPrivacidadAyuda(),
             ],
           ),
         ),
@@ -295,27 +275,6 @@ class _EncabezadoPerfil extends StatelessWidget {
   }
 }
 
-class _IconoPerfil extends StatelessWidget {
-  const _IconoPerfil({required this.icono, required this.color});
-
-  final IconData icono;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Icon(icono, color: color, size: 20),
-    );
-  }
-}
-
 class _FilaDatoPerfil extends StatelessWidget {
   const _FilaDatoPerfil({
     required this.icono,
@@ -346,7 +305,7 @@ class _FilaDatoPerfil extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            _IconoPerfil(icono: icono, color: ColoresUbb.azulApp),
+            IconoPerfil(icono: icono),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
