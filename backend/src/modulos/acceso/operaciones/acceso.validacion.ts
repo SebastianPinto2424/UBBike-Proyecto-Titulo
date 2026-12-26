@@ -57,7 +57,7 @@ export const esquemaReenvioRegistroManual = Joi.object({
 });
 
 export const esquemaGestionManual = Joi.object({
-  nombre: Joi.string().trim().min(3).max(120).optional(),
+  nombre: Joi.string().trim().min(3).max(120).custom(sinPalabrasProhibidas('el nombre')).optional(),
   correo: esquemaCorreoGestionManual.optional(),
   rut: Joi.string().trim().max(20).custom(validarRutChileno).optional().messages({
     'any.invalid': 'RUT inválido. Usa el formato con guion: xx.xxx.xxx-x'
