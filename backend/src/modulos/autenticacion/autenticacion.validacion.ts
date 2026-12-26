@@ -1,6 +1,7 @@
 import Joi from 'joi';
 import { validarRutChileno } from '../../comun/utilidades/rut';
 import { NOMBRE_COMPLETO, validarNombreCompleto } from '../../comun/utilidades/nombre';
+import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 
 export const reglasNombre = {
   maximo: 120,
@@ -36,6 +37,7 @@ export const esquemaNombre = Joi.string()
   .trim()
   .max(reglasNombre.maximo)
   .custom(validarNombreCompleto)
+  .custom(sinPalabrasProhibidas('el nombre'))
   .messages({
     ...mensajeNombre,
     'string.empty': 'Escribe tu nombre completo',
