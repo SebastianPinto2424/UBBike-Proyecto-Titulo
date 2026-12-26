@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/configuracion/configuracion_api.dart';
 import 'package:ubbike/core/servicios/cliente_api.dart';
 import 'package:ubbike/features/autenticacion/data/autenticacion_api.dart';
+import 'package:ubbike/features/autenticacion/presentation/aviso_terminos_privacidad.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_inicio_sesion.dart';
 import 'package:ubbike/features/autenticacion/presentation/pantalla_registro.dart';
 
@@ -80,14 +81,23 @@ void main() {
       expect(api.llamadas, isEmpty);
     });
 
-    testWidgets('enlaza la política de privacidad', (tester) async {
+    testWidgets('enlaza los términos de uso y la política de privacidad',
+        (tester) async {
       final abiertos = escucharEnlaces(tester);
       await _montarInicioSesion(tester);
       await tocar(tester, _enlace('Registrarse'));
 
-      await tocar(tester, _enlace('Política de privacidad'));
+      await tester.ensureVisible(find.byType(AvisoTerminosPrivacidad));
+      await tester.pumpAndSettle();
+      await tester.tapOnText(find.textRange.ofSubstring('Términos de uso'));
+      await tester
+          .tapOnText(find.textRange.ofSubstring('Política de privacidad'));
+      await tester.pumpAndSettle();
 
-      expect(abiertos, ['${ConfiguracionApi.baseUrl}/privacidad']);
+      expect(abiertos, [
+        '${ConfiguracionApi.baseUrl}/privacidad/terminos',
+        '${ConfiguracionApi.baseUrl}/privacidad',
+      ]);
     });
 
     testWidgets('envía el registro y vuelve al ingreso', (tester) async {
