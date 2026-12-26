@@ -23,9 +23,10 @@ En UBBike las personas envían fotos y textos que ven los guardias y los adminis
 
 - El registro y las páginas que activan una cuenta avisan, junto al botón, que se aceptan los términos de uso y la política de privacidad. La auditoría guarda la fecha de cada versión aceptada.
 - Los términos dicen qué contenido se prohíbe y qué pasa si no se cumplen (`backend/src/modulos/privacidad/terminos.vistas.ts`, con su fecha en `privacidad.reglas.ts`).
+- El servidor rechaza los textos con palabras ofensivas y la app indica qué campo corregir (`backend/src/comun/contenido/`). La lista no detecta todo y no revisa las fotos.
 - Cualquier persona puede informar un contenido o una conducta con una incidencia en la app o por correo, y la administración puede desactivar o eliminar la cuenta.
 
-La App Store no pide un contrato propio: si no se entrega uno, se aplica la licencia estándar de Apple.
+La App Store pide lo mismo en la [guía 1.2](https://developer.apple.com/app-store/review/guidelines/): un filtro de contenido, una forma de denunciar, el bloqueo de quien abusa y un contacto publicado. No exige un contrato propio: si no se entrega uno, se aplica la licencia estándar de Apple.
 
 La app usa el nombre de la Universidad del Bío-Bío. Antes de publicarla, pide su autorización por escrito: ambas tiendas pueden exigirla durante la revisión.
 
