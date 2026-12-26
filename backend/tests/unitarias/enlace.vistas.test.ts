@@ -224,8 +224,13 @@ describe('eliminación de la cuenta', () => {
     }
   );
 
-  it('el registro parcial enlaza la política de privacidad', () => {
-    expect(registro).toContain('Al activar tu cuenta aceptas la <a href="/privacidad">');
+  it('toda activación avisa que acepta los términos y la política, y el cambio de contraseña no', () => {
+    const aviso =
+      'Al activar tu cuenta aceptas los <a href="/privacidad/terminos">Términos de uso</a> y la <a href="/privacidad">Política de privacidad</a>.';
+
+    expect(registro).toContain(aviso);
+    expect(paginaFormulario('cambiar-contrasena', token, enlace(true))).toContain(aviso);
+    expect(paginaFormulario('cambiar-contrasena', token, enlace(false))).not.toContain(aviso);
   });
 });
 
