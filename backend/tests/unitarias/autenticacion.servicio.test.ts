@@ -40,7 +40,9 @@ jest.mock('../../src/modulos/auditoria/auditoria.servicio', () => ({
 
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
 import { olvidarDispositivosDeUsuario } from '../../src/modulos/notificaciones/notificacion.servicio';
+import { documentosAceptados } from '../../src/modulos/privacidad/privacidad.reglas';
 import { cerrarSesionesTiempoReal } from '../../src/tiempo-real/tiempo-real';
 import { iniciarSesion } from '../../src/modulos/autenticacion/autenticacion.servicio';
 import {
@@ -197,6 +199,12 @@ describe('registrarUsuario', () => {
     expect(resultado.message).toContain('Registro recibido');
     expect(resultado.message).toContain('revisa la carpeta de spam');
     expect(prismaSimulado.usuario.create).toHaveBeenCalled();
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accion: 'CUENTA_REGISTRADA',
+        datos: expect.objectContaining(documentosAceptados)
+      })
+    );
   });
 
   it('no hereda la identidad de una cuenta eliminada al reutilizar su RUT', async () => {
