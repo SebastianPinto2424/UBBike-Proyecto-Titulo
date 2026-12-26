@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 
 const validarParCoordenadas = (valor: Record<string, unknown>, helpers: Joi.CustomHelpers) => {
   if ((valor.latitud === null) !== (valor.longitud === null)) {
@@ -12,11 +13,18 @@ const esquemaNombreBicicletero = Joi.string()
   .min(3)
   .max(120)
   .pattern(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/)
+  .custom(sinPalabrasProhibidas('el nombre'))
   .messages({ 'string.pattern.base': 'El nombre debe incluir texto, no solo símbolos' });
+
+const esquemaUbicacion = Joi.string()
+  .trim()
+  .min(3)
+  .max(255)
+  .custom(sinPalabrasProhibidas('la ubicación'));
 
 export const esquemaCrearBicicletero = Joi.object({
   nombre: esquemaNombreBicicletero.required(),
-  ubicacion: Joi.string().trim().min(3).max(255).required(),
+  ubicacion: esquemaUbicacion.required(),
   capacidad: Joi.number().integer().min(1).max(1000).default(80),
   latitud: Joi.number().min(-90).max(90).allow(null),
   longitud: Joi.number().min(-180).max(180).allow(null)
@@ -30,7 +38,7 @@ export const esquemaCrearBicicletero = Joi.object({
 
 export const esquemaActualizarBicicletero = Joi.object({
   nombre: esquemaNombreBicicletero,
-  ubicacion: Joi.string().trim().min(3).max(255),
+  ubicacion: esquemaUbicacion,
   capacidad: Joi.number().integer().min(1).max(1000),
   latitud: Joi.number().min(-90).max(90).allow(null),
   longitud: Joi.number().min(-180).max(180).allow(null)
