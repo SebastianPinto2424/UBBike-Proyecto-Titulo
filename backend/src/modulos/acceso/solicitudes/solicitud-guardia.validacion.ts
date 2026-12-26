@@ -42,7 +42,7 @@ export const esquemaNotificarGuardiaSolicitud = Joi.object({
 }).default({});
 
 export const esquemaCancelarSolicitudGuardia = Joi.object({
-  motivo: Joi.string().trim().min(3).max(200).required()
+  motivo: Joi.string().trim().min(3).max(200).custom(sinPalabrasProhibidas('el motivo')).required()
 }).required();
 
 export const esquemaConsultaSolicitudesGuardia = Joi.object({
