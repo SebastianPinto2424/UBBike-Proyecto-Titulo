@@ -1,3 +1,4 @@
+import type { CustomHelpers } from 'joi';
 import { expresionesProhibidas, palabrasProhibidas } from './palabras-prohibidas';
 
 const letrasPorSigno: Record<string, string> = {
@@ -47,3 +48,10 @@ export const tienePalabrasProhibidas = (texto: string) => {
     incluyeProhibidas(separarPalabras(lectura))
   );
 };
+
+export const sinPalabrasProhibidas = (campo: string) => (valor: string, helpers: CustomHelpers) =>
+  tienePalabrasProhibidas(valor)
+    ? helpers.message({
+        custom: `Hay palabras que no se permiten en ${campo}. Cámbialas para continuar.`
+      })
+    : valor;
