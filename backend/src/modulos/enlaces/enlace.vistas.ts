@@ -50,6 +50,9 @@ const camposContrasena = (etiqueta: string, errores: ErroresFormulario) =>
 const usuarioOculto = (correo: string) =>
   `<input type="email" autocomplete="username" value="${escaparHtml(correo)}" hidden>`;
 
+const avisoAceptacion =
+  '<p class="nota">Al activar tu cuenta aceptas los <a href="/privacidad/terminos">Términos de uso</a> y la <a href="/privacidad">Política de privacidad</a>.</p>';
+
 const formulario = (accion: AccionEnlace, token: string, campos: string, boton: string) =>
   `<form method="post" action="/enlaces/${accion}" novalidate data-formulario>
 <input type="hidden" name="token" value="${escaparHtml(token)}">${campos ? `\n${campos}` : ''}
@@ -99,7 +102,7 @@ ${formulario(accion, token, '', botonEnviar('Eliminar mi cuenta', 'boton peligro
 <h1>Activa tu cuenta</h1>
 <p>Un guardia registró tu bicicleta en UBBike. Completa tus datos para activar tu cuenta.</p>
 ${formulario(accion, token, campos, botonEnviar('Activar mi cuenta'))}
-<p class="nota">Al activar tu cuenta aceptas la <a href="/privacidad">Política de privacidad</a>.</p>`,
+${avisoAceptacion}`,
       { conFormulario: true }
     );
   }
@@ -109,6 +112,7 @@ ${formulario(accion, token, campos, botonEnviar('Activar mi cuenta'))}
     ? 'Te damos la bienvenida a UBBike. Crea la contraseña con la que vas a ingresar a la app.'
     : 'Crea una nueva contraseña para tu cuenta UBBike.';
   const boton = enlace.activacion ? 'Activar mi cuenta' : 'Guardar nueva contraseña';
+  const aviso = enlace.activacion ? `\n${avisoAceptacion}` : '';
   const campos = [
     usuarioOculto(enlace.correo),
     camposContrasena(enlace.activacion ? 'Contraseña' : 'Nueva contraseña', errores)
@@ -119,7 +123,7 @@ ${formulario(accion, token, campos, botonEnviar('Activar mi cuenta'))}
     `${icono('candado')}
 <h1>${titulo}</h1>
 <p>${presentacion}</p>
-${formulario(accion, token, campos, botonEnviar(boton))}`,
+${formulario(accion, token, campos, botonEnviar(boton))}${aviso}`,
     { conFormulario: true }
   );
 };
