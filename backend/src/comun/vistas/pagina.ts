@@ -133,7 +133,7 @@ export const pagina = (
 <section class="tarjeta">
 ${contenido}
 </section>
-<footer>¿Necesitas ayuda? Escríbenos a ${correoPartible(entorno.correo.soporte)}<br><a href="/privacidad">Política de privacidad</a> · <a href="/soporte">Ayuda</a></footer>
+<footer>¿Necesitas ayuda? Escríbenos a ${correoPartible(entorno.correo.soporte)}<br><a href="/privacidad/terminos">Términos de uso</a> · <a href="/privacidad">Política de privacidad</a> · <a href="/soporte">Ayuda</a></footer>
 </main>
 </body>
 </html>`;
