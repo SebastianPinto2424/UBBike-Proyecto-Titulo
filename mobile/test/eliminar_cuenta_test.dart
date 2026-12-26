@@ -43,7 +43,7 @@ EstadoSesion? _sesion(WidgetTester tester) => ProviderScope.containerOf(
 
 void main() {
   group('privacidad y ayuda en el perfil', () {
-    testWidgets('abre la política de privacidad y la página de ayuda',
+    testWidgets('abre los términos, la política de privacidad y la ayuda',
         (tester) async {
       final abiertos = escucharEnlaces(tester);
       await montarConApi(
@@ -52,10 +52,12 @@ void main() {
         rutas: const {},
       );
 
+      await tocarTexto(tester, 'Términos de uso');
       await tocarTexto(tester, 'Política de privacidad');
       await tocarTexto(tester, 'Ayuda y contacto');
 
       expect(abiertos, [
+        '${ConfiguracionApi.baseUrl}/privacidad/terminos',
         '${ConfiguracionApi.baseUrl}/privacidad',
         '${ConfiguracionApi.baseUrl}/soporte',
       ]);
