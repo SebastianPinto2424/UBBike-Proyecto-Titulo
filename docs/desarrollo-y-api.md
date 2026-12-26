@@ -201,19 +201,28 @@ contrasena. Asi el sistema puede partir sin las cuentas demo. Si administracion 
 esa cuenta, no se vuelve a crear; si la elimino su titular, si, porque ya no queda
 ningun registro de su correo.
 
-Privacidad y soporte:
+Privacidad, terminos y soporte:
 
 ```text
 GET    /privacidad
+GET    /privacidad/terminos
 GET    /privacidad/eliminar-cuenta
 POST   /privacidad/eliminar-cuenta
 DELETE /privacidad/cuenta
 GET    /soporte
 ```
 
-`/privacidad` es la politica de privacidad y `/soporte` la pagina de ayuda con el correo de
-`CORREO_SOPORTE`. Son publicas, no requieren la app y son las direcciones que piden Google
-Play y la App Store (ver `docs/publicacion-tiendas.md`).
+`/privacidad` es la politica de privacidad, `/privacidad/terminos` los terminos de uso y
+`/soporte` la pagina de ayuda con el correo de `CORREO_SOPORTE`. Son publicas, no requieren la
+app y son las direcciones que piden Google Play y la App Store (ver
+`docs/publicacion-tiendas.md`).
+
+Quien se registra en la app, completa un registro parcial o activa una cuenta creada por la
+administracion ve junto al boton el aviso de que acepta los terminos y la politica, con sus
+enlaces. La auditoria guarda la fecha de ambas versiones (`documentosAceptados`, en
+`privacidad.reglas.ts`) dentro de `CUENTA_REGISTRADA`, `REGISTRO_PARCIAL_COMPLETADO` y, en la
+primera activacion, `CONTRASENA_CAMBIADA`. Al cambiar uno de los textos hay que actualizar su
+fecha en el mismo archivo.
 
 Cada persona puede eliminar su cuenta de dos formas:
 
