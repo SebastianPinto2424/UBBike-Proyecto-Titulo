@@ -6,9 +6,13 @@ import { eliminarCuentaConContrasena } from './eliminacion-cuenta.servicio';
 import { solicitarEnlaceEliminacion } from './enlace-eliminacion.servicio';
 import { esquemaSolicitudEliminacion } from './privacidad.validacion';
 import { paginaEliminacion, paginaPolitica } from './privacidad.vistas';
+import { paginaTerminos } from './terminos.vistas';
 
 export const mostrarPolitica = (_req: Request, res: Response) =>
   enviarPagina(res, 200, paginaPolitica());
+
+export const mostrarTerminos = (_req: Request, res: Response) =>
+  enviarPagina(res, 200, paginaTerminos());
 
 export const mostrarEliminacion = (_req: Request, res: Response) =>
   enviarPagina(res, 200, paginaEliminacion());
