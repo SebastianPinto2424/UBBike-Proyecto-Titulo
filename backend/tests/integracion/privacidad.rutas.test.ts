@@ -29,6 +29,7 @@ import {
   revisarEnlaceEliminacion,
   solicitarEnlaceEliminacion
 } from '../../src/modulos/privacidad/enlace-eliminacion.servicio';
+import { contenidoProhibido } from '../../src/modulos/privacidad/terminos.vistas';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 
 const token = 'd'.repeat(64);
@@ -52,7 +53,7 @@ const pedirEliminacion = (correo: string) =>
     .send({ correo });
 
 describe('páginas públicas que piden las tiendas', () => {
-  it.each(['/privacidad', '/privacidad/eliminar-cuenta', '/soporte'])(
+  it.each(['/privacidad', '/privacidad/terminos', '/privacidad/eliminar-cuenta', '/soporte'])(
     '%s se abre sin iniciar sesión y los buscadores la pueden leer',
     async (ruta) => {
       const res = await request(aplicacion).get(ruta);
@@ -84,6 +85,16 @@ describe('páginas públicas que piden las tiendas', () => {
     expect(text).toContain('Ley N.º 19.628');
     expect(text).toContain('href="/privacidad/eliminar-cuenta"');
     expect(text).toContain('durante 90 días para aclarar robos o reclamos');
+  });
+
+  it('los términos dicen qué se prohíbe, cómo informarlo y qué pasa si no se cumplen', async () => {
+    const { text } = await request(aplicacion).get('/privacidad/terminos');
+
+    expect(text).toContain('Términos de uso de UBBike');
+    contenidoProhibido.forEach((regla) => expect(text).toContain(regla));
+    expect(text).toContain('infórmalo en la app como una incidencia');
+    expect(text).toContain('puede desactivar o eliminar la cuenta de quien no los cumpla');
+    expect(text).toContain('<a href="/privacidad">Política de privacidad</a>');
   });
 
   it('la página de eliminación explica los pasos, qué se borra, cuándo y qué se conserva', async () => {
