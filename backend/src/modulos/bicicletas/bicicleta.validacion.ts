@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 
 export const AROS_BICICLETA = [
   '29',
@@ -230,9 +231,15 @@ const esquemaFoto = Joi.string()
     'string.pattern.base': 'La foto debe ser una imagen valida en formato JPG, PNG o WEBP'
   });
 
-const esquemaDescripcion = Joi.string().trim().min(3).max(100).custom(debeTenerLetra).messages({
-  'any.invalid': 'La descripción debe incluir texto, no solo símbolos'
-});
+const esquemaDescripcion = Joi.string()
+  .trim()
+  .min(3)
+  .max(100)
+  .custom(debeTenerLetra)
+  .custom(sinPalabrasProhibidas('la descripción'))
+  .messages({
+    'any.invalid': 'La descripción debe incluir texto, no solo símbolos'
+  });
 
 const esquemaMarca = Joi.string()
   .trim()
@@ -240,6 +247,7 @@ const esquemaMarca = Joi.string()
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetra)
+  .custom(sinPalabrasProhibidas('la marca'))
   .allow('', null)
   .messages({
     'any.invalid': 'La marca debe incluir texto identificable',
@@ -251,6 +259,7 @@ const esquemaModelo = Joi.string()
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetraONumero)
+  .custom(sinPalabrasProhibidas('el modelo'))
   .allow('', null)
   .messages({
     'any.invalid': 'El modelo debe incluir texto o numeros',
@@ -305,6 +314,7 @@ const esquemaMarcaRequerida = Joi.string()
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetra)
+  .custom(sinPalabrasProhibidas('la marca'))
   .required()
   .messages({
     'any.required': 'La marca es obligatoria',
@@ -318,6 +328,7 @@ const esquemaModeloRequerido = Joi.string()
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetraONumero)
+  .custom(sinPalabrasProhibidas('el modelo'))
   .required()
   .messages({
     'any.required': 'El modelo es obligatorio',
