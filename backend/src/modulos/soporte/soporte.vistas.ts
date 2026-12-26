@@ -23,6 +23,11 @@ const preguntasFrecuentes = [
       'En la app, entra a <strong>Soporte</strong> para pedir atención al guardia o informar una incidencia.'
   },
   {
+    pregunta: 'Quiero informar una foto, un texto o una conducta inapropiada',
+    respuesta:
+      'Registra una incidencia en la app o escríbenos. Los <a href="/privacidad/terminos">Términos de uso</a> explican qué no se permite.'
+  },
+  {
     pregunta: 'Quiero eliminar mi cuenta',
     respuesta:
       'Puedes hacerlo desde la app o en <a href="/privacidad/eliminar-cuenta">Elimina tu cuenta</a>.'
