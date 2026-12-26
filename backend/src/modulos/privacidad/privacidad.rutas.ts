@@ -17,6 +17,7 @@ import {
   eliminarCuentaPropia,
   mostrarEliminacion,
   mostrarPolitica,
+  mostrarTerminos,
   solicitarEliminacion
 } from './privacidad.controlador';
 import { esquemaEliminarCuenta } from './privacidad.validacion';
@@ -39,6 +40,7 @@ rutasPrivacidad.delete(
 
 rutasPrivacidad.use(prepararPagina);
 rutasPrivacidad.get('/', mostrarPolitica);
+rutasPrivacidad.get('/terminos', mostrarTerminos);
 rutasPrivacidad.get('/eliminar-cuenta', mostrarEliminacion);
 rutasPrivacidad.post(
   '/eliminar-cuenta',
