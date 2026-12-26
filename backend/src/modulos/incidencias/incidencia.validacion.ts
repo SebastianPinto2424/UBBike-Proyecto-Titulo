@@ -6,6 +6,7 @@ import {
   esquemaLimitePagina,
   esquemaTextoBusqueda
 } from '../../comun/utilidades/esquemas-comunes';
+import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 import { maximoFotosIncidencia, maximoLargoFotoIncidencia } from './foto-incidencia.servicio';
 import { EstadoIncidencia } from './estado-incidencia';
 import { TipoIncidencia } from './tipo-incidencia';
@@ -16,7 +17,12 @@ export const esquemaCrearIncidencia = Joi.object({
   tipo: Joi.string()
     .valid(...Object.values(TipoIncidencia))
     .default(TipoIncidencia.OTRO),
-  descripcion: Joi.string().trim().min(8).max(1000).required(),
+  descripcion: Joi.string()
+    .trim()
+    .min(8)
+    .max(1000)
+    .custom(sinPalabrasProhibidas('la descripción'))
+    .required(),
   fotos: Joi.array()
     .items(
       Joi.string()
