@@ -103,6 +103,7 @@ import {
 import { enviarCorreo } from '../../src/modulos/correos/correo.servicio';
 import { crearNotificacion } from '../../src/modulos/notificaciones/notificacion.servicio';
 import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
+import { documentosAceptados } from '../../src/modulos/privacidad/privacidad.reglas';
 import { entorno } from '../../src/configuracion/entorno';
 import { liberarBicicleteroGuardia } from '../../src/modulos/acceso/asignaciones/asignacion-guardia.servicio';
 import { olvidarDispositivosDeUsuario } from '../../src/modulos/notificaciones/notificacion.servicio';
@@ -223,7 +224,10 @@ describe('completarRegistro', () => {
       { transaccion: true }
     );
     expect(registrarAuditoria).toHaveBeenCalledWith(
-      expect.objectContaining({ accion: 'REGISTRO_PARCIAL_COMPLETADO' }),
+      expect.objectContaining({
+        accion: 'REGISTRO_PARCIAL_COMPLETADO',
+        datos: documentosAceptados
+      }),
       { transaccion: true }
     );
     expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
