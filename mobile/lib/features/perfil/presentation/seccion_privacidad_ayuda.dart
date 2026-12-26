@@ -30,6 +30,13 @@ class SeccionPrivacidadAyuda extends StatelessWidget {
           child: Column(
             children: [
               FilaAccionPerfil(
+                icono: Icons.description_outlined,
+                titulo: 'Términos de uso',
+                iconoFinal: Icons.open_in_new,
+                onTap: () => abrirEnlace(context, ConfiguracionApi.urlTerminos),
+              ),
+              separador,
+              FilaAccionPerfil(
                 icono: Icons.privacy_tip_outlined,
                 titulo: 'Política de privacidad',
                 iconoFinal: Icons.open_in_new,
