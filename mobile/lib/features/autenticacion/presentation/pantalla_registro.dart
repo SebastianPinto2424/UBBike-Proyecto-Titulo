@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:ubbike/features/autenticacion/application/autenticacion_vm.dart';
-import 'package:ubbike/features/autenticacion/presentation/aviso_politica_privacidad.dart';
+import 'package:ubbike/features/autenticacion/presentation/aviso_terminos_privacidad.dart';
 import 'package:ubbike/shared/widgets/campo_contrasena.dart';
 import 'package:ubbike/shared/widgets/dialogo_correo_enviado.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -215,7 +215,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                           : const Text('Registrar'),
                     ),
                     const SizedBox(height: 12),
-                    const AvisoPoliticaPrivacidad(),
+                    const AvisoTerminosPrivacidad(),
                   ],
                 ),
               ),
