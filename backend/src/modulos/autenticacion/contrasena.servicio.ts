@@ -10,6 +10,7 @@ import {
 import { enviarCorreo } from '../correos/correo.servicio';
 import { crearNotificacion } from '../notificaciones/notificacion.servicio';
 import { TipoNotificacion } from '../notificaciones/tipo-notificacion';
+import { documentosAceptados } from '../privacidad/privacidad.reglas';
 import {
   crearTokenSeguro,
   hashearToken,
@@ -115,7 +116,8 @@ export const cambiarContrasena = async (token: string, contrasena: string) => {
     actorUsuarioId: usuario.id,
     accion: 'CONTRASENA_CAMBIADA',
     entidad: 'usuarios',
-    entidadId: usuario.id
+    entidadId: usuario.id,
+    datos: esPrimeraActivacion ? documentosAceptados : undefined
   });
 
   return {
