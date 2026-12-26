@@ -10,6 +10,7 @@ import {
   esquemaNumeroSerieBicicleta
 } from '../../bicicletas/bicicleta.validacion';
 import { validarRutChileno } from '../../../comun/utilidades/rut';
+import { sinPalabrasProhibidas } from '../../../comun/contenido/texto-permitido';
 import { esquemaTokenQr } from '../../qr/qr.validacion';
 
 const esquemaCorreoGestionManual = Joi.string().trim().lowercase().email().max(160).messages({
@@ -17,10 +18,16 @@ const esquemaCorreoGestionManual = Joi.string().trim().lowercase().email().max(1
   'string.max': 'El correo no puede superar 160 caracteres'
 });
 
+const esquemaComentario = Joi.string()
+  .trim()
+  .max(600)
+  .custom(sinPalabrasProhibidas('el comentario'))
+  .allow('', null);
+
 export const esquemaConfirmarQr = Joi.object({
   token: esquemaTokenQr.required(),
   bicicleteroId: Joi.string().uuid().optional(),
-  comentario: Joi.string().trim().max(600).allow('', null).optional()
+  comentario: esquemaComentario.optional()
 });
 
 export const esquemaDenegarQr = Joi.object({
@@ -67,7 +74,7 @@ export const esquemaGestionManual = Joi.object({
     .valid(...Object.values(TipoMovimiento))
     .required(),
   denegar: Joi.boolean().default(false),
-  comentario: Joi.string().trim().max(600).allow('', null).optional(),
+  comentario: esquemaComentario.optional(),
   motivo: Joi.when('denegar', {
     is: true,
     then: Joi.string().trim().min(3).max(600).required(),
