@@ -3,9 +3,8 @@ import { enlaceCorreo, icono, lista, pagina } from '../../comun/vistas/pagina';
 import { entorno } from '../../configuracion/entorno';
 import { diasConservacionIdentidad } from './eliminacion-cuenta.reglas';
 import { alcanceEliminacion } from './eliminacion-cuenta.textos';
+import { fechaPolitica } from './privacidad.reglas';
 import { reglaCorreo } from './privacidad.validacion';
-
-const fechaPolitica = '25 de diciembre de 2026';
 
 const enlaceEliminacion = '<a href="/privacidad/eliminar-cuenta">Elimina tu cuenta</a>';
 
