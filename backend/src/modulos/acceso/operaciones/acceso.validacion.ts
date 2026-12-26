@@ -24,6 +24,8 @@ const esquemaComentario = Joi.string()
   .custom(sinPalabrasProhibidas('el comentario'))
   .allow('', null);
 
+const esquemaMotivo = Joi.string().trim().max(600).custom(sinPalabrasProhibidas('el motivo'));
+
 export const esquemaConfirmarQr = Joi.object({
   token: esquemaTokenQr.required(),
   bicicleteroId: Joi.string().uuid().optional(),
@@ -32,7 +34,7 @@ export const esquemaConfirmarQr = Joi.object({
 
 export const esquemaDenegarQr = Joi.object({
   token: esquemaTokenQr.required(),
-  motivo: Joi.string().trim().min(3).max(600).required(),
+  motivo: esquemaMotivo.min(3).required(),
   bicicleteroId: Joi.string().uuid().optional()
 });
 
@@ -77,7 +79,7 @@ export const esquemaGestionManual = Joi.object({
   comentario: esquemaComentario.optional(),
   motivo: Joi.when('denegar', {
     is: true,
-    then: Joi.string().trim().min(3).max(600).required(),
-    otherwise: Joi.string().trim().max(600).allow('', null)
+    then: esquemaMotivo.min(3).required(),
+    otherwise: esquemaMotivo.allow('', null)
   })
 }).or('correo', 'rut');
