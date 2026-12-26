@@ -13,6 +13,8 @@ class ConfiguracionApi {
     return base.endsWith('/') ? base.substring(0, base.length - 1) : base;
   }
 
+  static String get urlTerminos => '$baseUrl/privacidad/terminos';
+
   static String get urlPoliticaPrivacidad => '$baseUrl/privacidad';
 
   static String get urlSoporte => '$baseUrl/soporte';
