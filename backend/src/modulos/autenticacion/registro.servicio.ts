@@ -18,6 +18,7 @@ import {
   notificarUsuariosPorRol
 } from '../notificaciones/notificacion.servicio';
 import { TipoNotificacion } from '../notificaciones/tipo-notificacion';
+import { documentosAceptados } from '../privacidad/privacidad.reglas';
 import { mapearUsuarioPublico } from '../usuarios/usuario.mapeador';
 import { emitirCambioUsuarios } from '../usuarios/usuario.eventos';
 import { archivarCorreoEliminado } from '../usuarios/usuario.reglas';
@@ -152,7 +153,8 @@ export const registrarUsuario = async (datos: DatosRegistro) => {
     datos: {
       correo: usuarioGuardado.correo,
       rol: usuarioGuardado.rol,
-      identificadoresLiberados: cuentasEliminadasALiberar.map((cuenta) => cuenta!.id)
+      identificadoresLiberados: cuentasEliminadasALiberar.map((cuenta) => cuenta!.id),
+      ...documentosAceptados
     }
   });
 
