@@ -2,7 +2,8 @@ import { entorno } from '../../configuracion/entorno';
 import { escaparHtml } from '../utilidades/html';
 import { logoPagina, scriptFormulario } from './recursos';
 
-export type Icono = 'correo' | 'candado' | 'persona' | 'listo' | 'alerta' | 'escudo' | 'ayuda';
+export type Icono =
+  'correo' | 'candado' | 'persona' | 'listo' | 'alerta' | 'escudo' | 'documento' | 'ayuda';
 
 type OpcionesPagina = {
   conFormulario?: boolean;
@@ -22,6 +23,8 @@ const trazosIcono: Record<Icono, string> = {
     'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
   escudo:
     'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z',
+  documento:
+    'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
   ayuda:
     'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z'
 };
@@ -33,6 +36,7 @@ const tonoIcono: Record<Icono, 'info' | 'exito' | 'peligro'> = {
   listo: 'exito',
   alerta: 'peligro',
   escudo: 'info',
+  documento: 'info',
   ayuda: 'info'
 };
 
