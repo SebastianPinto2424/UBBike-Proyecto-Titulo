@@ -413,7 +413,8 @@ export const completarRegistro = async (datos: DatosCompletarRegistro) => {
         actorUsuarioId: actualizado.id,
         accion: 'REGISTRO_PARCIAL_COMPLETADO',
         entidad: 'usuarios',
-        entidadId: actualizado.id
+        entidadId: actualizado.id,
+        datos: documentosAceptados
       },
       db
     );
