@@ -7,16 +7,25 @@ Guía para publicar UBBike en ambas tiendas. El backend debe estar en producció
 | Dato | Dirección |
 | --- | --- |
 | Política de privacidad | `https://SUBDOMINIO/privacidad` |
+| Términos de uso | `https://SUBDOMINIO/privacidad/terminos` |
 | Eliminación de la cuenta | `https://SUBDOMINIO/privacidad/eliminar-cuenta` |
 | Soporte | `https://SUBDOMINIO/soporte` |
 
-Las tres usan el correo de `CORREO_SOPORTE`. Alguien debe revisar ese buzón, porque ahí llegan las consultas sobre datos personales.
+Las cuatro muestran el correo de `CORREO_SOPORTE`. Alguien debe revisar ese buzón, porque ahí llegan las consultas sobre datos personales.
 
 Si cambia la forma en que la app usa los datos, hay que actualizar a la vez:
 
-- la política y su fecha (`backend/src/modulos/privacidad/privacidad.vistas.ts`);
+- la política (`backend/src/modulos/privacidad/privacidad.vistas.ts`) y su fecha (`backend/src/modulos/privacidad/privacidad.reglas.ts`);
 - el manifiesto de privacidad de iOS (`mobile/ios/Runner/PrivacyInfo.xcprivacy`);
 - los formularios de ambas tiendas.
+
+En UBBike las personas envían fotos y textos que ven los guardias y los administradores. Por eso se aplica la [política de contenido generado por usuarios](https://support.google.com/googleplay/android-developer/answer/9876937) de Google Play, que incluye a las apps de una institución. La app la cumple así:
+
+- El registro y las páginas que activan una cuenta avisan, junto al botón, que se aceptan los términos de uso y la política de privacidad. La auditoría guarda la fecha de cada versión aceptada.
+- Los términos dicen qué contenido se prohíbe y qué pasa si no se cumplen (`backend/src/modulos/privacidad/terminos.vistas.ts`, con su fecha en `privacidad.reglas.ts`).
+- Cualquier persona puede informar un contenido o una conducta con una incidencia en la app o por correo, y la administración puede desactivar o eliminar la cuenta.
+
+La App Store no pide un contrato propio: si no se entrega uno, se aplica la licencia estándar de Apple.
 
 La app usa el nombre de la Universidad del Bío-Bío. Antes de publicarla, pide su autorización por escrito: ambas tiendas pueden exigirla durante la revisión.
 
@@ -64,7 +73,7 @@ El registro exige un correo de la universidad, así que ambas tiendas necesitan 
 
    El archivo queda en `mobile/build/app/outputs/bundle/release/app-release.aab`.
 4. Crea la app en la consola y acepta la firma de apps de Google Play. La llave propia pasa a ser la llave de carga.
-5. Completa **Contenido de la app**: política de privacidad, acceso a la app, anuncios (no tiene), clasificación, público objetivo (mayores de 18 años), seguridad de los datos y la dirección para eliminar la cuenta.
+5. Completa **Contenido de la app**: política de privacidad, acceso a la app, anuncios (no tiene), clasificación (declara que las personas envían fotos y textos), público objetivo (mayores de 18 años), seguridad de los datos y la dirección para eliminar la cuenta.
 6. Completa la ficha con los textos, el ícono, el gráfico y las capturas.
 7. Publica primero en una prueba. Una cuenta personal creada después del 13 de noviembre de 2023 necesita una prueba cerrada con al menos 12 personas durante 14 días antes de pasar a producción.
 
