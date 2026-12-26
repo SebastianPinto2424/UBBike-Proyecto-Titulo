@@ -151,13 +151,16 @@ Los correos de verificacion, recuperacion de contrasena y activacion de cuenta a
 
 ## Privacidad y eliminacion de la cuenta
 
-El backend publica tres paginas que funcionan en cualquier navegador, sin la app ni una cuenta:
+El backend publica cuatro paginas que funcionan en cualquier navegador, sin la app ni una cuenta:
 
 | Pagina | Direccion |
 | --- | --- |
 | Politica de privacidad | `https://DOMINIO/privacidad` |
+| Terminos de uso | `https://DOMINIO/privacidad/terminos` |
 | Eliminar la cuenta | `https://DOMINIO/privacidad/eliminar-cuenta` |
 | Ayuda y contacto | `https://DOMINIO/soporte` |
+
+Al registrarse o activar su cuenta, la persona acepta los terminos y la politica, y la auditoria guarda la version aceptada de cada uno.
 
 Cada persona puede eliminar su cuenta desde la app, en Perfil o Mi cuenta, con su contrasena, o, si ya no la tiene instalada, desde una pagina publica de la API, con un enlace que llega a su correo. En ambos casos la cuenta se cierra en el momento. El historial mantiene su identidad durante 90 dias, para aclarar robos o reclamos, y despues el backend borra sus datos personales de forma automatica: los movimientos quedan sin identificarla.
 
