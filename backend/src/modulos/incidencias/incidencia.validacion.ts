@@ -41,18 +41,23 @@ export const esquemaCrearIncidencia = Joi.object({
     })
 });
 
+const esquemaRespuesta = Joi.string()
+  .trim()
+  .max(1000)
+  .custom(sinPalabrasProhibidas('la respuesta'));
+
 export const esquemaActualizarEstadoIncidencia = Joi.object({
   estado: Joi.string()
     .valid(...Object.values(EstadoIncidencia))
     .required(),
   respuesta: Joi.when('estado', {
     is: Joi.valid(EstadoIncidencia.RESUELTA, EstadoIncidencia.DESCARTADA),
-    then: Joi.string().trim().min(8).max(1000).required().messages({
+    then: esquemaRespuesta.min(8).required().messages({
       'any.required': 'Debes indicar una respuesta para cerrar la incidencia',
       'string.empty': 'Debes indicar una respuesta para cerrar la incidencia',
       'string.min': 'La respuesta debe explicar la resolución con al menos 8 caracteres'
     }),
-    otherwise: Joi.string().trim().max(1000).allow('', null).optional()
+    otherwise: esquemaRespuesta.allow('', null).optional()
   })
 });
 
