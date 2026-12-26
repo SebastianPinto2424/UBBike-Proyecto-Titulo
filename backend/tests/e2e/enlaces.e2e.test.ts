@@ -8,6 +8,7 @@ import {
 import { prisma as apiPrisma } from '../../src/configuracion/prisma';
 import { aplicacion } from '../../src/aplicacion';
 import { cerrarRedis } from '../../src/configuracion/redis';
+import { documentosAceptados } from '../../src/modulos/privacidad/privacidad.reglas';
 import { crearTokenSesion } from '../../src/modulos/autenticacion/autenticacion.tokens';
 import { RolUsuario } from '../../src/modulos/usuarios/rol-usuario';
 
@@ -42,6 +43,11 @@ const tocarBotonDelCorreo = (accion: string, campos: Record<string, string>) =>
 
 const iniciarSesion = (correo: string) =>
   request(aplicacion).post('/autenticacion/login').send({ correo, contrasena: clave });
+
+const datosAuditados = async (accion: string) => {
+  const eventos = await prisma.auditoriaEvento.findMany({ where: { accion } });
+  return eventos.map((evento) => evento.datos);
+};
 
 const bicicletaNueva = {
   bicicletaDescripcion: 'Urbana de prueba',
@@ -135,9 +141,7 @@ describe('botones de los correos abiertos en el navegador del celular', () => {
     expect((await completar(renovado)).status).toBe(400);
     const resultados = await Promise.all([completar(token), completar(token)]);
     expect(resultados.map((respuesta) => respuesta.status).sort()).toEqual([303, 400]);
-    expect(
-      await prisma.auditoriaEvento.count({ where: { accion: 'REGISTRO_PARCIAL_COMPLETADO' } })
-    ).toBe(1);
+    expect(await datosAuditados('REGISTRO_PARCIAL_COMPLETADO')).toEqual([documentosAceptados]);
     expect((await iniciarSesion(correo)).status).toBe(200);
     await reenviar().expect(409);
     await retirar().expect(201);
@@ -198,6 +202,9 @@ describe('botones de los correos abiertos en el navegador del celular', () => {
       contrasena: clave
     });
     expect(registro.status).toBe(201);
+    expect(await datosAuditados('CUENTA_REGISTRADA')).toEqual([
+      expect.objectContaining(documentosAceptados)
+    ]);
     expect((await iniciarSesion(correo)).status).toBe(403);
 
     const token = await tokenDelCorreo(correo, 'verificar-correo');
@@ -246,6 +253,7 @@ describe('botones de los correos abiertos en el navegador del celular', () => {
     });
     expect(boton.status).toBe(303);
     expect(boton.headers.location).toBe('/enlaces/resultado/cuenta-activada');
+    expect(await datosAuditados('CONTRASENA_CAMBIADA')).toEqual([documentosAceptados]);
     expect((await iniciarSesion(correo)).status).toBe(200);
   });
 });
