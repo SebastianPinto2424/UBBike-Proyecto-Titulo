@@ -436,6 +436,19 @@ describe('rutas de incidencias', () => {
     );
   });
 
+  it('rechaza una descripción con palabras ofensivas y no la registra', async () => {
+    const res = await request(aplicacion)
+      .post('/incidencias')
+      .set('Authorization', autenticar(RolUsuario.ESTUDIANTE))
+      .send({ bicicleteroId: uuid, tipo: 'OTRO', descripcion: 'El soporte es una mierda' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual([
+      'Hay palabras que no se permiten en la descripción. Cámbialas para continuar.'
+    ]);
+    expect(incidencias.crearIncidencia).not.toHaveBeenCalled();
+  });
+
   it('cerrar exige respuesta y recordar usa la incidencia indicada', async () => {
     const token = autenticar(RolUsuario.ADMIN_CENTRAL);
 
