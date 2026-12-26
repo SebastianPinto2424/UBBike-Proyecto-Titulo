@@ -24,10 +24,16 @@ export const esquemaActualizarEstadoSolicitudGuardia = Joi.object({
     .required(),
   nota: Joi.when('estado', {
     is: EstadoSolicitudGuardia.CANCELADA,
-    then: Joi.string().trim().min(3).max(600).allow('', null).messages({
-      'string.min': 'El motivo del cierre debe tener al menos 3 caracteres'
-    }),
-    otherwise: Joi.string().trim().max(600).allow('', null)
+    then: Joi.string()
+      .trim()
+      .min(3)
+      .max(600)
+      .custom(sinPalabrasProhibidas('el motivo del cierre'))
+      .allow('', null)
+      .messages({
+        'string.min': 'El motivo del cierre debe tener al menos 3 caracteres'
+      }),
+    otherwise: Joi.string().trim().max(600).custom(sinPalabrasProhibidas('la nota')).allow('', null)
   })
 });
 
