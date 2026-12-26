@@ -457,6 +457,9 @@ describe('cambiarContrasena', () => {
     expect(crearCorreoContrasenaActualizada).toHaveBeenCalledWith('Ana Rojas');
     expect(crearCorreoCuentaActivada).not.toHaveBeenCalled();
     expect(emitirCambioUsuarios).not.toHaveBeenCalled();
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({ accion: 'CONTRASENA_CAMBIADA', datos: undefined })
+    );
   });
 
   it('la primera definicion de contraseña activa la cuenta', async () => {
@@ -471,6 +474,12 @@ describe('cambiarContrasena', () => {
       expect.objectContaining({ titulo: 'Cuenta activada' })
     );
     expect(emitirCambioUsuarios).toHaveBeenCalledTimes(1);
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accion: 'CONTRASENA_CAMBIADA',
+        datos: documentosAceptados
+      })
+    );
   });
 });
 
