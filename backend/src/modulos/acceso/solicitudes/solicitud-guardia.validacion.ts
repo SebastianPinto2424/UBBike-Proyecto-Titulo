@@ -4,11 +4,18 @@ import {
   esquemaLimitePagina,
   esquemaTextoBusqueda
 } from '../../../comun/utilidades/esquemas-comunes';
+import { sinPalabrasProhibidas } from '../../../comun/contenido/texto-permitido';
 import { EstadoSolicitudGuardia } from './estado-solicitud-guardia';
+
+const esquemaMensaje = Joi.string()
+  .trim()
+  .max(600)
+  .custom(sinPalabrasProhibidas('el mensaje'))
+  .allow('', null);
 
 export const esquemaCrearSolicitudGuardia = Joi.object({
   bicicleteroId: Joi.string().uuid().required(),
-  mensaje: Joi.string().trim().max(600).allow('', null)
+  mensaje: esquemaMensaje
 });
 
 export const esquemaActualizarEstadoSolicitudGuardia = Joi.object({
@@ -25,7 +32,7 @@ export const esquemaActualizarEstadoSolicitudGuardia = Joi.object({
 });
 
 export const esquemaNotificarGuardiaSolicitud = Joi.object({
-  mensaje: Joi.string().trim().max(600).allow('', null).optional()
+  mensaje: esquemaMensaje.optional()
 }).default({});
 
 export const esquemaCancelarSolicitudGuardia = Joi.object({
