@@ -248,6 +248,19 @@ describe('envío de los formularios', () => {
     expect(res.headers.location).toBe('/enlaces/resultado/registro-completado');
   });
 
+  it('un nombre con palabras ofensivas vuelve al formulario y no completa el registro', async () => {
+    const res = await request(aplicacion)
+      .post('/enlaces/completar-registro')
+      .type('form')
+      .send({ token, nombre: 'Ana Mierda Rojas Soto', contrasena: clave, confirmacion: clave });
+
+    expect(res.status).toBe(400);
+    expect(res.text).toContain(
+      'Hay palabras que no se permiten en el nombre. Cámbialas para continuar.'
+    );
+    expect(servicio.completarRegistro).not.toHaveBeenCalled();
+  });
+
   it('un fallo inesperado muestra una página de error', async () => {
     servicio.verificarCorreo.mockRejectedValueOnce(new Error('base caída'));
     const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
