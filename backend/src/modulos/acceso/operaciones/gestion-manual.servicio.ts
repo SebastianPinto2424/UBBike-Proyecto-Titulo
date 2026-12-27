@@ -1,5 +1,4 @@
 import { bloquearClave } from '../../../comun/utilidades/bloqueos';
-import bcrypt from 'bcrypt';
 import { ErrorHttp } from '../../../comun/errores/error-http';
 import type { ClientePrisma } from '../../../configuracion/prisma';
 import { Prisma } from '../../../generated/prisma/client';
@@ -9,12 +8,6 @@ import {
 } from '../../autenticacion/registro.servicio';
 import { EstadoMovimiento } from '../../historial/estado-movimiento';
 import { TipoMovimiento } from '../../historial/tipo-movimiento';
-import {
-  crearTokenSeguro,
-  hashearToken,
-  horasExpiracionVerificacionCorreo,
-  resolverRolRegistrable
-} from '../../autenticacion/autenticacion.tokens';
 import { guardarFotoBicicleta } from '../../bicicletas/foto-bicicleta.servicio';
 import { mapearMovimiento } from './acceso.mapeador';
 import * as accesoRepositorio from './acceso.repositorio';
@@ -28,6 +21,7 @@ import {
   registrarMovimiento,
   notificarMovimiento
 } from './registro-movimiento.servicio';
+import { crearRegistroParcial } from './registro-parcial.servicio';
 
 type DatosGestionManual = {
   guardiaId: string;
@@ -131,16 +125,19 @@ const buscarIdentidadManual = async (datos: DatosBuscarGestionManual, db?: Clien
   }
 
   const coincidencias = await accesoRepositorio.buscarIdentidadesManuales(criterios, db);
-  const usuario = coincidencias[0];
-  if (!usuario) return null;
-  asegurarMismaCuenta(coincidencias, correo, rut);
-  if (!usuario.cuentaActiva || usuario.eliminadoEn) {
+  const cuentasEliminadas = coincidencias.filter((cuenta) => cuenta.eliminadoEn);
+  const cuentasVigentes = coincidencias.filter((cuenta) => !cuenta.eliminadoEn);
+  const [identidad] = cuentasVigentes;
+  if (!identidad) return { identidad: null, cuentasEliminadas };
+
+  asegurarMismaCuenta(cuentasVigentes, correo, rut);
+  if (!identidad.cuentaActiva) {
     throw new ErrorHttp(409, 'La cuenta no está habilitada. Solicita apoyo a administración.');
   }
 
-  impedirAutovalidacion(usuario.id, datos.guardiaId, datos.rol);
-  if (db) await accesoRepositorio.bloquearUsuarioManual(usuario.id, db);
-  return usuario;
+  impedirAutovalidacion(identidad.id, datos.guardiaId, datos.rol);
+  if (db) await accesoRepositorio.bloquearUsuarioManual(identidad.id, db);
+  return { identidad, cuentasEliminadas };
 };
 
 const mapearBicicletaManual = (
@@ -214,7 +211,7 @@ const crearBicicletaManual = async (
 };
 
 export const buscarCoincidenciaGestionManual = async (datos: DatosBuscarGestionManual) => {
-  const identidad = await buscarIdentidadManual(datos);
+  const { identidad } = await buscarIdentidadManual(datos);
   if (!identidad) return null;
   const usuario = await accesoRepositorio.buscarUsuarioGestionManual(identidad);
   if (!usuario) throw new ErrorHttp(409, 'Los datos de la cuenta cambiaron. Vuelve a consultar.');
@@ -237,7 +234,7 @@ export const buscarCoincidenciaGestionManual = async (datos: DatosBuscarGestionM
 export const registrarGestionManual = async (datos: DatosGestionManual) => {
   const estado = datos.denegar ? EstadoMovimiento.DENEGADO : EstadoMovimiento.CONFIRMADO;
   const movimientoCompleto = await accesoRepositorio.ejecutarEnTransaccion(async (db) => {
-    const identidad = await buscarIdentidadManual(datos, db);
+    const { identidad, cuentasEliminadas } = await buscarIdentidadManual(datos, db);
     let usuario = identidad
       ? await accesoRepositorio.buscarUsuarioPorCriterios([identidad], db)
       : null;
@@ -247,40 +244,21 @@ export const registrarGestionManual = async (datos: DatosGestionManual) => {
 
     let tokenCompletarRegistro: string | null = null;
     if (!usuario) {
-      if (!datos.correo?.trim() || !datos.rut?.trim()) {
-        throw new ErrorHttp(
-          400,
-          'Para registrar un usuario nuevo debes indicar correo institucional y RUT'
-        );
-      }
-
       if (datos.tipo !== TipoMovimiento.INGRESO) {
         throw new ErrorHttp(404, 'Usuario no encontrado para registrar retiro manual');
       }
 
-      const correoNormalizado = datos.correo.trim().toLowerCase();
-      const rolAsignado = resolverRolRegistrable(correoNormalizado);
-      tokenCompletarRegistro = estado === EstadoMovimiento.CONFIRMADO ? crearTokenSeguro() : null;
-
-      usuario = await accesoRepositorio.crearUsuario(
+      const registro = await crearRegistroParcial(
         {
-          nombre: datos.nombre?.trim() || 'Registro pendiente',
-          correo: correoNormalizado,
-          rut: datos.rut,
-          rol: rolAsignado,
-          contrasenaHash: await bcrypt.hash(crearTokenSeguro(), 12),
-          cuentaActiva: true,
-          correoVerificado: false,
-          registroParcial: true,
-          tokenVerificacionCorreo: tokenCompletarRegistro
-            ? hashearToken(tokenCompletarRegistro)
-            : null,
-          tokenVerificacionCorreoExpiraEn: tokenCompletarRegistro
-            ? new Date(Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo)
-            : null
+          persona: datos,
+          cuentasEliminadas,
+          guardiaId: datos.guardiaId,
+          conEnlace: estado === EstadoMovimiento.CONFIRMADO
         },
         db
       );
+      usuario = registro.usuario;
+      tokenCompletarRegistro = registro.token;
     } else if (usuario.registroParcial && datos.tipo === TipoMovimiento.RETIRO) {
       throw new ErrorHttp(
         409,
