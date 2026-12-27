@@ -68,11 +68,16 @@ final _palabraNombre = RegExp(
   r"^[A-Za-zÀ-ÖØ-öø-ſ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ſ]+)*$",
 );
 
+const _enlacesNombre = {'de', 'del', 'la', 'las', 'los', 'san', 'santa', 'y'};
+
 List<String> _palabras(String nombre) => nombre
     .trim()
     .split(RegExp(r'\s+'))
     .where((palabra) => palabra.isNotEmpty)
     .toList();
+
+bool _esEnlace(String palabra) =>
+    _enlacesNombre.contains(palabra.toLowerCase());
 
 bool nombreCompletoValido(String valor) {
   final palabras = _palabras(valor);
@@ -80,20 +85,18 @@ bool nombreCompletoValido(String valor) {
 }
 
 String nombreCorto(String nombreCompleto) {
-  final partes = nombreCompleto
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((p) => p.isNotEmpty)
-      .toList();
+  final palabras = _palabras(nombreCompleto);
+  if (palabras.length < 3) {
+    return palabras.join(' ');
+  }
 
-  if (partes.isEmpty) {
-    return nombreCompleto.trim();
+  var fin = palabras.length > 3 ? palabras.length - 2 : 1;
+  while (_esEnlace(palabras[fin]) && fin < palabras.length - 1) {
+    fin++;
   }
-  if (partes.length >= 4) {
-    return '${partes[0]} ${partes[2]}';
+  var inicio = fin;
+  while (inicio > 1 && _esEnlace(palabras[inicio - 1])) {
+    inicio--;
   }
-  if (partes.length >= 2) {
-    return '${partes[0]} ${partes[1]}';
-  }
-  return partes[0];
+  return [palabras.first, ...palabras.sublist(inicio, fin + 1)].join(' ');
 }
