@@ -122,7 +122,7 @@ describe('validación en el navegador', () => {
       'Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo.'
     );
     expect(validarValor('Ana', reglasEnPagina(registro, 'nombre'))).toBe(
-      'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido).'
+      'Ingresa al menos un nombre y un apellido, solo con letras.'
     );
     expect(validarValor('otra', reglasEnPagina(registro, 'confirmacion'), clave)).toBe(
       'Las contraseñas no coinciden.'
