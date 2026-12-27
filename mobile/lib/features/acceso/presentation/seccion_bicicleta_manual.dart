@@ -243,9 +243,7 @@ class SeccionBicicletaManual extends StatelessWidget {
                     controlador: campos.color,
                     textoVacio: 'Sin color',
                     editable: CampoColorBicicleta(
-                      key: ValueKey(
-                        'color-manual-${bicicletaSeleccionadaId ?? 'nuevo'}',
-                      ),
+                      key: ValueKey('color-${campos.versionBicicleta}'),
                       valorInicial: campos.color.text,
                       habilitado: true,
                       helperText: ayudaColorBicicleta,
@@ -269,9 +267,7 @@ class SeccionBicicletaManual extends StatelessWidget {
                     controlador: campos.aro,
                     textoVacio: 'Sin aro',
                     editable: FormField<String>(
-                      key: ValueKey(
-                        'aro-manual-${bicicletaSeleccionadaId ?? 'nuevo'}-${campos.aro.text}',
-                      ),
+                      key: ValueKey('aro-${campos.versionBicicleta}'),
                       initialValue: normalizarAroBicicleta(
                             campos.aro.text,
                           ) ??
