@@ -199,13 +199,13 @@ void main() {
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Número de serie'),
-      'sn999',
+      'sn 999 b',
     );
     await tocarTexto(tester, 'Guardar');
 
     final cuerpo = api.cuerpoDe('PATCH /bicicletas/b1');
     expect(cuerpo['descripcion'], 'Urbana celeste');
-    expect(cuerpo['numeroSerie'], 'SN999');
+    expect(cuerpo['numeroSerie'], 'SN999B');
     expect(find.text('Datos editados correctamente'), findsOneWidget);
     expect(
       api.llamadas.where((l) => l == 'GET /bicicletas').length,
@@ -244,7 +244,7 @@ void main() {
 
     await tocarTexto(tester, 'Guardar');
 
-    expect(find.text('Toma o sube una foto.'), findsOneWidget);
+    expect(find.text('Toma o sube una foto de la bicicleta.'), findsOneWidget);
     expect(api.llamadas, isNot(contains('POST /bicicletas')));
   });
 }
