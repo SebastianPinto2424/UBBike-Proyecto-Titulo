@@ -131,7 +131,7 @@ class CamposGestionManual {
       bicicletaModelo: modelo.text.trim(),
       bicicletaColor: colorNormalizado,
       bicicletaAro: aroNormalizado,
-      bicicletaNumeroSerie: numeroSerie.text.trim(),
+      bicicletaNumeroSerie: normalizarNumeroSerieBicicleta(numeroSerie.text),
       bicicletaFotoUrl: fotoUrl,
       crearBicicletaNueva: bicicletaId == null,
     );
