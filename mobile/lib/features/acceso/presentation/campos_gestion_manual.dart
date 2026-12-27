@@ -17,6 +17,10 @@ class CamposGestionManual {
   final aro = TextEditingController();
   final numeroSerie = TextEditingController();
 
+  int _versionBicicleta = 0;
+
+  int get versionBicicleta => _versionBicicleta;
+
   final focoCorreo = FocusNode();
   final focoRut = FocusNode();
   final focoNombre = FocusNode();
@@ -72,12 +76,14 @@ class CamposGestionManual {
         normalizarColorBicicleta(bicicleta.color) ?? bicicleta.color ?? '';
     aro.text = normalizarAroBicicleta(bicicleta.aro) ?? bicicleta.aro ?? '';
     numeroSerie.text = bicicleta.numeroSerie ?? '';
+    _versionBicicleta++;
   }
 
   void limpiarBicicleta() {
     for (final campo in _bicicleta) {
       campo.clear();
     }
+    _versionBicicleta++;
   }
 
   bool soltarIdentidadDe(UsuarioApp persona) {
@@ -96,6 +102,7 @@ class CamposGestionManual {
     for (final campo in _todos) {
       campo.clear();
     }
+    _versionBicicleta++;
   }
 
   String get colorNormalizado {
