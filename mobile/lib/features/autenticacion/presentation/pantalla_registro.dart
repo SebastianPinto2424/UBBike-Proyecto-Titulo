@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
+import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:ubbike/shared/widgets/contenedor_responsivo.dart';
 import 'package:ubbike/shared/widgets/marca_ubbike.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
@@ -109,15 +110,13 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                         icono: Icons.person_outline,
                         helperText: _ayudaSiActivo(
                           nombreFocusNode,
-                          'Dos nombres y dos apellidos (ej: Nombre Nombre Apellido Apellido)',
+                          ayudaNombreCompleto,
                         ),
                       ),
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
-                      validator: (value) {
-                        return _validarNombreRegistroFrontend(value);
-                      },
+                      validator: validarNombreCompleto,
                     ),
                     const SizedBox(height: 24),
                     TextFormField(
@@ -128,7 +127,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                         icono: Icons.badge_outlined,
                         helperText: _ayudaSiActivo(
                           rutFocusNode,
-                          'Con guion, formato xx.xxx.xxx-x',
+                          ayudaRut,
                         ),
                       ),
                       keyboardType: TextInputType.text,
@@ -137,9 +136,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                       autocorrect: false,
                       enableSuggestions: false,
                       textCapitalization: TextCapitalization.none,
-                      validator: (value) {
-                        return _validarRutRegistroFrontend(value);
-                      },
+                      validator: validarRut,
                     ),
                     const SizedBox(height: 24),
                     TextFormField(
@@ -150,7 +147,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                         icono: Icons.mail_outline,
                         helperText: _ayudaSiActivo(
                           correoFocusNode,
-                          'Debe terminar en @ubiobio.cl o @alumnos.ubiobio.cl',
+                          ayudaCorreoInstitucional,
                         ),
                       ),
                       keyboardType: TextInputType.emailAddress,
@@ -162,27 +159,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                         AutofillHints.username,
                         AutofillHints.email,
                       ],
-                      validator: (value) {
-                        final correo = value?.trim() ?? '';
-                        if (correo.isEmpty) {
-                          return 'El correo es obligatorio.';
-                        }
-                        if (correo.length > 160) {
-                          return 'Máximo 160 caracteres.';
-                        }
-                        final correoValido =
-                            RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
-                        if (!correoValido.hasMatch(correo)) {
-                          return 'Ingresa un correo válido. Ej: estudiante@alumnos.ubiobio.cl';
-                        }
-                        final correoNormalizado = correo.toLowerCase();
-                        if (!correoNormalizado.endsWith('@ubiobio.cl') &&
-                            !correoNormalizado
-                                .endsWith('@alumnos.ubiobio.cl')) {
-                          return 'Debe ser @ubiobio.cl o @alumnos.ubiobio.cl';
-                        }
-                        return null;
-                      },
+                      validator: validarCorreoInstitucional,
                     ),
                     const SizedBox(height: 24),
                     CampoContrasena(
@@ -275,32 +252,4 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
       Navigator.of(context).pop();
     }
   }
-}
-
-String? _validarNombreRegistroFrontend(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'El nombre es obligatorio.';
-  }
-  if (texto.length > 120) {
-    return 'Máximo 120 caracteres.';
-  }
-  if (!nombreCompletoValido(texto)) {
-    return 'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido).';
-  }
-  return null;
-}
-
-String? _validarRutRegistroFrontend(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'El RUT es obligatorio.';
-  }
-  if (!texto.contains('-')) {
-    return 'El RUT debe incluir el guion (xx.xxx.xxx-x).';
-  }
-  if (!rutValido(texto)) {
-    return 'RUT inválido. Revisa el número y el dígito verificador.';
-  }
-  return null;
 }
