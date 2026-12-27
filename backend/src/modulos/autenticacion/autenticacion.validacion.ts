@@ -15,7 +15,7 @@ export const reglasContrasena = {
 };
 
 const mensajeNombre = {
-  'any.invalid': 'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido)'
+  'any.invalid': 'Ingresa al menos un nombre y un apellido, solo con letras'
 };
 
 const mensajeRut = {
