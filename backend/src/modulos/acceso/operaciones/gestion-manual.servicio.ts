@@ -58,6 +58,10 @@ type DatosBuscarGestionManual = {
   rut?: string;
 };
 
+type IdentidadManual = Awaited<
+  ReturnType<typeof accesoRepositorio.buscarIdentidadesManuales>
+>[number];
+
 const limpiarRut = (rut: string) => rut.replace(/\./g, '').replace('-', '').toUpperCase();
 
 const formatearRutConPuntos = (rutLimpio: string) => {
@@ -86,6 +90,29 @@ const obtenerVariantesRut = (rut?: string) => {
   ];
 };
 
+const asegurarMismaCuenta = (cuentas: IdentidadManual[], correo?: string, rut?: string) => {
+  const [cuenta, otra] = cuentas;
+
+  if (otra) {
+    throw new ErrorHttp(
+      409,
+      'El correo y el RUT pertenecen a cuentas distintas. Revisa los datos.'
+    );
+  }
+  if (correo && correo !== cuenta.correo) {
+    throw new ErrorHttp(
+      409,
+      'El RUT ya está registrado, pero el correo no coincide. Revisa los datos.'
+    );
+  }
+  if (rut && (!cuenta.rut || limpiarRut(rut) !== limpiarRut(cuenta.rut))) {
+    throw new ErrorHttp(
+      409,
+      'El correo ya está registrado, pero el RUT no coincide. Revisa los datos.'
+    );
+  }
+};
+
 const buscarIdentidadManual = async (datos: DatosBuscarGestionManual, db?: ClientePrisma) => {
   const criterios: Prisma.UsuarioWhereInput[] = [];
   const correo = datos.correo?.trim().toLowerCase();
@@ -106,16 +133,7 @@ const buscarIdentidadManual = async (datos: DatosBuscarGestionManual, db?: Clien
   const coincidencias = await accesoRepositorio.buscarIdentidadesManuales(criterios, db);
   const usuario = coincidencias[0];
   if (!usuario) return null;
-  if (
-    coincidencias.length > 1 ||
-    (correo && correo !== usuario.correo) ||
-    (rut && (!usuario.rut || limpiarRut(rut) !== limpiarRut(usuario.rut)))
-  ) {
-    throw new ErrorHttp(
-      409,
-      'El correo y el RUT no identifican una única cuenta. Revisa los datos.'
-    );
-  }
+  asegurarMismaCuenta(coincidencias, correo, rut);
   if (!usuario.cuentaActiva || usuario.eliminadoEn) {
     throw new ErrorHttp(409, 'La cuenta no está habilitada. Solicita apoyo a administración.');
   }
