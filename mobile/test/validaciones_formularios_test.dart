@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
 import 'package:ubbike/shared/utilidades/opciones_bicicleta.dart';
+import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ubbike/features/acceso/presentation/dialogo_nota_cierre.dart';
 import 'package:ubbike/features/acceso/presentation/validaciones_gestion_manual.dart';
@@ -16,18 +17,91 @@ void main() {
       expect(rutValido('123456785'), isFalse);
     });
 
-    test('exige dos nombres y dos apellidos', () {
-      expect(nombreCompletoValido('Juan Carlos Perez Soto'), isTrue);
-      expect(nombreCompletoValido('Juan Carlos Pérez Soto'), isTrue);
-      expect(nombreCompletoValido('Juan Perez'), isFalse);
-      expect(nombreCompletoValido('Juan Carlos Perez'), isFalse);
-      expect(nombreCompletoValido('Juan 123 Perez Soto'), isFalse);
+    test('acepta cualquier nombre real con al menos un apellido', () {
+      for (final nombre in [
+        'Juan Perez',
+        'Juan Carlos Pérez',
+        'Juan Carlos Pérez Soto',
+        'María de los Ángeles Soto Rojas',
+        'José Ruiz-Tagle Vial',
+        "Ana O'Higgins",
+        'Ana O’Higgins',
+        'Loïc Müller',
+      ]) {
+        expect(nombreCompletoValido(nombre), isTrue, reason: nombre);
+      }
+    });
+
+    test('rechaza un nombre sin apellido, con números o con otros signos', () {
+      for (final nombre in [
+        '',
+        'Juan',
+        'Juan 123 Perez Soto',
+        'Juan Pérez.',
+        'Juan -Pérez',
+        'Juan @Pérez',
+      ]) {
+        expect(nombreCompletoValido(nombre), isFalse, reason: nombre);
+      }
     });
 
     test('obtiene nombre corto para saludos', () {
-      expect(nombreCorto('Juan Carlos Perez Soto'), 'Juan Perez');
-      expect(nombreCorto('Juan Perez'), 'Juan Perez');
-      expect(nombreCorto('Juan'), 'Juan');
+      const cortos = {
+        'Juan': 'Juan',
+        'Juan Perez': 'Juan Perez',
+        'María Soto Rojas': 'María Soto',
+        'Rosa del Río': 'Rosa del Río',
+        'Juan Carlos Perez Soto': 'Juan Perez',
+        'Ana De la Fuente Soto': 'Ana De la Fuente',
+        'Ana María de la Fuente': 'Ana de la Fuente',
+        'Juan Pablo San Martín Rojas': 'Juan San Martín',
+        'María de los Ángeles Soto Rojas': 'María Soto',
+      };
+      cortos.forEach((completo, corto) {
+        expect(nombreCorto(completo), corto);
+      });
+    });
+
+    test('cada error explica qué corregir', () {
+      expect(validarNombreCompleto(' '), 'El nombre es obligatorio.');
+      expect(
+        validarNombreCompleto('Juan'),
+        'Ingresa al menos un nombre y un apellido, solo con letras.',
+      );
+      expect(
+        validarNombreCompleto('Juan ${'a' * 120}'),
+        'Máximo 120 caracteres.',
+      );
+      expect(validarNombreCompleto('Juan Pérez'), isNull);
+
+      expect(validarRut(''), 'El RUT es obligatorio.');
+      expect(
+        validarRut('12.345.678'),
+        'El RUT debe incluir el guion (xx.xxx.xxx-x).',
+      );
+      expect(
+        validarRut('12.345.678-9'),
+        'RUT inválido. Revisa el número y el dígito verificador.',
+      );
+      expect(validarRut('12.345.678-5'), isNull);
+
+      expect(validarCorreo(null), 'El correo es obligatorio.');
+      expect(validarCorreo('${'a' * 160}@gmail.com'), 'Máximo 160 caracteres.');
+      expect(
+        validarCorreo('ana@gmail'),
+        'Ingresa un correo válido. Ej: estudiante@alumnos.ubiobio.cl',
+      );
+      expect(validarCorreo('ana@gmail.com'), isNull);
+
+      expect(
+        validarCorreoInstitucional(''),
+        'El correo es obligatorio.',
+      );
+      expect(
+        validarCorreoInstitucional('ana@gmail.com'),
+        'Debe ser @ubiobio.cl o @alumnos.ubiobio.cl',
+      );
+      expect(validarCorreoInstitucional('Ana@Alumnos.Ubiobio.cl'), isNull);
     });
   });
 
@@ -43,6 +117,8 @@ void main() {
       expect(normalizarColorBicicleta('plomo'), 'Gris');
       expect(normalizarColorBicicleta('negro / rojo / plateado'),
           'Negro / Rojo / Plateado');
+      expect(normalizarColorBicicleta('Negro Y Rojo'), 'Negro / Rojo');
+      expect(normalizarColorBicicleta('Rojo E Azul'), 'Rojo / Azul');
       expect(normalizarColorBicicleta('negro/rojo/azul/verde'), isNull);
       expect(normalizarColorBicicleta('negro/inventado'), isNull);
     });
@@ -60,39 +136,91 @@ void main() {
       expect(validarMarcaBicicleta('A'), isNotNull);
       expect(validarModeloBicicleta('ATX 720'), isNull);
       expect(validarColorBicicleta('azul marino'), isNull);
-      expect(validarColorBicicleta('azul123'), isNotNull);
+      expect(
+        validarColorBicicleta('azul123'),
+        'Elige un color de la lista. Ej: Negro / Rojo',
+      );
       expect(validarNumeroSerieBicicleta('AB-1234'), isNull);
-      expect(validarNumeroSerieBicicleta('AB 1234'), isNotNull);
+      expect(
+        validarNumeroSerieBicicleta('AB1234*'),
+        'Usa solo letras, números y guion.',
+      );
+    });
+
+    test('acepta marcas y modelos como los escribe el fabricante', () {
+      for (final marca in [
+        "B'Twin",
+        'B’Twin',
+        'Citroën',
+        'Riese & Müller',
+        'S-Works',
+      ]) {
+        expect(validarMarcaBicicleta(marca), isNull, reason: marca);
+      }
+      for (final modelo in [
+        'Talon E+ 3',
+        'Trance X 29/1',
+        'Talon 3 (2022)',
+        '2.0',
+      ]) {
+        expect(validarModeloBicicleta(modelo), isNull, reason: modelo);
+      }
+      for (final texto in ['Trek!!', '<b>x</b>']) {
+        expect(validarMarcaBicicleta(texto), isNotNull, reason: texto);
+        expect(validarModeloBicicleta(texto), isNotNull, reason: texto);
+      }
+    });
+
+    test('la serie se puede escribir con espacios y se guarda sin ellos', () {
+      expect(validarNumeroSerieBicicleta('wtu 2026 a0315'), isNull);
+      expect(
+        normalizarNumeroSerieBicicleta(' wtu 2026 a0315 '),
+        'WTU2026A0315',
+      );
+      expect(
+        validarNumeroSerieBicicleta('A 1 2'),
+        'Debe tener al menos 4 caracteres.',
+      );
+      expect(validarNumeroSerieBicicleta('  '), 'Ingresa el número de serie.');
     });
   });
 
   group('validaciones alineadas con el backend', () {
-    test('la gestion manual exige RUT con digito verificador correcto', () {
-      expect(validarRutGestionManual('12.345.678-5'), isNull);
-      expect(validarRutGestionManual('12.345.678-9'), isNotNull);
-      expect(validarRutGestionManual('12.345.678'), isNotNull);
-      expect(validarRutGestionManual(''), isNull);
-      expect(validarRutGestionManual('', requerido: true), isNotNull);
-    });
-
-    test('un registro parcial nuevo exige correo institucional', () {
+    test('en Manual basta el correo o el RUT para buscar a la persona', () {
+      expect(validarCorreoGestionManual('', ''), 'Ingresa correo o RUT.');
+      expect(validarCorreoGestionManual('', '12.345.678-5'), isNull);
       expect(validarCorreoGestionManual('ana@gmail.com', ''), isNull);
       expect(
-        validarCorreoGestionManual('ana@gmail.com', '', requiereCorreo: true),
-        'Usa un correo @ubiobio.cl o @alumnos.ubiobio.cl.',
-      );
-      expect(
-        validarCorreoGestionManual('ana@alumnos.ubiobio.cl', '',
-            requiereCorreo: true),
-        isNull,
+        validarCorreoGestionManual('ana@gmail', ''),
+        validarCorreo('ana@gmail'),
       );
     });
 
-    test('la descripcion manual usa el mismo limite que la bicicleta', () {
-      expect(validarDescripcionBicicletaManual('Bici roja', true), isNull);
-      expect(validarDescripcionBicicletaManual('x' * 101, true), isNotNull);
-      expect(validarDescripcionBicicletaManual('123', true), isNotNull);
-      expect(validarDescripcionBicicletaManual('', false), isNull);
+    test('en Manual una persona nueva exige correo institucional', () {
+      String? correo(String valor) => validarCorreoGestionManual(
+            valor,
+            '12.345.678-5',
+            requiereCorreo: true,
+          );
+
+      expect(correo(''), 'El correo es obligatorio.');
+      expect(
+        correo('ana@gmail.com'),
+        'Debe ser @ubiobio.cl o @alumnos.ubiobio.cl',
+      );
+      expect(correo('ana@alumnos.ubiobio.cl'), isNull);
+    });
+
+    test('un dato que no es obligatorio igual se revisa si se escribe', () {
+      expect(validarSiCorresponde('', validarRut, requerido: false), isNull);
+      expect(
+        validarSiCorresponde(' ', validarRut, requerido: true),
+        'El RUT es obligatorio.',
+      );
+      expect(
+        validarSiCorresponde('12.345.678-9', validarRut, requerido: false),
+        validarRut('12.345.678-9'),
+      );
     });
 
     test('el motivo de cierre de central tiene entre 3 y 600 caracteres', () {
