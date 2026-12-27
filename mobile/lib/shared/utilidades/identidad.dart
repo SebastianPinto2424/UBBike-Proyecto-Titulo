@@ -65,16 +65,18 @@ bool rutValido(String valor) {
 }
 
 final _palabraNombre = RegExp(
-  r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:['-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$",
+  r"^[A-Za-zÀ-ÖØ-öø-ſ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ſ]+)*$",
 );
 
+List<String> _palabras(String nombre) => nombre
+    .trim()
+    .split(RegExp(r'\s+'))
+    .where((palabra) => palabra.isNotEmpty)
+    .toList();
+
 bool nombreCompletoValido(String valor) {
-  final partes =
-      valor.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-  if (partes.length != 4) {
-    return false;
-  }
-  return partes.every(_palabraNombre.hasMatch);
+  final palabras = _palabras(valor);
+  return palabras.length >= 2 && palabras.every(_palabraNombre.hasMatch);
 }
 
 String nombreCorto(String nombreCompleto) {
