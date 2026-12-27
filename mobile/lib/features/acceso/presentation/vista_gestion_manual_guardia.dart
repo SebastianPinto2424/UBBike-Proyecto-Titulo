@@ -201,6 +201,7 @@ class _VistaGestionManualGuardiaState
       final corrigio = campos.soltarIdentidadDe(anterior.usuario);
       actualizandoCampos = false;
       if (!corrigio) return;
+      _ponerFoto(null);
     }
 
     temporizadorBusqueda?.cancel();
@@ -233,8 +234,6 @@ class _VistaGestionManualGuardiaState
       busquedaRealizada = realizada;
       coincidenciaManual = null;
       bicicletaSeleccionadaId = null;
-      fotoBicicletaManual = null;
-      errorFotoBicicletaManual = null;
       errorBusquedaManual = error;
     });
   }
@@ -254,7 +253,6 @@ class _VistaGestionManualGuardiaState
 
       if (coincidencia == null) {
         _limpiarNombreSiAutocompletado();
-        campos.limpiarBicicleta();
         _reiniciarBusqueda(buscando: false, realizada: true);
         return;
       }
