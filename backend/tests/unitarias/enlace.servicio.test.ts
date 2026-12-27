@@ -202,7 +202,7 @@ describe('envío de los formularios', () => {
       tipo: 'formulario',
       nombre: 'Ana',
       errores: {
-        nombre: 'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido).'
+        nombre: 'Ingresa al menos un nombre y un apellido, solo con letras.'
       }
     });
   });
@@ -210,10 +210,7 @@ describe('envío de los formularios', () => {
   it.each([
     ['', 'El nombre es obligatorio.'],
     ['   ', 'El nombre es obligatorio.'],
-    [
-      'Ana María Rojas Soto Pérez',
-      'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido).'
-    ],
+    ['Ana 123', 'Ingresa al menos un nombre y un apellido, solo con letras.'],
     ['a'.repeat(121), 'Máximo 120 caracteres.']
   ])('valida el nombre %p con los mensajes de la app', async (nombre, mensaje) => {
     await expect(
