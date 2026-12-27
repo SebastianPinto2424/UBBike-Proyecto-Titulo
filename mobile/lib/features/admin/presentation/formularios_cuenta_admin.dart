@@ -4,6 +4,7 @@ import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/core/modelos/usuario_app.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
+import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario_autenticacion.dart';
 
@@ -145,12 +146,9 @@ class _HojaCrearUsuarioState extends State<HojaCrearUsuario> {
                 decoration: decoracionCampoAutenticacion(
                   labelText: 'Nombre completo',
                   icono: Icons.person_outline,
-                  helperText: _ayudaSiActivo(
-                    nombreFocus,
-                    'Dos nombres y dos apellidos (ej: Nombre Nombre Apellido Apellido)',
-                  ),
+                  helperText: _ayudaSiActivo(nombreFocus, ayudaNombreCompleto),
                 ),
-                validator: _validarNombreCuentaAdmin,
+                validator: validarNombreCompleto,
               ),
               const SizedBox(height: 18),
               TextFormField(
@@ -179,12 +177,9 @@ class _HojaCrearUsuarioState extends State<HojaCrearUsuario> {
                 decoration: decoracionCampoAutenticacion(
                   labelText: 'RUT',
                   icono: Icons.badge_outlined,
-                  helperText: _ayudaSiActivo(
-                    rutFocus,
-                    'Con guion, formato xx.xxx.xxx-x',
-                  ),
+                  helperText: _ayudaSiActivo(rutFocus, ayudaRut),
                 ),
-                validator: _validarRutCuentaAdmin,
+                validator: validarRut,
               ),
               const SizedBox(height: 20),
               BotonesAccion.confirmacion(
@@ -277,7 +272,7 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
                 controller: controladorNombre,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(labelText: 'Nombre'),
-                validator: _validarNombreCuentaAdmin,
+                validator: validarNombreCompleto,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -303,7 +298,7 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _guardar(),
                 decoration: const InputDecoration(labelText: 'RUT'),
-                validator: _validarRutCuentaAdmin,
+                validator: validarRut,
               ),
               const SizedBox(height: 20),
               BotonesAccion.confirmacion(
@@ -318,20 +313,6 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
       ),
     );
   }
-}
-
-String? _validarNombreCuentaAdmin(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'El nombre es obligatorio.';
-  }
-  if (texto.length > 120) {
-    return 'Máximo 120 caracteres.';
-  }
-  if (!nombreCompletoValido(texto)) {
-    return 'Ingresa dos nombres y dos apellidos (Nombre Nombre Apellido Apellido).';
-  }
-  return null;
 }
 
 String _ayudaCorreo(RolUsuario rol) {
@@ -380,23 +361,6 @@ String? _validarCorreoCuentaAdmin(
       dominio != null &&
       !texto.toLowerCase().endsWith(dominio)) {
     return '${_quienPorRol(rol)} debe usar un correo $dominio';
-  }
-  return null;
-}
-
-String? _validarRutCuentaAdmin(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'El RUT es obligatorio.';
-  }
-  if (!texto.contains('-')) {
-    return 'El RUT debe incluir el guion (xx.xxx.xxx-x).';
-  }
-  if (texto.length > 20) {
-    return 'Máximo 20 caracteres.';
-  }
-  if (!rutValido(texto)) {
-    return 'RUT inválido. Revisa el número y el dígito verificador.';
   }
   return null;
 }
