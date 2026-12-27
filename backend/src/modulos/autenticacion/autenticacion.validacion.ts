@@ -68,7 +68,7 @@ const esquemaCorreoInstitucional = Joi.string()
 
 const esquemaCorreoRegistrado = Joi.string().trim().lowercase().email().max(160);
 
-export const esquemaRegistro = Joi.object({
+export const esquemaIdentidad = Joi.object({
   nombre: esquemaNombre.required(),
   rut: Joi.string()
     .trim()
@@ -80,9 +80,10 @@ export const esquemaRegistro = Joi.object({
       'string.empty': 'Escribe tu RUT',
       'any.required': 'Escribe tu RUT'
     }),
-  correo: esquemaCorreoInstitucional.required(),
-  contrasena: esquemaContrasena
+  correo: esquemaCorreoInstitucional.required()
 });
+
+export const esquemaRegistro = esquemaIdentidad.append({ contrasena: esquemaContrasena });
 
 const esquemaTokenEnlace = Joi.string().trim().max(255);
 
