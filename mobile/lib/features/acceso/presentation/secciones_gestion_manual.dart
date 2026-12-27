@@ -9,6 +9,7 @@ import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart'
 import 'package:ubbike/features/acceso/presentation/validaciones_gestion_manual.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:ubbike/shared/widgets/campo_solo_lectura.dart';
 
 class SeccionUsuarioManual extends StatelessWidget {
@@ -53,12 +54,13 @@ class SeccionUsuarioManual extends StatelessWidget {
           focusNode: campos.focoCorreo,
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
+          enableSuggestions: false,
           textCapitalization: TextCapitalization.none,
           decoration: decoracionCampoGestionManual(
             labelText: 'Correo institucional',
             helperText: ayudaSiActivo(
               campos.focoCorreo,
-              'Usa correo institucional cuando corresponda.',
+              ayudaCorreoInstitucional,
             ),
           ),
           validator: (valor) => validarCorreoGestionManual(
@@ -72,23 +74,24 @@ class SeccionUsuarioManual extends StatelessWidget {
           controller: campos.rut,
           focusNode: campos.focoRut,
           autocorrect: false,
+          enableSuggestions: false,
           inputFormatters: [FormateadorRut()],
           decoration: decoracionCampoGestionManual(
             labelText: 'RUT',
-            helperText: ayudaSiActivo(
-              campos.focoRut,
-              'Escribe el guion; los puntos se agregan solos.',
-            ),
+            helperText: ayudaSiActivo(campos.focoRut, ayudaRut),
           ),
-          validator: (valor) => validarRutGestionManual(
+          validator: (valor) => validarSiCorresponde(
             valor,
+            validarRut,
             requerido: requiereDatosNuevos,
           ),
         ),
         const SizedBox(height: 12),
         if (datos != null)
           CampoSoloLectura(
-            decoracion: decoracionCampoGestionManual(labelText: 'Nombre'),
+            decoracion: decoracionCampoGestionManual(
+              labelText: 'Nombre completo',
+            ),
             controlador: campos.nombre,
             textoVacio: 'Sin nombre',
           )
@@ -98,16 +101,13 @@ class SeccionUsuarioManual extends StatelessWidget {
             focusNode: campos.focoNombre,
             textCapitalization: TextCapitalization.words,
             decoration: decoracionCampoGestionManual(
-              labelText: 'Nombre',
-              hintText: 'Nombre y apellido de la persona',
-              helperText: ayudaSiActivo(
-                campos.focoNombre,
-                'Nombre real para identificar a la persona.',
-              ),
+              labelText: 'Nombre completo',
+              helperText: ayudaSiActivo(campos.focoNombre, ayudaNombreCompleto),
             ),
             onChanged: (_) => onNombreEditado(),
-            validator: (valor) => validarNombreGestionManual(
+            validator: (valor) => validarSiCorresponde(
               valor,
+              validarNombreCompleto,
               requerido: requiereDatosNuevos,
             ),
           ),
@@ -169,7 +169,7 @@ class AccionesGestionManual extends StatelessWidget {
             alignLabelWithHint: true,
             helperText: ayudaSiActivo(
               campos.focoComentario,
-              'Solo observaciones operativas si corresponde.',
+              'Solo observaciones operativas si corresponde',
             ),
           ),
           validator: (valor) => validarCampoOpcionalGestionManual(valor, 600),
