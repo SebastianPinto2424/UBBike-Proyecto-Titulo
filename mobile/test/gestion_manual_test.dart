@@ -52,6 +52,7 @@ void main() {
       campos.rut.text = '11.111.111-1';
       campos.descripcion.text = ' Bici azul ';
       campos.aro.text = ' 29 ';
+      campos.numeroSerie.text = ' wtu 2026 a0315 ';
 
       final solicitud = campos.solicitud(
         tipo: 'INGRESO',
@@ -65,6 +66,7 @@ void main() {
       expect(solicitud.correo, 'ana@alumnos.ubiobio.cl');
       expect(solicitud.bicicletaDescripcion, 'Bici azul');
       expect(solicitud.bicicletaAro, '29');
+      expect(solicitud.bicicletaNumeroSerie, 'WTU2026A0315');
       expect(solicitud.bicicleteroId, 'bicicletero-1');
       expect(solicitud.crearBicicletaNueva, isTrue);
     });
