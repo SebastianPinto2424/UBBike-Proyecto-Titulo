@@ -53,18 +53,63 @@ describe('buscarCoincidenciaGestionManual', () => {
   });
 
   it.each([
-    ['correo de otra cuenta', [{ ...identidad, correo: 'otra@ubiobio.cl' }]],
-    ['RUT distinto', [{ ...identidad, rut: '22.222.222-2' }]],
-    ['RUT ausente en la cuenta', [{ ...identidad, rut: null }]],
-    ['dos cuentas coincidentes', [identidad, { ...identidad, id: 'u2', rut: '11111111-1' }]],
-    ['cuenta desactivada', [{ ...identidad, cuentaActiva: false }]],
-    ['cuenta eliminada', [{ ...identidad, eliminadoEn: new Date() }]]
-  ] as const)('no expone datos si hay %s', async (_, coincidencias) => {
+    [
+      'el correo es de otra cuenta',
+      [{ ...identidad, rut: '22.222.222-2' }],
+      'El correo ya está registrado, pero el RUT no coincide. Revisa los datos.'
+    ],
+    [
+      'la cuenta del correo no tiene RUT',
+      [{ ...identidad, rut: null }],
+      'El correo ya está registrado, pero el RUT no coincide. Revisa los datos.'
+    ],
+    [
+      'el RUT es de otra cuenta',
+      [{ ...identidad, correo: 'otra@ubiobio.cl' }],
+      'El RUT ya está registrado, pero el correo no coincide. Revisa los datos.'
+    ],
+    [
+      'cada dato es de una cuenta distinta',
+      [
+        { ...identidad, rut: '22.222.222-2' },
+        { ...identidad, id: 'u2', correo: 'otra@ubiobio.cl' }
+      ],
+      'El correo y el RUT pertenecen a cuentas distintas. Revisa los datos.'
+    ],
+    [
+      'la cuenta está desactivada',
+      [{ ...identidad, cuentaActiva: false }],
+      'La cuenta no está habilitada. Solicita apoyo a administración.'
+    ]
+  ] as const)('no expone datos e indica qué revisar si %s', async (_, coincidencias, mensaje) => {
     repo.buscarIdentidadesManuales.mockResolvedValue([...coincidencias]);
     await expect(
       buscarCoincidenciaGestionManual({ ...guardia, correo: identidad.correo, rut: identidad.rut })
-    ).rejects.toMatchObject({ statusCode: 409 });
+    ).rejects.toMatchObject({ statusCode: 409, message: mensaje });
     expect(repo.buscarUsuarioGestionManual).not.toHaveBeenCalled();
+  });
+
+  it('una cuenta eliminada no se muestra y permite registrar de nuevo a la persona', async () => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([
+      { ...identidad, rut: '22.222.222-2', cuentaActiva: false, eliminadoEn: new Date() }
+    ]);
+    await expect(
+      buscarCoincidenciaGestionManual({ ...guardia, correo: identidad.correo, rut: identidad.rut })
+    ).resolves.toBeNull();
+    expect(repo.buscarUsuarioGestionManual).not.toHaveBeenCalled();
+  });
+
+  it('una cuenta eliminada no oculta que el otro dato es de una cuenta vigente', async () => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([
+      { ...identidad, rut: null, cuentaActiva: false, eliminadoEn: new Date() },
+      { ...identidad, id: 'u2', correo: 'otra@ubiobio.cl' }
+    ]);
+    await expect(
+      buscarCoincidenciaGestionManual({ ...guardia, correo: identidad.correo, rut: identidad.rut })
+    ).rejects.toMatchObject({
+      statusCode: 409,
+      message: 'El RUT ya está registrado, pero el correo no coincide. Revisa los datos.'
+    });
   });
 
   it('evita presentar datos de una cuenta que cambió entre las dos lecturas', async () => {
