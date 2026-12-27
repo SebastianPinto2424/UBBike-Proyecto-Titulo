@@ -222,7 +222,8 @@ class _HojaFormularioBicicletaState
 
     final descripcion = controladorDescripcion.text.trim();
     final color = normalizarColorBicicleta(colorTexto) ?? '';
-    final numeroSerie = controladorNumeroSerie.text.trim().toUpperCase();
+    final numeroSerie =
+        normalizarNumeroSerieBicicleta(controladorNumeroSerie.text);
 
     setState(() {
       guardando = true;
@@ -310,7 +311,7 @@ class _HojaFormularioBicicletaState
                   labelText: 'Descripción',
                   helperText: _ayudaSiActivo(
                     descripcionFocusNode,
-                    'Nombre breve para reconocer la bicicleta.',
+                    ayudaDescripcionBicicleta,
                   ),
                 ),
                 textInputAction: TextInputAction.next,
@@ -318,6 +319,7 @@ class _HojaFormularioBicicletaState
               ),
               const SizedBox(height: 12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: TextFormField(
@@ -327,7 +329,7 @@ class _HojaFormularioBicicletaState
                         labelText: 'Marca',
                         helperText: _ayudaSiActivo(
                           marcaFocusNode,
-                          'Usa la marca visible o registrada.',
+                          ayudaMarcaBicicleta,
                         ),
                       ),
                       textInputAction: TextInputAction.next,
@@ -343,7 +345,7 @@ class _HojaFormularioBicicletaState
                         labelText: 'Modelo',
                         helperText: _ayudaSiActivo(
                           modeloFocusNode,
-                          'Usa el modelo visible o una referencia breve.',
+                          ayudaModeloBicicleta,
                         ),
                       ),
                       textInputAction: TextInputAction.next,
@@ -354,13 +356,14 @@ class _HojaFormularioBicicletaState
               ),
               const SizedBox(height: 12),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CampoColorBicicleta(
                       key: ValueKey('color-$_versionRestaurada'),
                       valorInicial: colorTexto,
                       habilitado: !guardando,
-                      helperText: 'Color principal o combinacion simple.',
+                      helperText: ayudaColorBicicleta,
                       onChanged: (valor) => colorTexto = valor,
                     ),
                   ),
@@ -376,7 +379,7 @@ class _HojaFormularioBicicletaState
                           decoration: decoracionCampoFormularioBicicleta(
                             labelText: 'Aro',
                             errorText: field.errorText,
-                            helperText: 'Selecciona la medida del aro.',
+                            helperText: ayudaAroBicicleta,
                           ),
                           items: [
                             const DropdownMenuItem<String>(
@@ -415,10 +418,12 @@ class _HojaFormularioBicicletaState
                   labelText: 'Número de serie',
                   helperText: _ayudaSiActivo(
                     numeroSerieFocusNode,
-                    'Código del marco, sin espacios.',
+                    ayudaNumeroSerieBicicleta,
                   ),
                 ),
                 textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
                 textCapitalization: TextCapitalization.characters,
                 validator: validarNumeroSerieBicicleta,
               ),
@@ -427,7 +432,7 @@ class _HojaFormularioBicicletaState
                 initialValue: fotoSeleccionada,
                 validator: (_) {
                   final foto = fotoSeleccionada?.trim() ?? '';
-                  return foto.isEmpty ? 'Toma o sube una foto.' : null;
+                  return foto.isEmpty ? mensajeFotoBicicleta : null;
                 },
                 builder: (field) {
                   return SelectorFoto(
