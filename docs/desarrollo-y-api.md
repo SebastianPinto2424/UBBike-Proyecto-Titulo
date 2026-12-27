@@ -73,6 +73,7 @@ Convenciones de interfaz:
 - Los mensajes de error nunca muestran detalles tecnicos: sin conexion, `ClienteApi` responde "No pudimos conectar con el servidor..." y ante un error 5xx o una respuesta que no es JSON, "El servidor no responde en este momento...".
 - Los campos de texto libre (motivos, comentarios, descripciones, nombre y referencia del bicicletero) activan la revision ortografica del teclado del sistema con `revisionOrtografica()`, que subraya las palabras mal escritas y ofrece sugerencias. Los campos de correo, RUT, contrasenas, marcas, modelos y numeros de serie no la usan para no marcar como error nombres propios ni codigos.
 - Las validaciones de cada formulario usan los mismos limites que el esquema Joi del endpoint correspondiente.
+- Las reglas, los mensajes y las ayudas de nombre, RUT y correo estan en `shared/utilidades/validaciones_identidad.dart`, y los de la bicicleta en `shared/utilidades/opciones_bicicleta.dart`. Registrarse, Crear cuenta, Registrar bicicleta y Manual usan los mismos, y `registro_parcial_igual_al_registro_test.dart` comprueba que Manual muestre los mismos textos.
 - Los datos que se muestran pero no se pueden editar usan `CampoSoloLectura` (`shared/widgets/campo_solo_lectura.dart`): texto oscuro y legible sobre un fondo suave, sin recibir foco al tocarlo. No llevan un candado por campo; cuando un grupo completo esta bloqueado, una sola linea con candado explica por que. No se usan campos deshabilitados en gris para datos que hay que leer, porque el gris es para lo que no esta disponible. Asi se ven los datos del QR que revisa el guardia y, en la gestion manual, el nombre de la persona encontrada y la bicicleta registrada de un retiro, con un aviso que explica por que no se cambian.
 - Al confirmar, rechazar o cancelar una accion, `soltarFoco()` (`shared/utilidades/foco.dart`) cierra el teclado y deja el formulario sin campo activo, asi el cursor no queda en el ultimo campo ni vuelve a el al cerrarse una hoja o un aviso. Cuando la accion siguiente es escribir, como "Registrar otra bicicleta", `enfocarAlDibujar()` pone el cursor en el primer campo.
 
@@ -301,7 +302,11 @@ POST /accesos/propio
 ```
 
 En gestión manual, si se indican correo y RUT deben identificar a la misma cuenta
-activa. Un ingreso de una persona nueva crea un registro parcial. Si el ingreso se
+activa. Si no coinciden, la respuesta 409 dice cuál de los dos datos revisar. Un
+ingreso de una persona nueva crea un registro parcial y exige nombre completo, correo
+institucional y RUT con las mismas reglas del autorregistro (`esquemaIdentidad`). Una
+cuenta eliminada no bloquea sus datos: la persona se trata como nueva y su correo y
+RUT se liberan igual que en el autorregistro (`liberarIdentificadores`). Si el ingreso se
 confirma, el correo trae el enlace y el titular tiene 24 horas para definir su
 nombre y contraseña. Si se deniega, no se envía enlace hasta un ingreso confirmado
 o una solicitud desde Recuperar. Mientras tanto, el retiro queda bloqueado y el
