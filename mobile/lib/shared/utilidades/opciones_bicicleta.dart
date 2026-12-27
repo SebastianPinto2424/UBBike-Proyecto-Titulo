@@ -159,11 +159,14 @@ const Map<String, String> _aliasColoresBicicleta = {
   'violeta': 'Violeta',
 };
 
-final _tieneLetra = RegExp(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]');
-final _tieneLetraONumero = RegExp(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]');
-final _patronMarcaModelo = RegExp(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .&-]+$');
-final _patronNumeroSerie = RegExp(r'^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$');
-final _separadorColores = RegExp(r'\s*(?:/|\+|,|&|\by\b|\be\b)\s*');
+final _tieneLetra = RegExp(r'[A-Za-zÀ-ÖØ-öø-ſ]');
+final _tieneLetraONumero = RegExp(r'[A-Za-zÀ-ÖØ-öø-ſ0-9]');
+final _patronMarcaModelo = RegExp(r"^[A-Za-zÀ-ÖØ-öø-ſ0-9 .&'’+/()-]+$");
+final _patronNumeroSerie = RegExp(r'^[A-Z0-9]+(?:-[A-Z0-9]+)*$');
+final _separadorColores = RegExp(
+  r'\s*(?:/|\+|,|&|\by\b|\be\b)\s*',
+  caseSensitive: false,
+);
 
 final Map<String, String> _arosPorClave = {
   for (final aro in arosBicicleta) _claveCatalogo(aro): aro,
@@ -238,6 +241,9 @@ String? normalizarColorBicicleta(String? valor) {
   return unicos.length >= 2 ? unicos.join(' / ') : null;
 }
 
+String normalizarNumeroSerieBicicleta(String valor) =>
+    valor.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+
 List<String> sugerirColoresBicicleta(String valor) {
   final clave = _claveCatalogo(valor);
   if (clave.isEmpty) {
@@ -265,6 +271,7 @@ const ayudaAroBicicleta = 'Selecciona la medida del aro';
 const ayudaNumeroSerieBicicleta =
     'Código grabado en el marco, casi siempre bajo los pedales';
 const mensajeFotoBicicleta = 'Toma o sube una foto de la bicicleta.';
+const _signosMarcaModelo = "Solo letras, números y los signos - . & ' + / ( )";
 
 String? validarDescripcionBicicleta(String? valor) {
   final texto = valor?.trim() ?? '';
@@ -295,7 +302,7 @@ String? validarMarcaBicicleta(String? valor) {
     return 'Máximo 40 caracteres.';
   }
   if (!_patronMarcaModelo.hasMatch(texto)) {
-    return 'Solo letras, números y los signos - . &';
+    return _signosMarcaModelo;
   }
   if (!_tieneLetra.hasMatch(texto)) {
     return 'La marca debe incluir texto identificable.';
@@ -312,7 +319,7 @@ String? validarModeloBicicleta(String? valor) {
     return 'Máximo 40 caracteres.';
   }
   if (!_patronMarcaModelo.hasMatch(texto)) {
-    return 'Solo letras, números y los signos - . &';
+    return _signosMarcaModelo;
   }
   if (!_tieneLetraONumero.hasMatch(texto)) {
     return 'El modelo debe incluir texto o números.';
@@ -329,13 +336,13 @@ String? validarColorBicicleta(String? valor) {
     return 'Máximo 60 caracteres.';
   }
   if (normalizarColorBicicleta(texto) == null) {
-    return 'Ingresa un color válido.';
+    return 'Elige un color de la lista. Ej: Negro / Rojo';
   }
   return null;
 }
 
 String? validarNumeroSerieBicicleta(String? valor) {
-  final texto = valor?.trim() ?? '';
+  final texto = normalizarNumeroSerieBicicleta(valor ?? '');
   if (texto.isEmpty) {
     return 'Ingresa el número de serie.';
   }
@@ -346,7 +353,7 @@ String? validarNumeroSerieBicicleta(String? valor) {
     return 'Máximo 40 caracteres.';
   }
   if (!_patronNumeroSerie.hasMatch(texto)) {
-    return 'Usa letras, números y guion, sin espacios.';
+    return 'Usa solo letras, números y guion.';
   }
   return null;
 }
