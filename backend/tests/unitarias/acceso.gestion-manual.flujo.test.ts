@@ -27,6 +27,7 @@ jest.mock('../../src/modulos/acceso/operaciones/acceso.repositorio', () => ({
 }));
 
 jest.mock('../../src/modulos/autenticacion/autenticacion.repositorio', () => ({
+  actualizar: jest.fn(),
   renovarTokenRegistroParcial: jest.fn()
 }));
 
@@ -65,8 +66,12 @@ jest.mock('../../src/tiempo-real/tiempo-real', () => ({
 }));
 
 import * as accesoRepositorio from '../../src/modulos/acceso/operaciones/acceso.repositorio';
-import { renovarTokenRegistroParcial } from '../../src/modulos/autenticacion/autenticacion.repositorio';
+import {
+  actualizar,
+  renovarTokenRegistroParcial
+} from '../../src/modulos/autenticacion/autenticacion.repositorio';
 import { registrarGestionManual } from '../../src/modulos/acceso/operaciones/gestion-manual.servicio';
+import { registrarAuditoria } from '../../src/modulos/auditoria/auditoria.servicio';
 import { crearCorreoCompletarRegistro } from '../../src/modulos/correos/cuenta.plantillas';
 import { crearCorreoMovimiento } from '../../src/modulos/correos/operacion.plantillas';
 import { enviarCorreo } from '../../src/modulos/correos/correo.servicio';
@@ -122,6 +127,12 @@ const base = {
   bicicleteroId: 'r1'
 };
 
+const personaNueva = {
+  nombre: 'Nueva Persona Soto',
+  correo: 'nueva.persona@alumnos.ubiobio.cl',
+  rut: '11.111.111-1'
+};
+
 const datosBiciNueva = {
   crearBicicletaNueva: true,
   bicicletaDescripcion: 'Urbana azul',
@@ -163,10 +174,37 @@ describe('validaciones de la gestión manual', () => {
     ).rejects.toMatchObject({ statusCode: 404 });
   });
 
-  it('para crear a alguien nuevo exige correo y RUT', async () => {
+  it.each(['nombre', 'correo', 'rut'])('para crear a alguien nuevo exige %s', async (dato) => {
     repo.buscarIdentidadesManuales.mockResolvedValue([]);
 
-    await expect(registrarGestionManual(base)).rejects.toMatchObject({ statusCode: 400 });
+    await expect(
+      registrarGestionManual({ ...base, ...personaNueva, ...datosBiciNueva, [dato]: ' ' })
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      message:
+        'Para registrar a una persona nueva debes indicar su nombre completo, correo institucional y RUT'
+    });
+    expect(repo.crearUsuario).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ nombre: 'Juan' }, 'Ingresa al menos un nombre y un apellido, solo con letras'],
+    [{ nombre: 'Juan 123' }, 'Ingresa al menos un nombre y un apellido, solo con letras'],
+    [{ rut: '11.111.111-2' }, 'RUT inválido. Usa el formato con guion: xx.xxx.xxx-x'],
+    [{ correo: 'nueva@gmail.com' }, 'Debes usar un correo @ubiobio.cl o @alumnos.ubiobio.cl']
+  ])('a la persona nueva le aplica las reglas de Registrarse (%j)', async (dato, mensaje) => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([]);
+
+    await expect(
+      registrarGestionManual({ ...base, ...personaNueva, ...datosBiciNueva, ...dato })
+    ).rejects.toMatchObject({ statusCode: 400, message: mensaje });
+    expect(repo.crearUsuario).not.toHaveBeenCalled();
+  });
+
+  it('a quien ya tiene cuenta no le exige corregir el nombre guardado', async () => {
+    await registrarGestionManual({ ...base, nombre: 'Ana' });
+
+    expect(repo.crearMovimiento).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -184,16 +222,13 @@ describe('validaciones de la gestión manual', () => {
     expect(enviarCorreo).not.toHaveBeenCalled();
   });
 
-  it.each([{ cuentaActiva: false }, { eliminadoEn: new Date() }])(
-    'impide movimientos y renovaciones sobre una cuenta no habilitada (%j)',
-    async (estado) => {
-      repo.buscarIdentidadesManuales.mockResolvedValue([{ ...identidad, ...estado }]);
-      await expect(registrarGestionManual(base)).rejects.toMatchObject({ statusCode: 409 });
-      expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
-      expect(repo.crearMovimiento).not.toHaveBeenCalled();
-      expect(repo.crearUsuario).not.toHaveBeenCalled();
-    }
-  );
+  it('impide movimientos y renovaciones sobre una cuenta desactivada', async () => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([{ ...identidad, cuentaActiva: false }]);
+    await expect(registrarGestionManual(base)).rejects.toMatchObject({ statusCode: 409 });
+    expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
+    expect(repo.crearMovimiento).not.toHaveBeenCalled();
+    expect(repo.crearUsuario).not.toHaveBeenCalled();
+  });
 
   it('si la cuenta cambia durante el bloqueo, no crea otra ni registra un movimiento', async () => {
     repo.buscarUsuarioPorCriterios.mockResolvedValue(null);
@@ -384,8 +419,8 @@ describe('registro del movimiento', () => {
 
     await registrarGestionManual({
       ...base,
+      ...personaNueva,
       correo: 'Nueva.Persona@Alumnos.Ubiobio.cl',
-      rut: '11.111.111-1',
       ...datosBiciNueva
     });
 
@@ -395,10 +430,11 @@ describe('registro del movimiento', () => {
         rol: RolUsuario.ESTUDIANTE,
         registroParcial: true,
         correoVerificado: false,
-        nombre: 'Registro pendiente'
+        nombre: 'Nueva Persona Soto'
       }),
       {}
     );
+    expect(actualizar).not.toHaveBeenCalled();
     expect(repo.desactivarBicicletasDeUsuario).toHaveBeenCalledWith('u9', {});
     expect(repo.actualizarBicicleta).toHaveBeenCalledWith(
       'n1',
@@ -426,8 +462,7 @@ describe('registro del movimiento', () => {
 
     await registrarGestionManual({
       ...base,
-      correo: 'nueva.persona@alumnos.ubiobio.cl',
-      rut: '11.111.111-1',
+      ...personaNueva,
       ...datosBiciNueva,
       denegar: true,
       motivo: 'Datos no coinciden'
@@ -447,6 +482,48 @@ describe('registro del movimiento', () => {
     );
     expect(renovarTokenRegistroParcial).not.toHaveBeenCalled();
     expect(crearCorreoCompletarRegistro).not.toHaveBeenCalled();
+  });
+
+  it('libera el correo y el RUT de una cuenta eliminada antes de registrar a la persona', async () => {
+    repo.buscarIdentidadesManuales.mockResolvedValue([
+      {
+        id: 'eliminada-1',
+        correo: personaNueva.correo,
+        rut: '22.222.222-2',
+        cuentaActiva: false,
+        eliminadoEn: new Date()
+      }
+    ]);
+    repo.crearUsuario.mockResolvedValue({
+      ...usuario,
+      ...personaNueva,
+      id: 'u9',
+      rol: RolUsuario.ESTUDIANTE,
+      registroParcial: true
+    } as never);
+    repo.buscarBicicletaParaGestionManual.mockResolvedValue(null);
+
+    await registrarGestionManual({ ...base, ...personaNueva, ...datosBiciNueva });
+
+    expect(actualizar).toHaveBeenCalledTimes(1);
+    expect(actualizar).toHaveBeenCalledWith(
+      'eliminada-1',
+      { correo: `${personaNueva.correo}.eliminado.eliminad`, rut: null },
+      {}
+    );
+    expect(jest.mocked(actualizar).mock.invocationCallOrder[0]).toBeLessThan(
+      repo.crearUsuario.mock.invocationCallOrder[0]
+    );
+    expect(registrarAuditoria).toHaveBeenCalledWith(
+      {
+        actorUsuarioId: 'g1',
+        accion: 'REGISTRO_PARCIAL_CREADO',
+        entidad: 'usuarios',
+        entidadId: 'u9',
+        datos: { rol: RolUsuario.ESTUDIANTE, identificadoresLiberados: ['eliminada-1'] }
+      },
+      {}
+    );
   });
 
   it.each([
