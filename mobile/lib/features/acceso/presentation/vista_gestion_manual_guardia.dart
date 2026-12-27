@@ -34,7 +34,7 @@ class VistaGestionManualGuardia extends ConsumerStatefulWidget {
 class _VistaGestionManualGuardiaState
     extends ConsumerState<VistaGestionManualGuardia> {
   GestionManualVm get vm => ref.read(gestionManualVmProvider);
-  final claveFormularioGestionManual = GlobalKey<FormState>();
+  var claveFormularioGestionManual = GlobalKey<FormState>();
 
   final campos = CamposGestionManual();
   final _capturaFotos = CapturaFotos();
@@ -483,6 +483,7 @@ class _VistaGestionManualGuardiaState
     actualizandoCampos = false;
 
     setState(() {
+      claveFormularioGestionManual = GlobalKey<FormState>();
       operacion = 'INGRESO';
       buscandoCoincidencia = false;
       busquedaRealizada = false;
