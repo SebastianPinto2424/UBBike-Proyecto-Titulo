@@ -61,6 +61,19 @@ const esParcialActivo = (usuario: CuentaParcial) =>
 const mensajeRegistroPendiente =
   'Ya tienes un registro pendiente del bicicletero. Para completarlo, selecciona Recuperar en el inicio de sesión con el correo que indicaste al guardia.';
 
+export const liberarIdentificadores = async (
+  cuentasEliminadas: Array<Pick<Usuario, 'id' | 'correo'>>,
+  db: ClientePrisma
+) => {
+  for (const { id, correo } of cuentasEliminadas) {
+    await autenticacionRepositorio.actualizar(
+      id,
+      { correo: archivarCorreoEliminado(correo, id), rut: null },
+      db
+    );
+  }
+};
+
 export const registrarUsuario = async (datos: DatosRegistro) => {
   const correoNormalizado = datos.correo.trim().toLowerCase();
   const rut = datos.rut?.trim() || null;
@@ -89,21 +102,12 @@ export const registrarUsuario = async (datos: DatosRegistro) => {
     Date.now() + 1000 * 60 * 60 * horasExpiracionVerificacionCorreo
   );
   const cuentasEliminadasALiberar = [usuarioPorCorreo, usuarioPorRut].filter(
-    (cuenta, indice, lista) =>
-      cuenta?.eliminadoEn && lista.findIndex((otra) => otra?.id === cuenta.id) === indice
+    (cuenta, indice, lista): cuenta is Usuario =>
+      Boolean(cuenta?.eliminadoEn) && lista.findIndex((otra) => otra?.id === cuenta?.id) === indice
   );
 
   const usuarioGuardado = await autenticacionRepositorio.ejecutarEnTransaccion(async (db) => {
-    for (const cuenta of cuentasEliminadasALiberar) {
-      await autenticacionRepositorio.actualizar(
-        cuenta!.id,
-        {
-          correo: archivarCorreoEliminado(cuenta!.correo, cuenta!.id),
-          rut: null
-        },
-        db
-      );
-    }
+    await liberarIdentificadores(cuentasEliminadasALiberar, db);
 
     return autenticacionRepositorio.crear(
       {
@@ -153,7 +157,7 @@ export const registrarUsuario = async (datos: DatosRegistro) => {
     datos: {
       correo: usuarioGuardado.correo,
       rol: usuarioGuardado.rol,
-      identificadoresLiberados: cuentasEliminadasALiberar.map((cuenta) => cuenta!.id),
+      identificadoresLiberados: cuentasEliminadasALiberar.map((cuenta) => cuenta.id),
       ...documentosAceptados
     }
   });
