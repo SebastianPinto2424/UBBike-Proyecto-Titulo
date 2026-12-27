@@ -96,14 +96,28 @@ describe('esquemaRegistro', () => {
     expect(value.rut).toBe('12.345.678-5');
   });
 
-  it('nombre: exige dos nombres y dos apellidos (4 palabras)', () => {
-    expect(esValido(esquemaRegistro, { ...base, nombre: 'Juan Carlos Pérez Soto' })).toBe(true);
-    expect(esValido(esquemaRegistro, { ...base, nombre: 'Juan Pérez' })).toBe(false);
-    expect(esValido(esquemaRegistro, { ...base, nombre: 'Juan Carlos Pérez' })).toBe(false);
-    expect(esValido(esquemaRegistro, { ...base, nombre: 'Juan Carlos Pérez Soto Rojas' })).toBe(
-      false
-    );
-    expect(esValido(esquemaRegistro, { ...base, nombre: 'Juan 123 Pérez Soto' })).toBe(false);
+  it.each([
+    'Juan Pérez',
+    'Juan Carlos Pérez',
+    NOMBRE_OK,
+    'Juan Pablo San Martín Rojas',
+    'María de los Ángeles Soto Rojas',
+    "Jean-Pierre O'Higgins",
+    'François Müller'
+  ])('nombre: acepta %p', (nombre) => {
+    expect(esValido(esquemaRegistro, { ...base, nombre })).toBe(true);
+  });
+
+  it.each(['Juan', '123', 'Juan 123', 'Juan 123 Pérez Soto', 'Juan Pérez!', 'Juan -Pérez'])(
+    'nombre: rechaza %p porque exige un nombre y un apellido, solo con letras',
+    (nombre) => {
+      expect(esValido(esquemaRegistro, { ...base, nombre })).toBe(false);
+    }
+  );
+
+  it('nombre: quita los espacios sobrantes y unifica el apóstrofo del teclado del iPhone', () => {
+    const { value } = esquemaRegistro.validate({ ...base, nombre: '  Ana   María O’Higgins ' });
+    expect(value.nombre).toBe("Ana María O'Higgins");
   });
 
   it('rechaza correo con formato inválido', () => {
@@ -240,31 +254,47 @@ describe('esquemaCrearBicicleta', () => {
     );
   });
 
-  it('valida marca, modelo, color, aro y numero de serie', () => {
-    expect(
-      esValido(esquemaCrearBicicleta, {
-        ...BICICLETA_OK,
-        descripcion: 'Bici azul',
-        modelo: 'ATX 720'
-      })
-    ).toBe(true);
-    expect(esValido(esquemaCrearBicicleta, { descripcion: 'Bici', marca: 'A' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { descripcion: 'Bici', marca: 'Marca@' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, marca: '--' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, modelo: '---' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { descripcion: 'Bici', color: 'Azul123' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { descripcion: 'Bici', aro: 'R26' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { descripcion: 'Bici', numeroSerie: 'A 12' })).toBe(
-      false
-    );
+  it.each([
+    ['descripcion', '', 'La descripción es obligatoria'],
+    ['descripcion', 'ab', 'La descripción debe tener al menos 3 caracteres'],
+    ['descripcion', 'B'.repeat(101), 'La descripción no puede superar 100 caracteres'],
+    ['descripcion', '---', 'La descripción debe incluir texto, no solo símbolos'],
+    ['marca', 'A', 'La marca debe tener al menos 2 caracteres'],
+    ['marca', 'M'.repeat(41), 'La marca no puede superar 40 caracteres'],
+    ['marca', 'Marca@', "Solo letras, números y los signos - . & ' + / ( )"],
+    ['marca', '--', 'La marca debe incluir texto identificable'],
+    ['modelo', 'M'.repeat(41), 'El modelo no puede superar 40 caracteres'],
+    ['modelo', '---', 'El modelo debe incluir texto o números'],
+    ['color', 'Azul123', 'Elige un color de la lista. Ej: Negro / Rojo'],
+    ['aro', 'R26', 'Selecciona un aro válido de la lista'],
+    ['numeroSerie', 'A 1 2', 'El número de serie debe tener al menos 4 caracteres'],
+    ['numeroSerie', 'AB--1234', 'El número de serie solo admite letras, números y guion'],
+    ['numeroSerie', '-AB1234', 'El número de serie solo admite letras, números y guion']
+  ])('%s: «%s» se rechaza y el mensaje dice qué corregir', (campo, valor, mensaje) => {
+    const { error } = esquemaCrearBicicleta.validate({ ...BICICLETA_OK, [campo]: valor });
+    expect(error?.message).toBe(mensaje);
+  });
+
+  it('acepta marcas, modelos y series tal como vienen en la bicicleta', () => {
+    const { error, value } = esquemaCrearBicicleta.validate({
+      ...BICICLETA_OK,
+      marca: 'B’Twin',
+      modelo: 'Talon E+ 3 (29/2022)',
+      color: 'Negro Y Rojo',
+      numeroSerie: ' wtu 2026 a0315 '
+    });
+
+    expect(error).toBeUndefined();
+    expect(value).toMatchObject({
+      marca: "B'Twin",
+      modelo: 'Talon E+ 3 (29/2022)',
+      color: 'Negro / Rojo',
+      numeroSerie: 'WTU2026A0315'
+    });
+    for (const marca of ['Citroën', 'Böttcher', 'Riese & Müller', 'S-Works']) {
+      expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, marca })).toBe(true);
+    }
     expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, numeroSerie: '123456' })).toBe(true);
-    expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, numeroSerie: '----' })).toBe(false);
-    expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, numeroSerie: 'AB--1234' })).toBe(
-      false
-    );
-    expect(esValido(esquemaCrearBicicleta, { ...BICICLETA_OK, numeroSerie: '-AB1234' })).toBe(
-      false
-    );
   });
 
   it('normaliza color y aro desde alias conocidos', () => {
@@ -328,6 +358,7 @@ describe('esquemaActualizarBicicleta', () => {
 
   it('acepta una actualización parcial', () => {
     expect(esValido(esquemaActualizarBicicleta, { color: 'Azul' })).toBe(true);
+    expect(esValido(esquemaActualizarBicicleta, { marca: '', numeroSerie: null })).toBe(true);
   });
 });
 
@@ -362,7 +393,7 @@ describe('esquemaCrearUsuario admin', () => {
     const { rut: _rut, ...sinRut } = base;
     expect(esValido(esquemaCrearUsuario, sinRut)).toBe(false);
     expect(esValido(esquemaCrearUsuario, { ...base, rut: '12.345.678-9' })).toBe(false);
-    expect(esValido(esquemaCrearUsuario, { ...base, nombre: 'Ana Perez' })).toBe(false);
+    expect(esValido(esquemaCrearUsuario, { ...base, nombre: 'Ana' })).toBe(false);
   });
 
   it('normaliza correo y rol antes de guardar', () => {
