@@ -87,7 +87,13 @@ describe('botones de los correos abiertos en el navegador del celular', () => {
     const correo = 'registro.parcial@alumnos.ubiobio.cl';
     const manual = () => request(aplicacion).post('/accesos/manual').set('Authorization', sesion);
     await manual()
-      .send({ correo, rut: '11.111.111-1', tipo: 'INGRESO', ...bicicletaNueva })
+      .send({
+        nombre: 'Ana María Rojas Soto',
+        correo,
+        rut: '11.111.111-1',
+        tipo: 'INGRESO',
+        ...bicicletaNueva
+      })
       .expect(201);
     const usuario = await prisma.usuario.findUniqueOrThrow({ where: { correo } });
     expect(usuario).toMatchObject({ registroParcial: true, correoVerificado: false });
@@ -155,6 +161,7 @@ describe('botones de los correos abiertos en el navegador del celular', () => {
       .post('/accesos/manual')
       .set('Authorization', sesion)
       .send({
+        nombre: 'Ana María Rojas Soto',
         correo,
         rut: '11.111.111-1',
         tipo: 'INGRESO',
