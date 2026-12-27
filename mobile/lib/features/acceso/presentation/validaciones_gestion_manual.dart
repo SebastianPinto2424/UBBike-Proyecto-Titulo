@@ -1,6 +1,15 @@
 import 'package:ubbike/shared/utilidades/identidad.dart';
 import 'package:ubbike/shared/utilidades/opciones_bicicleta.dart';
 
+String? validarSiCorresponde(
+  String? valor,
+  String? Function(String?) validar, {
+  required bool requerido,
+}) {
+  final vacio = valor?.trim().isEmpty ?? true;
+  return vacio && !requerido ? null : validar(valor);
+}
+
 String? validarNombreGestionManual(
   String? valor, {
   bool requerido = false,
