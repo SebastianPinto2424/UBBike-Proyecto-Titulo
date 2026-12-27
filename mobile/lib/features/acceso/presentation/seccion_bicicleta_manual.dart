@@ -165,15 +165,14 @@ class SeccionBicicletaManual extends StatelessWidget {
                   labelText: 'Descripción',
                   helperText: ayudaSiActivo(
                     campos.focoDescripcion,
-                    'Nombre breve para reconocer la bicicleta.',
+                    ayudaDescripcionBicicleta,
                   ),
                 ),
-                validator: (valor) => creandoBicicletaNueva
-                    ? validarDescripcionBicicleta(valor)
-                    : validarDescripcionBicicletaManual(
-                        valor,
-                        false,
-                      ),
+                validator: (valor) => validarSiCorresponde(
+                  valor,
+                  validarDescripcionBicicleta,
+                  requerido: creandoBicicletaNueva,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -194,14 +193,13 @@ class SeccionBicicletaManual extends StatelessWidget {
                         labelText: 'Marca',
                         helperText: ayudaSiActivo(
                           campos.focoMarca,
-                          'Usa la marca visible o registrada.',
+                          ayudaMarcaBicicleta,
                         ),
                       ),
-                      validator: (valor) => validarCampoRequeridoConFormato(
+                      validator: (valor) => validarSiCorresponde(
                         valor,
+                        validarMarcaBicicleta,
                         requerido: creandoBicicletaNueva,
-                        mensajeRequerido: 'Ingresa la marca.',
-                        validarFormato: validarMarcaBicicleta,
                       ),
                     ),
                   ),
@@ -221,14 +219,13 @@ class SeccionBicicletaManual extends StatelessWidget {
                         labelText: 'Modelo',
                         helperText: ayudaSiActivo(
                           campos.focoModelo,
-                          'Usa el modelo visible o una referencia breve.',
+                          ayudaModeloBicicleta,
                         ),
                       ),
-                      validator: (valor) => validarCampoRequeridoConFormato(
+                      validator: (valor) => validarSiCorresponde(
                         valor,
+                        validarModeloBicicleta,
                         requerido: creandoBicicletaNueva,
-                        mensajeRequerido: 'Ingresa el modelo.',
-                        validarFormato: validarModeloBicicleta,
                       ),
                     ),
                   ),
@@ -251,16 +248,15 @@ class SeccionBicicletaManual extends StatelessWidget {
                       ),
                       valorInicial: campos.color.text,
                       habilitado: true,
-                      helperText: 'Color principal o combinacion simple.',
+                      helperText: ayudaColorBicicleta,
                       onChanged: (valor) {
                         campos.color.text = valor;
                         onCampoEditado();
                       },
-                      validator: (valor) => validarCampoRequeridoConFormato(
+                      validator: (valor) => validarSiCorresponde(
                         valor,
+                        validarColorBicicleta,
                         requerido: creandoBicicletaNueva,
-                        mensajeRequerido: 'Ingresa el color.',
-                        validarFormato: validarColorBicicleta,
                       ),
                     ),
                   ),
@@ -280,8 +276,9 @@ class SeccionBicicletaManual extends StatelessWidget {
                             campos.aro.text,
                           ) ??
                           '',
-                      validator: (valor) => validarAroGestionManual(
+                      validator: (valor) => validarSiCorresponde(
                         valor,
+                        validarAroBicicleta,
                         requerido: creandoBicicletaNueva,
                       ),
                       builder: (field) {
@@ -292,7 +289,7 @@ class SeccionBicicletaManual extends StatelessWidget {
                           decoration: decoracionCampoGestionManual(
                             labelText: 'Aro',
                             errorText: field.errorText,
-                            helperText: 'Selecciona la medida del aro.',
+                            helperText: ayudaAroBicicleta,
                           ),
                           items: [
                             const DropdownMenuItem<String>(
@@ -322,25 +319,27 @@ class SeccionBicicletaManual extends StatelessWidget {
             const SizedBox(height: 12),
             _soloLecturaSi(
               datosBloqueados,
-              etiqueta: 'N° de serie',
+              etiqueta: 'Número de serie',
               controlador: campos.numeroSerie,
               textoVacio: 'Sin número de serie',
               editable: TextFormField(
                 controller: campos.numeroSerie,
                 focusNode: campos.focoNumeroSerie,
+                autocorrect: false,
+                enableSuggestions: false,
+                textCapitalization: TextCapitalization.characters,
                 onChanged: (_) => onCampoEditado(),
                 decoration: decoracionCampoGestionManual(
-                  labelText: 'N° de serie',
+                  labelText: 'Número de serie',
                   helperText: ayudaSiActivo(
                     campos.focoNumeroSerie,
-                    'Código del marco, sin espacios.',
+                    ayudaNumeroSerieBicicleta,
                   ),
                 ),
-                validator: (valor) => validarCampoRequeridoConFormato(
+                validator: (valor) => validarSiCorresponde(
                   valor,
+                  validarNumeroSerieBicicleta,
                   requerido: creandoBicicletaNueva,
-                  mensajeRequerido: 'Ingresa el número de serie.',
-                  validarFormato: validarNumeroSerieBicicleta,
                 ),
               ),
             ),
