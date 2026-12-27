@@ -17,6 +17,7 @@ import 'package:ubbike/features/acceso/presentation/hoja_denegacion_qr.dart';
 import 'package:ubbike/shared/modelos/bicicleta_app.dart';
 import 'package:ubbike/shared/servicios/captura_fotos.dart';
 import 'package:ubbike/shared/utilidades/foco.dart';
+import 'package:ubbike/shared/utilidades/opciones_bicicleta.dart';
 import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 
@@ -403,13 +404,13 @@ class _VistaGestionManualGuardiaState
           .mostrarError('Espera a que termine la búsqueda de coincidencias.');
       return false;
     }
-    if (claveFormularioGestionManual.currentState?.validate() != true) {
-      return false;
+    final datosValidos =
+        claveFormularioGestionManual.currentState?.validate() == true;
+    final faltaFoto = crearBicicletaNueva && fotoBicicletaManual == null;
+    if (faltaFoto) {
+      setState(() => errorFotoBicicletaManual = mensajeFotoBicicleta);
     }
-    if (crearBicicletaNueva && fotoBicicletaManual == null) {
-      setState(() {
-        errorFotoBicicletaManual = 'Toma o sube una foto de la bicicleta.';
-      });
+    if (!datosValidos || faltaFoto) {
       return false;
     }
     if (requiereBicicletero && bicicleteroSeleccionadoId == null) {
