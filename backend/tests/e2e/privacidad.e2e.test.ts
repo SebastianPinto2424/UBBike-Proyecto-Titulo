@@ -102,6 +102,20 @@ const mover = (sesionGuardia: string, correo: string, tipo: 'INGRESO' | 'RETIRO'
     comentario: `Comentario sobre ${correo}`
   });
 
+const ingresarPersonaNueva = (sesionGuardia: string, persona: typeof ana) =>
+  enviar('post', '/accesos/manual', sesionGuardia, {
+    ...persona,
+    tipo: 'INGRESO',
+    crearBicicletaNueva: true,
+    bicicletaDescripcion: 'Urbana negra',
+    bicicletaMarca: 'Trek',
+    bicicletaModelo: 'Marlin',
+    bicicletaColor: 'Negro',
+    bicicletaAro: '29',
+    bicicletaNumeroSerie: 'PRUEBA-002',
+    bicicletaFotoUrl: foto
+  });
+
 const contenidoDeLaBase = async () => {
   const tablas = await prisma.$queryRaw<Array<{ tabla: string }>>`
     SELECT table_name::text AS tabla FROM information_schema.tables
@@ -347,19 +361,7 @@ describe('eliminación de la cuenta por su titular', () => {
       ...ana,
       rol: RolUsuario.ESTUDIANTE
     }).expect(201);
-    await enviar('post', '/accesos/manual', guardia.sesion, {
-      correo: berta.correo,
-      rut: berta.rut,
-      tipo: 'INGRESO',
-      crearBicicletaNueva: true,
-      bicicletaDescripcion: 'Urbana negra',
-      bicicletaMarca: 'Trek',
-      bicicletaModelo: 'Marlin',
-      bicicletaColor: 'Negro',
-      bicicletaAro: '29',
-      bicicletaNumeroSerie: 'PRUEBA-002',
-      bicicletaFotoUrl: foto
-    }).expect(201);
+    await ingresarPersonaNueva(guardia.sesion, berta).expect(201);
 
     for (const [persona, anterior] of [
       [ana, primera.id],
@@ -372,6 +374,40 @@ describe('eliminación de la cuenta por su titular', () => {
         cuentaActiva: false
       });
     }
+  });
+
+  it('el guardia registra otra vez a quien administración eliminó, aunque traiga otro RUT', async () => {
+    const administrador = await crearCuenta(carla, RolUsuario.ADMINISTRADOR);
+    const guardia = await crearCuenta(pedro, RolUsuario.GUARDIA);
+    await prepararTurno(guardia.id);
+    const anterior = await crearCuenta(ana);
+    const conOtroRut = { ...ana, rut: berta.rut };
+    const buscar = () =>
+      enviar('get', '/accesos/manual/buscar', guardia.sesion).query({
+        correo: conOtroRut.correo,
+        rut: conOtroRut.rut
+      });
+
+    const conCuentaVigente = await buscar();
+    expect(conCuentaVigente.status).toBe(409);
+    expect(conCuentaVigente.body.message).toBe(
+      'El correo ya está registrado, pero el RUT no coincide. Revisa los datos.'
+    );
+
+    await enviar('delete', `/usuarios/${anterior.id}`, administrador.sesion).expect(200);
+    const conCuentaEliminada = await buscar();
+    expect(conCuentaEliminada.status).toBe(200);
+    expect(conCuentaEliminada.body.coincidencia).toBeNull();
+    await ingresarPersonaNueva(guardia.sesion, conOtroRut).expect(201);
+
+    const nueva = await prisma.usuario.findUniqueOrThrow({ where: { correo: ana.correo } });
+    expect(nueva.id).not.toBe(anterior.id);
+    expect(nueva).toMatchObject({ rut: berta.rut, registroParcial: true, cuentaActiva: true });
+    expect(await prisma.usuario.findUniqueOrThrow({ where: { id: anterior.id } })).toMatchObject({
+      nombre: ana.nombre,
+      rut: null,
+      cuentaActiva: false
+    });
   });
 
   it('borra también la cuenta anterior que administración había eliminado', async () => {
