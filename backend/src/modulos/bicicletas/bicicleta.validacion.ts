@@ -164,6 +164,7 @@ const ALIAS_COLORES_BICICLETA: Record<string, string> = {
 
 const PATRON_MARCA_MODELO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .&-]+$/;
 const PATRON_NUMERO_SERIE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
+const SIGNOS_MARCA_MODELO = 'Solo letras, números y los signos - . &';
 
 const debeTenerLetra = (valor: string, helpers: Joi.CustomHelpers) =>
   /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor) ? valor : helpers.error('any.invalid');
@@ -222,183 +223,122 @@ const normalizarColorBicicleta = (valor: string) => {
 
 const normalizarAroBicicleta = (valor: string) => AROS_POR_CLAVE.get(claveCatalogo(valor)) ?? null;
 
-const esquemaFoto = Joi.string()
+const foto = Joi.string()
   .trim()
   .max(7000000)
   .pattern(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/)
-  .allow('', null)
   .messages({
-    'string.pattern.base': 'La foto debe ser una imagen valida en formato JPG, PNG o WEBP'
+    'any.required': 'La foto de la bicicleta es obligatoria',
+    'string.empty': 'La foto de la bicicleta es obligatoria',
+    'string.max': 'La foto es muy pesada. El máximo permitido es 5 MB',
+    'string.pattern.base': 'La foto debe ser una imagen válida en formato JPG, PNG o WEBP'
   });
 
-const esquemaDescripcion = Joi.string()
+const descripcion = Joi.string()
   .trim()
   .min(3)
   .max(100)
   .custom(debeTenerLetra)
   .custom(sinPalabrasProhibidas('la descripción'))
   .messages({
+    'any.required': 'La descripción es obligatoria',
+    'string.empty': 'La descripción es obligatoria',
+    'string.min': 'La descripción debe tener al menos 3 caracteres',
+    'string.max': 'La descripción no puede superar 100 caracteres',
     'any.invalid': 'La descripción debe incluir texto, no solo símbolos'
   });
 
-const esquemaMarca = Joi.string()
+const marca = Joi.string()
   .trim()
   .min(2)
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetra)
   .custom(sinPalabrasProhibidas('la marca'))
-  .allow('', null)
-  .messages({
-    'any.invalid': 'La marca debe incluir texto identificable',
-    'string.pattern.base': 'Solo se permiten letras, números y los signos - . &'
-  });
-
-const esquemaModelo = Joi.string()
-  .trim()
-  .max(40)
-  .pattern(PATRON_MARCA_MODELO)
-  .custom(debeTenerLetraONumero)
-  .custom(sinPalabrasProhibidas('el modelo'))
-  .allow('', null)
-  .messages({
-    'any.invalid': 'El modelo debe incluir texto o numeros',
-    'string.pattern.base': 'Solo se permiten letras, números y los signos - . &'
-  });
-
-const esquemaColor = Joi.string()
-  .trim()
-  .max(60)
-  .custom(
-    (valor: string, helpers) => normalizarColorBicicleta(valor) ?? helpers.error('any.invalid')
-  )
-  .allow('', null)
-  .messages({
-    'any.invalid': 'Ingresa un color válido',
-    'string.max': 'El color no puede superar 60 caracteres'
-  });
-
-const esquemaAro = Joi.string()
-  .trim()
-  .custom((valor: string, helpers) => normalizarAroBicicleta(valor) ?? helpers.error('any.invalid'))
-  .allow('', null)
-  .messages({
-    'any.invalid': 'Selecciona un aro válido de la lista'
-  });
-
-const esquemaNumeroSerie = Joi.string()
-  .trim()
-  .uppercase()
-  .min(4)
-  .max(40)
-  .pattern(PATRON_NUMERO_SERIE)
-  .allow('', null)
-  .messages({
-    'string.pattern.base': 'El número de serie solo admite letras, números y guion'
-  });
-
-const esquemaFotoRequerida = Joi.string()
-  .trim()
-  .max(7000000)
-  .pattern(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/)
-  .required()
-  .messages({
-    'any.required': 'La foto de la bicicleta es obligatoria',
-    'string.empty': 'La foto de la bicicleta es obligatoria',
-    'string.pattern.base': 'La foto debe ser una imagen valida en formato JPG, PNG o WEBP'
-  });
-
-const esquemaMarcaRequerida = Joi.string()
-  .trim()
-  .min(2)
-  .max(40)
-  .pattern(PATRON_MARCA_MODELO)
-  .custom(debeTenerLetra)
-  .custom(sinPalabrasProhibidas('la marca'))
-  .required()
   .messages({
     'any.required': 'La marca es obligatoria',
     'string.empty': 'La marca es obligatoria',
-    'any.invalid': 'La marca debe incluir texto identificable',
-    'string.pattern.base': 'Solo se permiten letras, números y los signos - . &'
+    'string.min': 'La marca debe tener al menos 2 caracteres',
+    'string.max': 'La marca no puede superar 40 caracteres',
+    'string.pattern.base': SIGNOS_MARCA_MODELO,
+    'any.invalid': 'La marca debe incluir texto identificable'
   });
 
-const esquemaModeloRequerido = Joi.string()
+const modelo = Joi.string()
   .trim()
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetraONumero)
   .custom(sinPalabrasProhibidas('el modelo'))
-  .required()
   .messages({
     'any.required': 'El modelo es obligatorio',
     'string.empty': 'El modelo es obligatorio',
-    'any.invalid': 'El modelo debe incluir texto o numeros',
-    'string.pattern.base': 'Solo se permiten letras, números y los signos - . &'
+    'string.max': 'El modelo no puede superar 40 caracteres',
+    'string.pattern.base': SIGNOS_MARCA_MODELO,
+    'any.invalid': 'El modelo debe incluir texto o números'
   });
 
-const esquemaColorRequerido = Joi.string()
+const color = Joi.string()
   .trim()
   .max(60)
   .custom(
     (valor: string, helpers) => normalizarColorBicicleta(valor) ?? helpers.error('any.invalid')
   )
-  .required()
   .messages({
     'any.required': 'El color es obligatorio',
     'string.empty': 'El color es obligatorio',
-    'any.invalid': 'Ingresa un color válido',
-    'string.max': 'El color no puede superar 60 caracteres'
+    'string.max': 'El color no puede superar 60 caracteres',
+    'any.invalid': 'Elige un color de la lista. Ej: Negro / Rojo'
   });
 
-const esquemaAroRequerido = Joi.string()
+const aro = Joi.string()
   .trim()
   .custom((valor: string, helpers) => normalizarAroBicicleta(valor) ?? helpers.error('any.invalid'))
-  .required()
   .messages({
     'any.required': 'El aro es obligatorio',
     'string.empty': 'El aro es obligatorio',
     'any.invalid': 'Selecciona un aro válido de la lista'
   });
 
-const esquemaNumeroSerieRequerido = Joi.string()
+const numeroSerie = Joi.string()
   .trim()
   .uppercase()
   .min(4)
   .max(40)
   .pattern(PATRON_NUMERO_SERIE)
-  .required()
   .messages({
-    'any.required': 'El numero de serie es obligatorio',
-    'string.empty': 'El numero de serie es obligatorio',
+    'any.required': 'El número de serie es obligatorio',
+    'string.empty': 'El número de serie es obligatorio',
+    'string.min': 'El número de serie debe tener al menos 4 caracteres',
+    'string.max': 'El número de serie no puede superar 40 caracteres',
     'string.pattern.base': 'El número de serie solo admite letras, números y guion'
   });
 
-export const esquemaDescripcionBicicleta = esquemaDescripcion;
-export const esquemaMarcaBicicleta = esquemaMarca;
-export const esquemaModeloBicicleta = esquemaModelo;
-export const esquemaColorBicicleta = esquemaColor;
-export const esquemaAroBicicleta = esquemaAro;
-export const esquemaNumeroSerieBicicleta = esquemaNumeroSerie;
-export const esquemaFotoBicicleta = esquemaFoto;
+export const esquemaDescripcionBicicleta = descripcion;
+export const esquemaMarcaBicicleta = marca.allow('', null);
+export const esquemaModeloBicicleta = modelo.allow('', null);
+export const esquemaColorBicicleta = color.allow('', null);
+export const esquemaAroBicicleta = aro.allow('', null);
+export const esquemaNumeroSerieBicicleta = numeroSerie.allow('', null);
+export const esquemaFotoBicicleta = foto.allow('', null);
 
 export const esquemaCrearBicicleta = Joi.object({
-  descripcion: esquemaDescripcion.required(),
-  marca: esquemaMarcaRequerida,
-  modelo: esquemaModeloRequerido,
-  color: esquemaColorRequerido,
-  aro: esquemaAroRequerido,
-  numeroSerie: esquemaNumeroSerieRequerido,
-  fotoUrl: esquemaFotoRequerida,
+  descripcion: descripcion.required(),
+  marca: marca.required(),
+  modelo: modelo.required(),
+  color: color.required(),
+  aro: aro.required(),
+  numeroSerie: numeroSerie.required(),
+  fotoUrl: foto.required(),
   activar: Joi.boolean().default(false)
 });
 
 export const esquemaActualizarBicicleta = Joi.object({
-  descripcion: esquemaDescripcion.optional(),
-  marca: esquemaMarca.optional(),
-  modelo: esquemaModelo.optional(),
-  color: esquemaColor.optional(),
-  aro: esquemaAro.optional(),
-  numeroSerie: esquemaNumeroSerie.optional(),
-  fotoUrl: esquemaFoto.optional()
+  descripcion: esquemaDescripcionBicicleta.optional(),
+  marca: esquemaMarcaBicicleta.optional(),
+  modelo: esquemaModeloBicicleta.optional(),
+  color: esquemaColorBicicleta.optional(),
+  aro: esquemaAroBicicleta.optional(),
+  numeroSerie: esquemaNumeroSerieBicicleta.optional(),
+  fotoUrl: esquemaFotoBicicleta.optional()
 }).min(1);
