@@ -162,15 +162,15 @@ const ALIAS_COLORES_BICICLETA: Record<string, string> = {
   violeta: 'Violeta'
 };
 
-const PATRON_MARCA_MODELO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .&-]+$/;
-const PATRON_NUMERO_SERIE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
-const SIGNOS_MARCA_MODELO = 'Solo letras, números y los signos - . &';
+const PATRON_MARCA_MODELO = /^[A-Za-zÀ-ÖØ-öø-ſ0-9 .&'+/()-]+$/;
+const PATRON_NUMERO_SERIE = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
+const SIGNOS_MARCA_MODELO = "Solo letras, números y los signos - . & ' + / ( )";
 
 const debeTenerLetra = (valor: string, helpers: Joi.CustomHelpers) =>
-  /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(valor) ? valor : helpers.error('any.invalid');
+  /[A-Za-zÀ-ÖØ-öø-ſ]/.test(valor) ? valor : helpers.error('any.invalid');
 
 const debeTenerLetraONumero = (valor: string, helpers: Joi.CustomHelpers) =>
-  /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(valor) ? valor : helpers.error('any.invalid');
+  /[A-Za-zÀ-ÖØ-öø-ſ0-9]/.test(valor) ? valor : helpers.error('any.invalid');
 
 const claveCatalogo = (valor: string) =>
   valor
@@ -250,6 +250,7 @@ const descripcion = Joi.string()
 
 const marca = Joi.string()
   .trim()
+  .replace(/’/g, "'")
   .min(2)
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
@@ -266,6 +267,7 @@ const marca = Joi.string()
 
 const modelo = Joi.string()
   .trim()
+  .replace(/’/g, "'")
   .max(40)
   .pattern(PATRON_MARCA_MODELO)
   .custom(debeTenerLetraONumero)
@@ -301,7 +303,7 @@ const aro = Joi.string()
   });
 
 const numeroSerie = Joi.string()
-  .trim()
+  .replace(/\s+/g, '')
   .uppercase()
   .min(4)
   .max(40)
