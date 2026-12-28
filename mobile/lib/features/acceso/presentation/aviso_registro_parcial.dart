@@ -50,12 +50,23 @@ class AvisoEnlaceEnviado extends StatelessWidget {
       titulo: _titulo,
       centrada: true,
       children: [
-        Text.rich(
-          TextSpan(
+        MergeSemantics(
+          child: Column(
             children: [
-              const TextSpan(text: 'Enviamos un enlace a\n'),
-              correoDestacado(correo),
-              const TextSpan(text: '.'),
+              const Text('Enviamos un enlace a'),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      correoDestacado(correo),
+                      const TextSpan(text: '.'),
+                    ],
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ],
           ),
         ),
