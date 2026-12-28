@@ -12,7 +12,7 @@ export const reglasFormulario = {
     maximo: reglasNombre.maximo,
     patron: reglasNombre.patron,
     normalizar: true,
-    ayuda: 'Como en la cédula: al menos un nombre y un apellido',
+    ayuda: 'Formato: Nombre Nombre Apellido Apellido',
     mensajes: {
       obligatorio: 'El nombre es obligatorio.',
       maximo: `Máximo ${reglasNombre.maximo} caracteres.`,
