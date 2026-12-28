@@ -9,6 +9,9 @@ String? validarSiCorresponde(
   return vacio && !requerido ? null : validar(valor);
 }
 
+bool identificaPersona(String correo, String rut) =>
+    validarCorreoInstitucional(correo) == null || validarRut(rut) == null;
+
 String? validarCorreoGestionManual(
   String? valor,
   String rutActual, {
