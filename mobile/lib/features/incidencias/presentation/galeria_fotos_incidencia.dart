@@ -60,8 +60,15 @@ class GaleriaFotosIncidencia extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final foto in fotos)
-                          _MiniaturaEvidencia(foto: foto),
+                        for (final (indice, foto) in fotos.indexed)
+                          _MiniaturaEvidencia(
+                            foto: foto,
+                            onAmpliar: () => mostrarFotosAmpliadas(
+                              context,
+                              [for (final evidencia in fotos) evidencia.url],
+                              inicial: indice,
+                            ),
+                          ),
                       ],
                     ),
                   ],
@@ -76,9 +83,10 @@ class GaleriaFotosIncidencia extends StatelessWidget {
 }
 
 class _MiniaturaEvidencia extends StatelessWidget {
-  const _MiniaturaEvidencia({required this.foto});
+  const _MiniaturaEvidencia({required this.foto, required this.onAmpliar});
 
   final FotoIncidenciaApp foto;
+  final VoidCallback onAmpliar;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +94,7 @@ class _MiniaturaEvidencia extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => mostrarFotoBicicletaAmpliada(context, foto.url),
+        onTap: onAmpliar,
         child: Stack(
           children: [
             Image.network(
