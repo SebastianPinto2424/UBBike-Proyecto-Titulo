@@ -152,6 +152,18 @@ void main() {
     expect(_decoracion(tester, 'Aro').helperText, aro);
   });
 
+  testWidgets('la ayuda del aro desaparece al elegir la medida',
+      (tester) async {
+    for (final montar in [_montarBicicleta, _montarManual]) {
+      await montar(tester);
+      expect(_decoracion(tester, 'Aro').helperText, isNotEmpty);
+
+      await tocarTexto(tester, 'Seleccionar');
+      await tocarTexto(tester, '26');
+      expect(_decoracion(tester, 'Aro').helperText, isNull);
+    }
+  });
+
   const vacia = {
     'Descripción': '',
     'Marca': '',
