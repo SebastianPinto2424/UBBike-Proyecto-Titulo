@@ -1,7 +1,6 @@
 import 'package:ubbike/shared/utilidades/identidad.dart';
 
-const ayudaNombreCompleto =
-    'Como en la cédula: al menos un nombre y un apellido';
+const ayudaNombreCompleto = 'Formato: Nombre Nombre Apellido Apellido';
 const ayudaRut = 'Con guion, formato xx.xxx.xxx-x';
 const ayudaCorreoInstitucional =
     'Debe terminar en @ubiobio.cl o @alumnos.ubiobio.cl';
