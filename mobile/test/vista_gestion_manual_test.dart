@@ -148,6 +148,29 @@ Future<void> _escribirComentario(WidgetTester tester, String texto) async {
 
 const _rutaReenvio = 'POST /accesos/manual/reenviar-registro';
 const _rutaBusqueda = 'GET /accesos/manual/buscar';
+const _rutaRegistro = 'POST /accesos/manual';
+
+const _indicacion =
+    'Pídele que complete su registro con el enlace que enviamos a su correo. '
+    'Lo necesita para retirar la bicicleta.';
+
+Map<String, dynamic> _movimientoParcial({String estado = 'CONFIRMADO'}) => {
+      'movimiento': {
+        'id': 'movimiento-1',
+        'tipo': 'INGRESO',
+        'estado': estado,
+        'origen': 'MANUAL',
+        'creadoEn': '2026-12-28T10:00:00.000Z',
+        'usuario': {
+          'nombre': 'Ana Pérez',
+          'correo': _usuario.correo,
+          'registroParcial': true,
+        },
+        'bicicleta': {'descripcion': 'Bici roja'},
+        'bicicletero': {'nombre': 'Bicicletero principal'},
+        'guardia': {'nombre': 'Guardia'},
+      },
+    };
 
 Map<String, dynamic> _coincidencia({bool parcial = true, bool dentro = true}) =>
     {
@@ -317,12 +340,75 @@ void main() {
     _verificarRetiro(tester, habilitado: false);
   });
 
+  testWidgets('sin una cuenta avisa que el registro será parcial',
+      (tester) async {
+    final api = await _montarParcial(tester, {});
+    const aviso = 'No hay una cuenta con estos datos.';
+    expect(find.textContaining(aviso), findsNothing);
+
+    api.responder(_rutaBusqueda, {'coincidencia': null});
+    final correo = find.widgetWithText(TextFormField, 'Correo institucional');
+    for (final (escrito, avisa) in [
+      ('ana@alumnos', false),
+      ('ana@alumnos.ubiobio.cl', true),
+      ('ana@alumnos.ubiobio', false),
+    ]) {
+      await tester.enterText(correo, escrito);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(aviso), avisa ? findsOneWidget : findsNothing,
+          reason: escrito);
+    }
+
+    api.responder(
+      _rutaBusqueda,
+      const RespuestaFalsa(409, {'message': 'Los datos no coinciden'}),
+    );
+    await _buscarAna(tester);
+    expect(find.text('Los datos no coinciden'), findsOneWidget);
+    expect(find.textContaining(aviso), findsNothing);
+  });
+
+  testWidgets('al confirmar un ingreso parcial pide avisar a la persona',
+      (tester) async {
+    final api = await _montarParcial(tester, {}, dentro: false);
+    api.responder(_rutaRegistro, _movimientoParcial());
+
+    await tocarTexto(tester, 'Confirmar ingreso');
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(find.text('Ingreso registrado'), findsOneWidget);
+    expect(find.text(_indicacion), findsOneWidget);
+
+    await tocarTexto(tester, 'Entendido');
+
+    expect(find.text('Ingreso registrado'), findsNothing);
+    expect(find.text(_indicacion), findsNothing);
+  });
+
+  testWidgets('al rechazar un ingreso parcial no pide completar el registro',
+      (tester) async {
+    final api = await _montarParcial(tester, {}, dentro: false);
+    api.responder(_rutaRegistro, _movimientoParcial(estado: 'DENEGADO'));
+
+    await tocarTexto(tester, 'Rechazar ingreso');
+    await tocarTexto(tester, 'La bicicleta no coincide');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Rechazar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('Ingreso rechazado'), findsOneWidget);
+    expect(find.text(_indicacion), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(find.text('Ingreso rechazado'), findsNothing);
+  });
+
   testWidgets('un guardia sin ingreso activo solo ve el aviso de registro',
       (tester) async {
     final api = await _montarParcial(tester, {}, dentro: false);
     expect(find.text('Ingreso detectado'), findsOneWidget);
-    expect(
-        find.textContaining('antes de retirar la bicicleta'), findsOneWidget);
+    expect(find.text('Registro parcial'), findsOneWidget);
+    expect(find.text(_indicacion), findsOneWidget);
     expect(find.text('Reenviar enlace de registro'), findsNothing);
     expect(api.llamadas, isNot(contains(_rutaReenvio)));
   });
