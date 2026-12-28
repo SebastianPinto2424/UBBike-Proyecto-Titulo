@@ -9,6 +9,7 @@ import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 
 const _duracionAviso = Duration(milliseconds: 1600);
+const _margenConCorreo = EdgeInsets.symmetric(horizontal: 20, vertical: 24);
 
 Future<void> avisarMovimientoRegistrado(
   BuildContext context, {
@@ -89,6 +90,7 @@ class _DialogoResultadoMovimientoState
         widget.confirmado ? ColoresUbb.exito : ColoresUbb.rojoInstitucional;
 
     return Dialog(
+      insetPadding: widget.correoPorCompletar == null ? null : _margenConCorreo,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
