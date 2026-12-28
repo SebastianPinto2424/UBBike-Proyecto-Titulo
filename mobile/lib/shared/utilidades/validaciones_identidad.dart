@@ -16,7 +16,7 @@ String? validarNombreCompleto(String? valor) {
     return 'Máximo 120 caracteres.';
   }
   if (!nombreCompletoValido(nombre)) {
-    return 'Ingresa al menos un nombre y un apellido, solo con letras.';
+    return 'Ingresa el nombre completo, con los dos apellidos y solo con letras.';
   }
   return null;
 }
