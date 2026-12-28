@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/shared/modelos/bicicleta_app.dart';
 import 'package:ubbike/shared/servicios/captura_fotos.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/utilidades/limites_foto.dart';
 import 'package:ubbike/shared/utilidades/opciones_bicicleta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
@@ -259,7 +260,7 @@ class _HojaFormularioBicicletaState
       }
 
       if (mounted) {
-        Navigator.of(context).pop(true);
+        cerrarRutaPropia(context, true);
       }
     } on ExcepcionApi catch (excepcion) {
       if (mounted) {
