@@ -9,7 +9,8 @@ import { origenesNavegadorPermitidos } from './comun/utilidades/origenes';
 import { entorno } from './configuracion/entorno';
 import { prisma } from './configuracion/prisma';
 import { obtenerClienteRedis } from './configuracion/redis';
-import { especificacionSwagger } from './configuracion/swagger';
+import { crearEspecificacionSwagger } from './configuracion/swagger';
+import { documentacionModulos } from './modulos/documentacion';
 import { registrarRutasModulos } from './modulos/rutas';
 
 const aplicacion = express();
@@ -29,6 +30,8 @@ aplicacion.use(
 );
 
 if (entorno.swagger.habilitado) {
+  const especificacionSwagger = crearEspecificacionSwagger(documentacionModulos);
+
   aplicacion.use(
     '/docs',
     swaggerUi.serve,
