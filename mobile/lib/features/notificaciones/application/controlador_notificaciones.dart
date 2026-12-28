@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,7 @@ class ControladorNotificaciones extends ChangeNotifier {
   final NotificacionRepositorio _notificacionRepositorio;
   final Stream<void>? _eventosTiempoReal;
   final Duration _intervalo;
-  final Set<String> _notificacionesConocidas = {};
+  final Set<String> _abiertas = {};
 
   late final RefrescoCoalescido _refresco = RefrescoCoalescido(
     alRefrescar: () => actualizar(avisarNuevas: true),
@@ -30,11 +31,16 @@ class ControladorNotificaciones extends ChangeNotifier {
   bool _inicializado = false;
   bool _actualizando = false;
   bool _cerrado = false;
-  int _noLeidas = 0;
+  int _totalNoLeidas = 0;
+  List<NotificacionApp> _ultimas = const [];
   NotificacionApp? _nuevaNotificacion;
 
-  int get noLeidas => _noLeidas;
+  int get noLeidas => math.max(0, _totalNoLeidas - _porConfirmar.length);
   NotificacionApp? get nuevaNotificacion => _nuevaNotificacion;
+
+  List<NotificacionApp> get _porConfirmar => _ultimas
+      .where((aviso) => !aviso.leida && _abiertas.contains(aviso.id))
+      .toList();
 
   void iniciar() {
     actualizar();
@@ -52,28 +58,44 @@ class ControladorNotificaciones extends ChangeNotifier {
     try {
       final pagina = await _notificacionRepositorio.listarPagina();
       if (_cerrado) return;
-      final notificaciones = pagina.datos;
-      final nuevas = notificaciones
+      final conocidas = {
+        ..._abiertas,
+        for (final notificacion in _ultimas) notificacion.id,
+      };
+      final nuevas = pagina.datos
           .where(
             (notificacion) =>
-                !notificacion.leida &&
-                !_notificacionesConocidas.contains(notificacion.id),
+                !notificacion.leida && !conocidas.contains(notificacion.id),
           )
           .toList();
 
-      _notificacionesConocidas
-        ..clear()
-        ..addAll(notificaciones.map((notificacion) => notificacion.id));
-      _noLeidas = pagina.noLeidas;
+      _ultimas = pagina.datos;
+      _totalNoLeidas = pagina.noLeidas;
       _nuevaNotificacion = avisarNuevas && _inicializado && nuevas.isNotEmpty
           ? nuevas.first
           : null;
       _inicializado = true;
       notifyListeners();
+      for (final notificacion in _porConfirmar) {
+        unawaited(_confirmarLectura(notificacion.id));
+      }
     } catch (_) {
     } finally {
       _actualizando = false;
     }
+  }
+
+  Future<void> marcarLeida(String notificacionId) async {
+    _abiertas.add(notificacionId);
+    notifyListeners();
+    await _confirmarLectura(notificacionId);
+    await actualizar();
+  }
+
+  Future<void> _confirmarLectura(String notificacionId) async {
+    try {
+      await _notificacionRepositorio.marcarLeida(notificacionId);
+    } catch (_) {}
   }
 
   void marcarNuevaNotificacionMostrada() {
