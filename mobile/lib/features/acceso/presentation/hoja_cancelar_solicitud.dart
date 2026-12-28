@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/acceso/presentation/solicitud_guardia_widgets.dart';
 import 'package:ubbike/shared/modelos/solicitud_guardia_modelos.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario.dart';
@@ -67,7 +68,7 @@ class _HojaCancelarSolicitudState extends State<HojaCancelarSolicitud> {
       return;
     }
     if (resultado == null) {
-      Navigator.of(context).pop();
+      cerrarRutaPropia<void>(context);
     } else {
       setState(() {
         enviando = false;
