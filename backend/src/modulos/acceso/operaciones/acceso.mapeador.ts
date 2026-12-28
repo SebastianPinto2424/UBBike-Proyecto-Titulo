@@ -25,7 +25,8 @@ export const mapearMovimiento = (movimiento: MovimientoCompleto) => ({
     id: movimiento.usuario.id,
     nombre: movimiento.usuario.nombre,
     correo: movimiento.usuario.correo,
-    rut: movimiento.usuario.rut
+    rut: movimiento.usuario.rut,
+    registroParcial: movimiento.usuario.registroParcial
   },
   bicicleta: {
     id: movimiento.bicicleta.id,
