@@ -126,11 +126,13 @@ class CajaBusquedaManual extends StatelessWidget {
     required this.icono,
     required this.color,
     required this.children,
+    this.titulo,
   });
 
   final IconData icono;
   final Color color;
   final List<Widget> children;
+  final String? titulo;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +152,19 @@ class CajaBusquedaManual extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: children,
+              children: [
+                if (titulo case final texto?) ...[
+                  Text(
+                    texto,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: ColoresUbb.azulNoche,
+                          fontWeight: FontWeight.w900,
+                        ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                ...children,
+              ],
             ),
           ),
         ],
