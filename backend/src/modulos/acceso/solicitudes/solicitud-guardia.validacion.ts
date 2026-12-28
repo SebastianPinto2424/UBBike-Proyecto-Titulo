@@ -4,7 +4,7 @@ import {
   esquemaLimitePagina,
   esquemaTextoBusqueda
 } from '../../../comun/utilidades/esquemas-comunes';
-import { sinPalabrasProhibidas } from '../../../comun/contenido/texto-permitido';
+import { debeTenerLetra, sinPalabrasProhibidas } from '../../../comun/contenido/texto-permitido';
 import { EstadoSolicitudGuardia } from './estado-solicitud-guardia';
 
 const esquemaMensaje = Joi.string()
@@ -28,10 +28,12 @@ export const esquemaActualizarEstadoSolicitudGuardia = Joi.object({
       .trim()
       .min(3)
       .max(600)
+      .custom(debeTenerLetra)
       .custom(sinPalabrasProhibidas('el motivo del cierre'))
       .allow('', null)
       .messages({
-        'string.min': 'El motivo del cierre debe tener al menos 3 caracteres'
+        'string.min': 'El motivo del cierre debe tener al menos 3 caracteres',
+        'any.invalid': 'El motivo del cierre debe incluir texto, no solo números o símbolos'
       }),
     otherwise: Joi.string().trim().max(600).custom(sinPalabrasProhibidas('la nota')).allow('', null)
   })
@@ -42,7 +44,14 @@ export const esquemaNotificarGuardiaSolicitud = Joi.object({
 }).default({});
 
 export const esquemaCancelarSolicitudGuardia = Joi.object({
-  motivo: Joi.string().trim().min(3).max(200).custom(sinPalabrasProhibidas('el motivo')).required()
+  motivo: Joi.string()
+    .trim()
+    .min(3)
+    .max(200)
+    .custom(debeTenerLetra)
+    .custom(sinPalabrasProhibidas('el motivo'))
+    .required()
+    .messages({ 'any.invalid': 'El motivo debe incluir texto, no solo números o símbolos' })
 }).required();
 
 export const esquemaConsultaSolicitudesGuardia = Joi.object({
