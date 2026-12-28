@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/utilidades/leer_provider.dart';
@@ -28,6 +29,11 @@ String nombreSesion(BuildContext context, String respaldo) {
   final sesion = leerProvider(context, sesionProvider).value;
   final nombre = sesion is SesionActiva ? sesion.usuario.nombre : null;
   return nombreCorto(textoNoVacio(nombre, respaldo));
+}
+
+String? idSesionActual(BuildContext context) {
+  final sesion = leerProvider(context, sesionProvider).valueOrNull;
+  return sesion is SesionActiva ? sesion.usuario.id : null;
 }
 
 RolUsuario rolSesionActual(BuildContext context) {
