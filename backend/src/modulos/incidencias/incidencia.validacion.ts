@@ -6,7 +6,7 @@ import {
   esquemaLimitePagina,
   esquemaTextoBusqueda
 } from '../../comun/utilidades/esquemas-comunes';
-import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
+import { debeTenerLetra, sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 import { maximoFotosIncidencia, maximoLargoFotoIncidencia } from './foto-incidencia.servicio';
 import { EstadoIncidencia } from './estado-incidencia';
 import { TipoIncidencia } from './tipo-incidencia';
@@ -21,8 +21,12 @@ export const esquemaCrearIncidencia = Joi.object({
     .trim()
     .min(8)
     .max(1000)
+    .custom(debeTenerLetra)
     .custom(sinPalabrasProhibidas('la descripción'))
-    .required(),
+    .required()
+    .messages({
+      'any.invalid': 'La descripción debe incluir texto, no solo números o símbolos'
+    }),
   fotos: Joi.array()
     .items(
       Joi.string()
@@ -52,10 +56,11 @@ export const esquemaActualizarEstadoIncidencia = Joi.object({
     .required(),
   respuesta: Joi.when('estado', {
     is: Joi.valid(EstadoIncidencia.RESUELTA, EstadoIncidencia.DESCARTADA),
-    then: esquemaRespuesta.min(8).required().messages({
+    then: esquemaRespuesta.min(8).custom(debeTenerLetra).required().messages({
       'any.required': 'Debes indicar una respuesta para cerrar la incidencia',
       'string.empty': 'Debes indicar una respuesta para cerrar la incidencia',
-      'string.min': 'La respuesta debe explicar la resolución con al menos 8 caracteres'
+      'string.min': 'La respuesta debe explicar la resolución con al menos 8 caracteres',
+      'any.invalid': 'La respuesta debe incluir texto, no solo números o símbolos'
     }),
     otherwise: esquemaRespuesta.allow('', null).optional()
   })
