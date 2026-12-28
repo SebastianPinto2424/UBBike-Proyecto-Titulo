@@ -20,6 +20,16 @@ Widget _envoltorio(Widget hijo) {
   );
 }
 
+Future<void> _abrirYDeslizar(WidgetTester tester) async {
+  await tester.tap(find.byType(Image).at(1));
+  await tester.pumpAndSettle();
+  expect(find.text('Foto 2 de 3'), findsOneWidget);
+
+  await tester.drag(find.byType(PageView), const Offset(-500, 0));
+  await tester.pumpAndSettle();
+  expect(find.text('Foto 3 de 3'), findsOneWidget);
+}
+
 void main() {
   group('SelectorFotosMultiples', () {
     testWidgets('sin fotos invita a adjuntar y permite agregar',
@@ -90,6 +100,24 @@ void main() {
       expect(quitados, [1]);
     });
 
+    testWidgets('abre la foto tocada y deja deslizar a las demás',
+        (tester) async {
+      await tester.pumpWidget(
+        _envoltorio(
+          SelectorFotosMultiples(
+            fotos: const [_pngMinimo, _pngMinimo, _pngMinimo],
+            maximo: 3,
+            onCamara: () {},
+            onGaleria: () {},
+            onQuitar: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _abrirYDeslizar(tester);
+    });
+
     testWidgets('tres fotos no desbordan en pantalla angosta', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
@@ -149,6 +177,28 @@ void main() {
       await tester.pump();
 
       expect(find.text('2 imágenes de evidencia'), findsOneWidget);
+    });
+
+    testWidgets('abre la evidencia tocada y deja deslizar a las demás',
+        (tester) async {
+      await tester.pumpWidget(
+        _envoltorio(
+          GaleriaFotosIncidencia(
+            fotos: [
+              for (final id in ['f1', 'f2', 'f3'])
+                FotoIncidenciaApp(
+                  id: id,
+                  url: _pngMinimo,
+                  mimeType: 'image/png',
+                  tamanoBytes: 1000,
+                ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await _abrirYDeslizar(tester);
     });
 
     testWidgets('una sola evidencia usa el singular', (tester) async {
