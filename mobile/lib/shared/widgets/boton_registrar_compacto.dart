@@ -10,7 +10,7 @@ class BotonRegistrarCompacto extends StatelessWidget {
   });
 
   final String texto;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool enviando;
 
   @override
