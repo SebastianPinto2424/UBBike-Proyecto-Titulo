@@ -47,6 +47,8 @@ class MovimientoApp {
   final String? comentarioGuardia;
   final bool autorregistro;
 
+  String? get correoPorCompletar => registroParcial ? usuarioCorreo : null;
+
   factory MovimientoApp.desdeJson(Map<String, dynamic> json) {
     final usuario = json['usuario'] as Map<String, dynamic>;
     final bicicleta = json['bicicleta'] as Map<String, dynamic>;
