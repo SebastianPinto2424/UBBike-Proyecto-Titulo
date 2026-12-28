@@ -194,15 +194,15 @@ describe('envío de los formularios', () => {
     await expect(
       procesarEnlace('completar-registro', {
         token,
-        nombre: 'Ana',
+        nombre: 'Ana Rojas',
         contrasena: clave,
         confirmacion: clave
       })
     ).resolves.toMatchObject({
       tipo: 'formulario',
-      nombre: 'Ana',
+      nombre: 'Ana Rojas',
       errores: {
-        nombre: 'Ingresa al menos un nombre y un apellido, solo con letras.'
+        nombre: 'Ingresa el nombre completo, con los dos apellidos y solo con letras.'
       }
     });
   });
@@ -210,7 +210,7 @@ describe('envío de los formularios', () => {
   it.each([
     ['', 'El nombre es obligatorio.'],
     ['   ', 'El nombre es obligatorio.'],
-    ['Ana 123', 'Ingresa al menos un nombre y un apellido, solo con letras.'],
+    ['Ana 123', 'Ingresa el nombre completo, con los dos apellidos y solo con letras.'],
     ['a'.repeat(121), 'Máximo 120 caracteres.']
   ])('valida el nombre %p con los mensajes de la app', async (nombre, mensaje) => {
     await expect(
