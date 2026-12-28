@@ -285,7 +285,7 @@ class SeccionBicicletaManual extends StatelessWidget {
                           decoration: decoracionCampoGestionManual(
                             labelText: 'Aro',
                             errorText: field.errorText,
-                            helperText: ayudaAroBicicleta,
+                            helperText: ayudaAroBicicleta(valor),
                           ),
                           items: [
                             const DropdownMenuItem<String>(

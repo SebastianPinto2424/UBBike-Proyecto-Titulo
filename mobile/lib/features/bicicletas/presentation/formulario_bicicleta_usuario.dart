@@ -375,12 +375,14 @@ class _HojaFormularioBicicletaState
                       initialValue: aroSeleccionado ?? '',
                       validator: validarAroBicicleta,
                       builder: (field) {
+                        final valor = field.value ?? '';
+
                         return DropdownAnclado<String>(
-                          value: field.value ?? '',
+                          value: valor,
                           decoration: decoracionCampoFormularioBicicleta(
                             labelText: 'Aro',
                             errorText: field.errorText,
-                            helperText: ayudaAroBicicleta,
+                            helperText: ayudaAroBicicleta(valor),
                           ),
                           items: [
                             const DropdownMenuItem<String>(

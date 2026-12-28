@@ -267,11 +267,13 @@ const ayudaDescripcionBicicleta = 'Nombre breve para reconocer la bicicleta';
 const ayudaMarcaBicicleta = 'Usa la marca visible o registrada';
 const ayudaModeloBicicleta = 'Usa el modelo visible o una referencia breve';
 const ayudaColorBicicleta = 'Color principal o combinación simple';
-const ayudaAroBicicleta = 'Selecciona la medida del aro';
 const ayudaNumeroSerieBicicleta =
     'Código grabado en el marco, casi siempre bajo los pedales';
 const mensajeFotoBicicleta = 'Toma o sube una foto de la bicicleta.';
 const _signosMarcaModelo = "Solo letras, números y los signos - . & ' + / ( )";
+
+String? ayudaAroBicicleta(String aro) =>
+    aro.isEmpty ? 'Selecciona la medida del aro' : null;
 
 String? validarDescripcionBicicleta(String? valor) {
   final texto = valor?.trim() ?? '';
