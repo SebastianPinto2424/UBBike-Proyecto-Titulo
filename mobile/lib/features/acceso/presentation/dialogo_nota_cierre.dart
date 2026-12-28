@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/dialogo_accion.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+import 'package:ubbike/shared/utilidades/validacion_texto.dart';
+
+const _maximoNota = 600;
 
 class DialogoNotaCierre extends StatefulWidget {
   const DialogoNotaCierre({super.key});
@@ -44,12 +48,15 @@ class _DialogoNotaCierreState extends State<DialogoNotaCierre> {
       titulo: 'Cerrar solicitud sin resolver',
       contenido: Form(
         key: claveFormularioNotaCierre,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: TextFormField(
           controller: controlador,
           spellCheckConfiguration: revisionOrtografica(),
           textCapitalization: TextCapitalization.sentences,
           minLines: 3,
           maxLines: 5,
+          maxLength: _maximoNota,
+          buildCounter: contadorSiActivo,
           autofocus: true,
           decoration: const InputDecoration(
             labelText: 'Motivo del cierre',
@@ -69,16 +76,9 @@ class _DialogoNotaCierreState extends State<DialogoNotaCierre> {
   }
 }
 
-String? validarNotaCierre(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'Escribe un motivo para cerrar la solicitud.';
-  }
-  if (texto.length < 3) {
-    return 'Debe tener al menos 3 caracteres.';
-  }
-  if (texto.length > 600) {
-    return 'Máximo 600 caracteres.';
-  }
-  return null;
-}
+String? validarNotaCierre(String? valor) => validarTextoLibre(
+      valor,
+      vacio: 'Escribe un motivo para cerrar la solicitud.',
+      minimo: 3,
+      maximo: _maximoNota,
+    );
