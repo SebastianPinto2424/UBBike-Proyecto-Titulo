@@ -5,13 +5,16 @@ import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
 import 'package:ubbike/features/acceso/presentation/botones_decision_movimiento.dart';
 import 'package:ubbike/shared/widgets/campo_solo_lectura.dart';
 import 'package:ubbike/shared/widgets/chip_estado.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/selector_foto.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
 
+const _maximoComentario = 600;
+
 String? _validarComentarioQrGuardia(String? valor) {
   final texto = valor?.trim() ?? '';
-  if (texto.length > 600) {
-    return 'Máximo 600 caracteres.';
+  if (texto.length > _maximoComentario) {
+    return 'Máximo $_maximoComentario caracteres.';
   }
   return null;
 }
@@ -47,6 +50,7 @@ class FormularioQrValidado extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Form(
           key: claveFormulario,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -183,6 +187,8 @@ class FormularioQrValidado extends StatelessWidget {
                 spellCheckConfiguration: revisionOrtografica(),
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 2,
+                maxLength: _maximoComentario,
+                buildCounter: contadorSiActivo,
                 decoration: const InputDecoration(
                   labelText: 'Comentario opcional del guardia',
                   hintText: 'Ej: Usuario posee U-Lock',
