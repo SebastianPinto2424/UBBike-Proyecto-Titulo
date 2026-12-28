@@ -14,6 +14,7 @@ import 'package:ubbike/features/incidencias/presentation/filtros_incidencias.dar
 import 'package:ubbike/features/incidencias/presentation/hoja_registrar_incidencia.dart';
 import 'package:ubbike/features/incidencias/presentation/tarjeta_incidencia.dart';
 import 'package:ubbike/shared/modelos/incidencia_modelos.dart';
+import 'package:ubbike/shared/utilidades/enviar_desde_hoja.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/lista_con_filtros.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
@@ -47,6 +48,7 @@ class VistaIncidencias extends ConsumerStatefulWidget {
 
 class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
   final controladorBusqueda = TextEditingController();
+  bool enviando = false;
 
   AutoDisposeAsyncNotifierProvider<IncidenciasVm, List<IncidenciaApp>>
       get _vmProvider => widget.soloPropias
@@ -108,30 +110,9 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
     vm.limpiarFiltros();
   }
 
-  Future<String?> _crearIncidencia({
-    required String bicicleteroId,
-    required String tipo,
-    required String descripcion,
-    String? bicicletaId,
-    List<String> fotos = const <String>[],
-  }) async {
-    try {
-      await vm.crear(
-        bicicleteroId: bicicleteroId,
-        tipo: tipo,
-        descripcion: descripcion,
-        bicicletaId: bicicletaId,
-        fotos: fotos,
-      );
-
-      if (mounted) {
-        context.mostrarExito('Incidencia registrada correctamente');
-      }
-      return null;
-    } on ExcepcionApi catch (error) {
-      return error.mensaje;
-    } catch (_) {
-      return mensajeSinConexion;
+  void _marcarEnvio(bool valor) {
+    if (mounted) {
+      setState(() => enviando = valor);
     }
   }
 
@@ -149,18 +130,30 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
       return;
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => HojaRegistrarIncidencia(
+    final contenedor = ProviderScope.containerOf(context, listen: false);
+    final proveedor = _vmProvider;
+    final permitirBicicletaPropia = widget.permitirBicicletaPropia;
+    await enviarDesdeHoja<BorradorIncidencia>(
+      context,
+      escrito: borrador,
+      alEnviar: _marcarEnvio,
+      formulario: (escrito, errorEnvio) => HojaRegistrarIncidencia(
         bicicleteros: datosFormulario.bicicleteros,
         bicicletas: datosFormulario.bicicletas,
-        permitirBicicletaPropia: widget.permitirBicicletaPropia,
-        onEnviar: _crearIncidencia,
-        borrador: borrador,
+        permitirBicicletaPropia: permitirBicicletaPropia,
+        borrador: escrito,
+        errorEnvio: errorEnvio,
       ),
+      enviar: (datos) async {
+        await contenedor.read(proveedor.notifier).crear(
+              bicicleteroId: datos.bicicleteroId!,
+              tipo: datos.tipo,
+              descripcion: datos.descripcion,
+              bicicletaId: datos.bicicletaId,
+              fotos: datos.fotos,
+            );
+        return 'Incidencia registrada correctamente';
+      },
     );
   }
 
@@ -259,6 +252,7 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
             onTipo: vm.cambiarTipo,
             onBuscar: _programarBusqueda,
             titulo: widget.titulo,
+            enviando: enviando,
             onRegistrar: widget.permitirRegistrar && !cargandoFormulario
                 ? _abrirFormulario
                 : null,

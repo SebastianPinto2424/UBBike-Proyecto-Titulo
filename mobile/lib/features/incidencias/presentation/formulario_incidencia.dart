@@ -16,7 +16,6 @@ class FormularioIncidencia extends StatelessWidget {
   const FormularioIncidencia({
     super.key,
     required this.cargando,
-    required this.enviando,
     required this.bicicleteros,
     required this.bicicletas,
     required this.bicicleteroSeleccionado,
@@ -36,7 +35,6 @@ class FormularioIncidencia extends StatelessWidget {
   });
 
   final bool cargando;
-  final bool enviando;
   final List<BicicleteroApp> bicicleteros;
   final List<BicicletaApp> bicicletas;
   final BicicleteroApp? bicicleteroSeleccionado;
@@ -101,7 +99,7 @@ class FormularioIncidencia extends StatelessWidget {
                         ),
                       )
                       .toList(),
-                  onChanged: enviando ? null : onBicicletero,
+                  onChanged: onBicicletero,
                 );
               },
             ),
@@ -143,7 +141,7 @@ class FormularioIncidencia extends StatelessWidget {
                         ),
                       ),
                     ],
-                    onChanged: enviando ? null : onBicicleta,
+                    onChanged: onBicicleta,
                   );
                 },
               ),
@@ -180,8 +178,7 @@ class FormularioIncidencia extends StatelessWidget {
                         ),
                       )
                       .toList(),
-                  onChanged:
-                      enviando ? null : (valor) => onTipo(valor ?? 'OTRO'),
+                  onChanged: (valor) => onTipo(valor ?? 'OTRO'),
                 );
               },
             ),
@@ -204,7 +201,6 @@ class FormularioIncidencia extends StatelessWidget {
           SelectorFotosMultiples(
             fotos: fotos,
             maximo: maximoFotosIncidencia,
-            habilitado: !enviando,
             ayuda: 'Adjunta evidencia del problema. Puedes tomarla con la '
                 'cámara o subirla desde tu galería.',
             onCamara: onCamara,
@@ -217,15 +213,9 @@ class FormularioIncidencia extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           ElevatedButton.icon(
-            onPressed: enviando ? null : onEnviar,
-            icon: enviando
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send_outlined),
-            label: Text(enviando ? 'Registrando' : 'Registrar incidencia'),
+            onPressed: onEnviar,
+            icon: const Icon(Icons.send_outlined),
+            label: const Text('Registrar incidencia'),
           ),
         ],
       ],

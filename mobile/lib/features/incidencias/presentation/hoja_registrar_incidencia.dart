@@ -9,7 +9,9 @@ import 'package:ubbike/features/incidencias/presentation/formulario_incidencia.d
 import 'package:ubbike/shared/modelos/bicicleta_app.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
 import 'package:ubbike/shared/servicios/captura_fotos.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/utilidades/limites_foto.dart';
+import 'package:ubbike/shared/widgets/estado_widgets.dart';
 
 class HojaRegistrarIncidencia extends StatefulWidget {
   const HojaRegistrarIncidencia({
@@ -17,22 +19,15 @@ class HojaRegistrarIncidencia extends StatefulWidget {
     required this.bicicleteros,
     required this.bicicletas,
     required this.permitirBicicletaPropia,
-    required this.onEnviar,
     this.borrador,
+    this.errorEnvio,
   });
 
   final List<BicicleteroApp> bicicleteros;
   final List<BicicletaApp> bicicletas;
   final bool permitirBicicletaPropia;
   final BorradorIncidencia? borrador;
-
-  final Future<String?> Function({
-    required String bicicleteroId,
-    required String tipo,
-    required String descripcion,
-    String? bicicletaId,
-    List<String> fotos,
-  }) onEnviar;
+  final String? errorEnvio;
 
   @override
   State<HojaRegistrarIncidencia> createState() =>
@@ -47,7 +42,6 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
   BicicleteroApp? bicicleteroSeleccionado;
   BicicletaApp? bicicletaSeleccionada;
   String tipoSeleccionado = 'OTRO';
-  bool enviando = false;
   String? error;
 
   @override
@@ -95,14 +89,12 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
     super.dispose();
   }
 
-  Future<void> _guardarBorrador() => guardarBorradorIncidencia(
-        BorradorIncidencia(
-          bicicleteroId: bicicleteroSeleccionado?.id,
-          bicicletaId: bicicletaSeleccionada?.id,
-          tipo: tipoSeleccionado,
-          descripcion: controladorDescripcion.text,
-          fotos: List<String>.of(fotos),
-        ),
+  BorradorIncidencia get _escrito => BorradorIncidencia(
+        bicicleteroId: bicicleteroSeleccionado?.id,
+        bicicletaId: bicicletaSeleccionada?.id,
+        tipo: tipoSeleccionado,
+        descripcion: controladorDescripcion.text.trim(),
+        fotos: List<String>.unmodifiable(fotos),
       );
 
   Future<void> _seleccionarFoto(ImageSource origen) async {
@@ -111,7 +103,7 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
     }
 
     try {
-      await _guardarBorrador();
+      await guardarBorradorIncidencia(_escrito);
       if (!mounted) {
         return;
       }
@@ -146,43 +138,19 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
     });
   }
 
-  Future<void> _enviar() async {
-    final bicicletero = bicicleteroSeleccionado;
-    final descripcion = controladorDescripcion.text.trim();
-
-    if (bicicletero == null ||
-        claveFormularioIncidencia.currentState?.validate() != true ||
-        enviando) {
+  void _enviar() {
+    if (bicicleteroSeleccionado == null ||
+        claveFormularioIncidencia.currentState?.validate() != true) {
       return;
     }
-
-    setState(() {
-      enviando = true;
-      error = null;
-    });
-    final motivo = await widget.onEnviar(
-      bicicleteroId: bicicletero.id,
-      tipo: tipoSeleccionado,
-      descripcion: descripcion,
-      bicicletaId: bicicletaSeleccionada?.id,
-      fotos: List<String>.unmodifiable(fotos),
-    );
-
-    if (!mounted) {
-      return;
-    }
-    if (motivo == null) {
-      Navigator.of(context).pop();
-    } else {
-      setState(() {
-        enviando = false;
-        error = motivo;
-      });
-    }
+    cerrarRutaPropia(context, _escrito);
   }
 
   @override
   Widget build(BuildContext context) {
+    final errorEnvio = widget.errorEnvio;
+    final recuperado = widget.borrador != null && errorEnvio == null;
+
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -202,20 +170,23 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
             ),
             const SizedBox(height: 4),
             Text(
-              widget.borrador == null
-                  ? 'Completa el reporte para que el equipo pueda gestionarlo.'
-                  : 'Recuperamos el reporte que estabas completando cuando '
-                      'se cerró la app.',
+              recuperado
+                  ? 'Recuperamos el reporte que estabas completando cuando '
+                      'se cerró la app.'
+                  : 'Completa el reporte para que el equipo pueda gestionarlo.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: ColoresUbb.textoSecundario,
                   ),
             ),
             const SizedBox(height: 12),
+            if (errorEnvio != null) ...[
+              ErrorFormulario(mensaje: errorEnvio),
+              const SizedBox(height: 12),
+            ],
             Form(
               key: claveFormularioIncidencia,
               child: FormularioIncidencia(
                 cargando: false,
-                enviando: enviando,
                 bicicleteros: widget.bicicleteros,
                 bicicletas: widget.bicicletas,
                 bicicleteroSeleccionado: bicicleteroSeleccionado,
