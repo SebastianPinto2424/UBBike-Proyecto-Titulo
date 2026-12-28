@@ -151,8 +151,10 @@ const _rutaBusqueda = 'GET /accesos/manual/buscar';
 const _rutaRegistro = 'POST /accesos/manual';
 
 const _indicacion =
-    'Pídele que complete su registro con el enlace que enviamos a su correo. '
-    'Lo necesita para retirar la bicicleta.';
+    'Solicita al usuario completar el registro con el enlace que enviamos a su '
+    'correo para poder retirar su bicicleta.';
+const _indicacionAlConfirmar =
+    'Solicita al usuario completar el registro para poder retirar su bicicleta.';
 
 Map<String, dynamic> _movimientoParcial({String estado = 'CONFIRMADO'}) => {
       'movimiento': {
@@ -378,12 +380,18 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
 
     expect(find.text('Ingreso registrado'), findsOneWidget);
-    expect(find.text(_indicacion), findsOneWidget);
+    expect(find.text(_indicacionAlConfirmar), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        RegExp('Enviamos un enlace a\\s+${RegExp.escape(_usuario.correo)}'),
+      ),
+      findsOneWidget,
+    );
 
     await tocarTexto(tester, 'Entendido');
 
     expect(find.text('Ingreso registrado'), findsNothing);
-    expect(find.text(_indicacion), findsNothing);
+    expect(find.text(_indicacionAlConfirmar), findsNothing);
   });
 
   testWidgets('al rechazar un ingreso parcial no pide completar el registro',
@@ -398,7 +406,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Ingreso rechazado'), findsOneWidget);
-    expect(find.text(_indicacion), findsNothing);
+    expect(find.text(_indicacionAlConfirmar), findsNothing);
     await tester.pumpAndSettle(const Duration(seconds: 2));
     expect(find.text('Ingreso rechazado'), findsNothing);
   });
