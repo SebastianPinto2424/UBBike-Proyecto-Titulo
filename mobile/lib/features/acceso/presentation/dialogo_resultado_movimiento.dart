@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/features/acceso/presentation/aviso_registro_parcial.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
+import 'package:ubbike/shared/widgets/botones_accion.dart';
 
 const _duracionAviso = Duration(milliseconds: 1600);
 
@@ -12,6 +15,7 @@ Future<void> avisarMovimientoRegistrado(
   required bool confirmado,
   required bool esIngreso,
   required String persona,
+  bool registroParcial = false,
   VoidCallback? alTerminar,
 }) async {
   unawaited(
@@ -23,10 +27,12 @@ Future<void> avisarMovimientoRegistrado(
   }
   await showDialog<void>(
     context: context,
+    barrierDismissible: !registroParcial,
     builder: (_) => _DialogoResultadoMovimiento(
       confirmado: confirmado,
       esIngreso: esIngreso,
       persona: persona,
+      registroParcial: registroParcial,
       irAlHistorial: alTerminar != null,
     ),
   );
@@ -38,12 +44,14 @@ class _DialogoResultadoMovimiento extends StatefulWidget {
     required this.confirmado,
     required this.esIngreso,
     required this.persona,
+    required this.registroParcial,
     required this.irAlHistorial,
   });
 
   final bool confirmado;
   final bool esIngreso;
   final String persona;
+  final bool registroParcial;
   final bool irAlHistorial;
 
   @override
@@ -58,9 +66,12 @@ class _DialogoResultadoMovimientoState
   @override
   void initState() {
     super.initState();
+    if (widget.registroParcial) {
+      return;
+    }
     _cierre = Timer(_duracionAviso, () {
       if (mounted) {
-        Navigator.of(context).pop();
+        cerrarRutaPropia<void>(context);
       }
     });
   }
@@ -115,7 +126,19 @@ class _DialogoResultadoMovimientoState
                     color: ColoresUbb.textoSecundario,
                   ),
             ),
-            if (widget.irAlHistorial) ...[
+            if (widget.registroParcial) ...[
+              const SizedBox(height: 18),
+              const IndicacionRegistroParcial(),
+              const SizedBox(height: 18),
+              BotonAccion(
+                accion: AccionBoton(
+                  texto: 'Entendido',
+                  color: ColoresUbb.azulApp,
+                  icono: Icons.check,
+                  onPressed: () => cerrarRutaPropia<void>(context),
+                ),
+              ),
+            ] else if (widget.irAlHistorial) ...[
               const SizedBox(height: 14),
               Text(
                 'Abriendo el historial…',
