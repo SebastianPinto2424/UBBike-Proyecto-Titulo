@@ -296,6 +296,9 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
     }
 
     controladorNotificaciones.marcarNuevaNotificacionMostrada();
+    if (FcmServicio.instancia.avisaEnElCelular) {
+      return;
+    }
     context.mostrarAvisoUnico(
       avisoNotificacion(
         nueva,
