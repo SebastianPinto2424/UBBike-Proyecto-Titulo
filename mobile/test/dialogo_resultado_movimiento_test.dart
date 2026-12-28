@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/tema/tema_ubb.dart';
 import 'package:ubbike/features/acceso/presentation/dialogo_resultado_movimiento.dart';
+
+const _correo = 'ana.perez@alumnos.ubiobio.cl';
+
+String _textoEnlace(WidgetTester tester, {bool visible = false}) => tester
+    .widget<Text>(find.textContaining('Enviamos un enlace'))
+    .textSpan!
+    .toPlainText(includeSemanticsLabels: !visible);
 
 Future<void> _avisar(
   WidgetTester tester, {
   required bool confirmado,
   required bool esIngreso,
-  bool registroParcial = false,
+  String? correoPorCompletar,
   VoidCallback? alTerminar,
 }) async {
   await tester.pumpWidget(
@@ -21,7 +29,7 @@ Future<void> _avisar(
               confirmado: confirmado,
               esIngreso: esIngreso,
               persona: 'Ana Pérez',
-              registroParcial: registroParcial,
+              correoPorCompletar: correoPorCompletar,
               alTerminar: alTerminar,
             ),
             child: const Text('registrar'),
@@ -66,7 +74,7 @@ void main() {
       tester,
       confirmado: true,
       esIngreso: true,
-      registroParcial: true,
+      correoPorCompletar: _correo,
       alTerminar: () => historial++,
     );
     await tester.pump(const Duration(seconds: 5));
@@ -75,10 +83,15 @@ void main() {
 
     expect(find.text('Ingreso registrado'), findsOneWidget);
     expect(find.text('Registro parcial'), findsOneWidget);
+    expect(_textoEnlace(tester), 'Enviamos un enlace a\n$_correo.');
+    expect(
+      _textoEnlace(tester, visible: true),
+      'Enviamos un enlace a\nana.perez@\u200Balumnos.ubiobio.cl.',
+    );
     expect(
       find.text(
-        'Pídele que complete su registro con el enlace que enviamos a su '
-        'correo. Lo necesita para retirar la bicicleta.',
+        'Solicita al usuario completar el registro para poder retirar su '
+        'bicicleta.',
       ),
       findsOneWidget,
     );
@@ -90,6 +103,50 @@ void main() {
 
     expect(find.text('Ingreso registrado'), findsNothing);
     expect(historial, 1);
+  });
+
+  testWidgets('el aviso del registro parcial va centrado', (tester) async {
+    await _avisar(
+      tester,
+      confirmado: true,
+      esIngreso: true,
+      correoPorCompletar: _correo,
+    );
+
+    final centro = tester.getCenter(find.byType(Dialog)).dx;
+    for (final elemento in [
+      find.byIcon(Icons.mail_outline),
+      find.text('Registro parcial'),
+      find.textContaining('Enviamos un enlace'),
+      find.textContaining('Solicita al usuario'),
+    ]) {
+      expect(tester.getCenter(elemento).dx, moreOrLessEquals(centro));
+    }
+    final texto = tester.renderObject<RenderParagraph>(
+      find.textContaining('Solicita al usuario'),
+    );
+    expect(texto.textAlign, TextAlign.center);
+  });
+
+  testWidgets('con el celular en horizontal se llega al botón desplazando',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _avisar(
+      tester,
+      confirmado: true,
+      esIngreso: true,
+      correoPorCompletar: _correo,
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Entendido'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Entendido'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingreso registrado'), findsNothing);
   });
 
   testWidgets('si el aviso se cierra a mano no cierra la página de abajo',
