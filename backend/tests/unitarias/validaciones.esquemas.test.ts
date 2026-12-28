@@ -30,6 +30,7 @@ import { esquemaConsultaHistorial } from '../../src/modulos/historial/historial.
 import { esquemaParametroId } from '../../src/comun/utilidades/esquemas-comunes';
 import {
   esquemaActualizarEstadoSolicitudGuardia,
+  esquemaCancelarSolicitudGuardia,
   esquemaCrearSolicitudGuardia,
   esquemaNotificarGuardiaSolicitud
 } from '../../src/modulos/acceso/solicitudes/solicitud-guardia.validacion';
@@ -605,6 +606,34 @@ describe('validaciones alineadas con los formularios de la app', () => {
     expect(cerrar('Duplicada')).toBe(true);
     expect(cerrar('ok')).toBe(false);
     expect(cerrar('x'.repeat(601))).toBe(false);
+  });
+
+  it.each([
+    [
+      'la descripción de una incidencia',
+      esquemaCrearIncidencia,
+      { bicicleteroId: UUID },
+      'descripcion'
+    ],
+    [
+      'la respuesta de cierre',
+      esquemaActualizarEstadoIncidencia,
+      { estado: EstadoIncidencia.RESUELTA },
+      'respuesta'
+    ],
+    ['el motivo de una cancelación', esquemaCancelarSolicitudGuardia, {}, 'motivo'],
+    [
+      'el motivo del cierre',
+      esquemaActualizarEstadoSolicitudGuardia,
+      { estado: EstadoSolicitudGuardia.CANCELADA },
+      'nota'
+    ]
+  ])('%s debe tener letras', (_, esquema, base, campo) => {
+    const validar = (texto: string) => esquema.validate({ ...base, [campo]: texto }).error;
+
+    expect(validar('El candado está roto')).toBeUndefined();
+    expect(validar('........')?.message).toContain('debe incluir texto');
+    expect(validar('12345678')?.message).toContain('debe incluir texto');
   });
 
   it('acota tokens y contraseñas de entrada', () => {
