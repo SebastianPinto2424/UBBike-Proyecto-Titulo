@@ -1,5 +1,5 @@
 import Joi from 'joi';
-import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
+import { debeTenerLetra, sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 
 export const AROS_BICICLETA = [
   '29',
@@ -165,9 +165,6 @@ const ALIAS_COLORES_BICICLETA: Record<string, string> = {
 const PATRON_MARCA_MODELO = /^[A-Za-zÀ-ÖØ-öø-ſ0-9 .&'+/()-]+$/;
 const PATRON_NUMERO_SERIE = /^[A-Z0-9]+(?:-[A-Z0-9]+)*$/;
 const SIGNOS_MARCA_MODELO = "Solo letras, números y los signos - . & ' + / ( )";
-
-const debeTenerLetra = (valor: string, helpers: Joi.CustomHelpers) =>
-  /[A-Za-zÀ-ÖØ-öø-ſ]/.test(valor) ? valor : helpers.error('any.invalid');
 
 const debeTenerLetraONumero = (valor: string, helpers: Joi.CustomHelpers) =>
   /[A-Za-zÀ-ÖØ-öø-ſ0-9]/.test(valor) ? valor : helpers.error('any.invalid');
