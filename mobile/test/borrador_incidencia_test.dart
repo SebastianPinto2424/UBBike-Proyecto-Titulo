@@ -62,21 +62,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: crearTemaUbb(),
-        home: Scaffold(
+        home: const Scaffold(
           body: SingleChildScrollView(
             child: HojaRegistrarIncidencia(
               bicicleteros: _bicicleteros,
-              bicicletas: const [],
+              bicicletas: [],
               permitirBicicletaPropia: false,
               borrador: _borrador,
-              onEnviar: ({
-                required bicicleteroId,
-                required tipo,
-                required descripcion,
-                bicicletaId,
-                fotos = const [],
-              }) async =>
-                  null,
             ),
           ),
         ),
