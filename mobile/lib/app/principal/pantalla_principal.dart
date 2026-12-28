@@ -60,7 +60,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
   late final ControladorNotificaciones controladorNotificaciones;
   late final PuenteTiempoReal puenteTiempoReal;
 
-  TiempoRealServicio get tiempoRealService => puenteTiempoReal.servicio;
+  TiempoRealServicio get tiempoRealServicio => puenteTiempoReal.servicio;
 
   void _seleccionarIndice(int nuevoIndice) {
     setState(() {
@@ -102,7 +102,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
     );
     controladorNotificaciones =
         ref.read(crearControladorNotificacionesProvider)(
-      tiempoRealService.notificaciones,
+      tiempoRealServicio.notificaciones,
     );
     controladorNotificaciones.addListener(_sincronizarNotificaciones);
     controladorNotificaciones.iniciar();
@@ -137,7 +137,7 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
       controladorNotificaciones.actualizar();
       _forzarRefrescoPantallas();
     } else if (oculta) {
-      tiempoRealService.desconectar();
+      tiempoRealServicio.desconectar();
     }
   }
 
@@ -180,12 +180,12 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
     final repositorio = ref.read(registroDispositivoPushProvider);
 
     if (sesion is SesionActiva) {
-      tiempoRealService.conectar(sesion.token);
+      tiempoRealServicio.conectar(sesion.token);
       FcmServicio.instancia.registrarToken(repositorio);
       return;
     }
 
-    tiempoRealService.desconectar();
+    tiempoRealServicio.desconectar();
     FcmServicio.instancia.eliminarToken(repositorio);
   }
 
