@@ -92,6 +92,7 @@ class ClienteApi {
   Future<Map<String, dynamic>> post(
     String ruta, {
     Map<String, dynamic>? body,
+    Duration? limite,
   }) async {
     return _ejecutar(
       () => _http.post(
@@ -99,6 +100,7 @@ class ClienteApi {
         headers: _encabezados(),
         body: jsonEncode(body ?? {}),
       ),
+      limite: limite,
     );
   }
 
@@ -129,11 +131,12 @@ class ClienteApi {
   }
 
   Future<Map<String, dynamic>> _ejecutar(
-    Future<http.Response> Function() solicitud,
-  ) async {
+    Future<http.Response> Function() solicitud, {
+    Duration? limite,
+  }) async {
     final http.Response respuesta;
     try {
-      respuesta = await _respuesta(solicitud);
+      respuesta = await _respuesta(solicitud, limite: limite);
     } catch (error) {
       if (_esFalloTransitorio(error)) {
         throw const ExcepcionApi(mensajeSinConexion);
@@ -144,17 +147,19 @@ class ClienteApi {
   }
 
   Future<http.Response> _respuesta(
-    Future<http.Response> Function() solicitud,
-  ) async {
+    Future<http.Response> Function() solicitud, {
+    Duration? limite,
+  }) async {
+    final espera = limite ?? tiempoLimite;
     final tokenEnviado = obtenerToken?.call();
     final usuarioEnviado = obtenerUsuarioId?.call();
-    var respuesta = await solicitud().timeout(tiempoLimite);
+    var respuesta = await solicitud().timeout(espera);
 
     if (respuesta.statusCode == 401) {
       if (obtenerUsuarioId?.call() != usuarioEnviado) return respuesta;
 
       if (obtenerToken?.call() != tokenEnviado) {
-        return solicitud().timeout(tiempoLimite);
+        return solicitud().timeout(espera);
       }
       final refreshToken = obtenerRefreshToken?.call();
       final usuarioId = obtenerUsuarioId?.call();
@@ -176,7 +181,7 @@ class ClienteApi {
           }
         }
         if (reintentado) {
-          respuesta = await solicitud().timeout(tiempoLimite);
+          respuesta = await solicitud().timeout(espera);
         }
       }
     }
