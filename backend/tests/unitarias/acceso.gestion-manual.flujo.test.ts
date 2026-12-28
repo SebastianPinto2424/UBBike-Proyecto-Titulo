@@ -188,8 +188,14 @@ describe('validaciones de la gestión manual', () => {
   });
 
   it.each([
-    [{ nombre: 'Juan' }, 'Ingresa al menos un nombre y un apellido, solo con letras'],
-    [{ nombre: 'Juan 123' }, 'Ingresa al menos un nombre y un apellido, solo con letras'],
+    [
+      { nombre: 'Juan Pérez' },
+      'Ingresa el nombre completo, con los dos apellidos y solo con letras'
+    ],
+    [
+      { nombre: 'Juan 123 Soto' },
+      'Ingresa el nombre completo, con los dos apellidos y solo con letras'
+    ],
     [{ rut: '11.111.111-2' }, 'RUT inválido. Usa el formato con guion: xx.xxx.xxx-x'],
     [{ correo: 'nueva@gmail.com' }, 'Debes usar un correo @ubiobio.cl o @alumnos.ubiobio.cl']
   ])('a la persona nueva le aplica las reglas de Registrarse (%j)', async (dato, mensaje) => {
