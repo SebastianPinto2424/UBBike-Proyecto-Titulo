@@ -97,22 +97,22 @@ void main() {
     'Correo institucional': 'ana@alumnos.ubiobio.cl',
   };
   const sinCorreo = {
-    'Nombre completo': 'Ana Pérez',
+    'Nombre completo': 'Ana Pérez Soto',
     'RUT': '12.345.678-5',
     'Correo institucional': '',
   };
   const sinRut = {
-    'Nombre completo': 'Ana Pérez',
+    'Nombre completo': 'Ana Pérez Soto',
     'RUT': '',
     'Correo institucional': 'ana@alumnos.ubiobio.cl',
   };
   const incompletos = {
-    'Nombre completo': 'Ana',
+    'Nombre completo': 'Ana Pérez',
     'RUT': '12.345.678',
     'Correo institucional': 'ana@alumnos',
   };
   const invalidos = {
-    'Nombre completo': 'Ana 2 Pérez',
+    'Nombre completo': 'Ana 2 Pérez Soto',
     'RUT': '12.345.678-9',
     'Correo institucional': 'ana@gmail.com',
   };
