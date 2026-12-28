@@ -79,9 +79,17 @@ List<String> _palabras(String nombre) => nombre
 bool _esEnlace(String palabra) =>
     _enlacesNombre.contains(palabra.toLowerCase());
 
+bool _esPalabraPropia(String palabra) =>
+    palabra.length > 1 && !_esEnlace(palabra);
+
 bool nombreCompletoValido(String valor) {
   final palabras = _palabras(valor);
-  return palabras.length >= 2 && palabras.every(_palabraNombre.hasMatch);
+  if (palabras.isEmpty || palabras.first.length < 2) {
+    return false;
+  }
+
+  final siguientes = palabras.skip(1).where(_esPalabraPropia);
+  return siguientes.length >= 2 && palabras.every(_palabraNombre.hasMatch);
 }
 
 String nombreCorto(String nombreCompleto) {
