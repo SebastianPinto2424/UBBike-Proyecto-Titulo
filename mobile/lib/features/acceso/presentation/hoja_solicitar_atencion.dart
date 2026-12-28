@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
 import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+
+const _maximoMensaje = 600;
 
 typedef DatosSolicitudAtencion = ({String bicicleteroId, String mensaje});
 
@@ -73,6 +76,7 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
       child: SingleChildScrollView(
         child: Form(
           key: claveFormularioSolicitarAtencion,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,25 +120,19 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
                 },
               ),
               const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: ColoresUbb.azulApp.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
+              TextFormField(
+                controller: controladorMensaje,
+                spellCheckConfiguration: revisionOrtografica(),
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: 3,
+                maxLength: _maximoMensaje,
+                buildCounter: contadorSiActivo,
+                decoration: const InputDecoration(
+                  labelText: 'Mensaje (opcional)',
+                  hintText: 'Ej: Necesito retirar mi bicicleta.',
+                  alignLabelWithHint: true,
                 ),
-                child: TextFormField(
-                  controller: controladorMensaje,
-                  spellCheckConfiguration: revisionOrtografica(),
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Mensaje (opcional)',
-                    hintText: 'Ej: Necesito retirar mi bicicleta.',
-                    alignLabelWithHint: true,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.all(16),
-                  ),
-                  validator: _validarMensajeSolicitudGuardia,
-                ),
+                validator: _validarMensajeSolicitudGuardia,
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
@@ -163,8 +161,8 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
 
 String? _validarMensajeSolicitudGuardia(String? valor) {
   final texto = valor?.trim() ?? '';
-  if (texto.length > 600) {
-    return 'Máximo 600 caracteres.';
+  if (texto.length > _maximoMensaje) {
+    return 'Máximo $_maximoMensaje caracteres.';
   }
   return null;
 }
