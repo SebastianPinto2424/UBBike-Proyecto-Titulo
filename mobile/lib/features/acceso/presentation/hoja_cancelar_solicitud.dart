@@ -6,9 +6,11 @@ import 'package:ubbike/features/acceso/presentation/solicitud_guardia_widgets.da
 import 'package:ubbike/shared/modelos/solicitud_guardia_modelos.dart';
 import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+import 'package:ubbike/shared/utilidades/validacion_texto.dart';
 
 const motivosCancelacionSolicitud = [
   'Ya lo resolví',
@@ -17,6 +19,8 @@ const motivosCancelacionSolicitud = [
 ];
 
 const otroMotivoCancelacion = 'Otro motivo';
+
+const _maximoDetalle = 200;
 
 class HojaCancelarSolicitud extends StatefulWidget {
   const HojaCancelarSolicitud({
@@ -147,6 +151,7 @@ class _HojaCancelarSolicitudState extends State<HojaCancelarSolicitud> {
 
     return Form(
       key: claveFormularioCancelarSolicitud,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,25 +193,19 @@ class _HojaCancelarSolicitudState extends State<HojaCancelarSolicitud> {
           ),
           if (otroMotivo) ...[
             const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(
-                color: ColoresUbb.azulApp.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(16),
+            TextFormField(
+              controller: controladorDetalle,
+              spellCheckConfiguration: revisionOrtografica(),
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 2,
+              maxLength: _maximoDetalle,
+              buildCounter: contadorSiActivo,
+              enabled: !enviando,
+              decoration: const InputDecoration(
+                labelText: 'Cuéntanos el motivo',
+                alignLabelWithHint: true,
               ),
-              child: TextFormField(
-                controller: controladorDetalle,
-                spellCheckConfiguration: revisionOrtografica(),
-                textCapitalization: TextCapitalization.sentences,
-                maxLines: 2,
-                enabled: !enviando,
-                decoration: const InputDecoration(
-                  labelText: 'Cuéntanos el motivo',
-                  alignLabelWithHint: true,
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.all(16),
-                ),
-                validator: validarDetalleCancelacion,
-              ),
+              validator: validarDetalleCancelacion,
             ),
           ],
           const SizedBox(height: 20),
@@ -273,16 +272,9 @@ String textoSolicitudYaCerrada(SolicitudGuardiaApp solicitud) {
   return 'Esta solicitud ya está cerrada.';
 }
 
-String? validarDetalleCancelacion(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'Escribe el motivo.';
-  }
-  if (texto.length < 3) {
-    return 'Debe tener al menos 3 caracteres.';
-  }
-  if (texto.length > 200) {
-    return 'Máximo 200 caracteres.';
-  }
-  return null;
-}
+String? validarDetalleCancelacion(String? valor) => validarTextoLibre(
+      valor,
+      vacio: 'Escribe el motivo.',
+      minimo: 3,
+      maximo: _maximoDetalle,
+    );
