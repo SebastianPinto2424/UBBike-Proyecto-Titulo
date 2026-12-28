@@ -290,7 +290,10 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
                   labelText: 'Nombre',
                   helperText: _ayudaSiActivo(focoNombre, ayudaNombreCompleto),
                 ),
-                validator: validarNombreCompleto,
+                validator: (valor) => _validarNombreEditado(
+                  valor,
+                  nombreActual: widget.usuario.nombre,
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -364,6 +367,11 @@ String _quienPorRol(RolUsuario rol) {
     case RolUsuario.administrador:
       return 'Un administrador';
   }
+}
+
+String? _validarNombreEditado(String? valor, {required String nombreActual}) {
+  final sinCambios = valor?.trim() == nombreActual.trim();
+  return sinCambios ? null : validarNombreCompleto(valor);
 }
 
 String? _validarCorreoCuentaAdmin(
