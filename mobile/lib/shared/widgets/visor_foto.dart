@@ -36,39 +36,23 @@ class _VisorFotoState extends State<VisorFoto> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GestureDetector(
-            onDoubleTapDown: (detalles) =>
-                _ultimoToque = detalles.localPosition,
-            onDoubleTap: _alternarZoom,
-            child: InteractiveViewer(
-              transformationController: _transformacion,
-              minScale: 1,
-              maxScale: 5,
-              child: SizedBox.expand(child: widget.imagen),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: IconButton(
-                  tooltip: 'Cerrar',
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black54,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.close),
-                ),
-              ),
-            ),
-          ),
-        ],
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        leading: IconButton(
+          tooltip: 'Cerrar',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+        ),
+      ),
+      body: GestureDetector(
+        onDoubleTapDown: (detalles) => _ultimoToque = detalles.localPosition,
+        onDoubleTap: _alternarZoom,
+        child: InteractiveViewer(
+          transformationController: _transformacion,
+          minScale: 1,
+          maxScale: 5,
+          child: SizedBox.expand(child: widget.imagen),
+        ),
       ),
     );
   }
