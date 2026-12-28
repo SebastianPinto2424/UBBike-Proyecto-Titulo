@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/features/admin/presentation/vista_gestion_usuarios.dart';
+import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 
 import 'soporte_api_falsa.dart';
 
@@ -304,12 +305,11 @@ void main() {
 
     await tocarTexto(tester, 'Ana Rojas');
     await tocarTexto(tester, 'Editar datos');
+    final correo = find.widgetWithText(TextFormField, 'Correo');
+    await tocar(tester, correo);
     expect(find.text('Debe terminar en @alumnos.ubiobio.cl'), findsOneWidget);
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Correo'),
-      'ana.rojas@gmail.com',
-    );
+    await tester.enterText(correo, 'ana.rojas@gmail.com');
     await tocarTexto(tester, 'Guardar');
 
     expect(
@@ -317,5 +317,25 @@ void main() {
       findsOneWidget,
     );
     expect(api.llamadas, isNot(contains('PATCH /usuarios/u1/permisos')));
+  });
+
+  testWidgets('al editar cada ayuda aparece solo en el campo que se escribe',
+      (tester) async {
+    await _montar(tester, usuarios: [_usuario()]);
+    await tocarTexto(tester, 'Ana Rojas');
+    await tocarTexto(tester, 'Editar datos');
+    const ayudas = {
+      'Nombre': ayudaNombreCompleto,
+      'Correo': 'Debe terminar en @alumnos.ubiobio.cl',
+      'RUT': ayudaRut,
+    };
+
+    for (final campo in ayudas.keys) {
+      await tocar(tester, find.widgetWithText(TextFormField, campo));
+      for (final ayuda in ayudas.entries) {
+        expect(find.text(ayuda.value),
+            ayuda.key == campo ? findsOneWidget : findsNothing);
+      }
+    }
   });
 }
