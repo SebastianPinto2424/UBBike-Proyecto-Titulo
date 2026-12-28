@@ -8,6 +8,7 @@ class MovimientoApp {
     required this.usuarioNombre,
     required this.usuarioCorreo,
     required this.usuarioRut,
+    this.registroParcial = false,
     required this.bicicletaDescripcion,
     this.bicicletaMarca,
     this.bicicletaModelo,
@@ -31,6 +32,7 @@ class MovimientoApp {
   final String usuarioNombre;
   final String usuarioCorreo;
   final String? usuarioRut;
+  final bool registroParcial;
   final String bicicletaDescripcion;
   final String? bicicletaMarca;
   final String? bicicletaModelo;
@@ -60,6 +62,7 @@ class MovimientoApp {
       usuarioNombre: usuario['nombre'] as String,
       usuarioCorreo: usuario['correo'] as String,
       usuarioRut: usuario['rut'] as String?,
+      registroParcial: usuario['registroParcial'] as bool? ?? false,
       bicicletaDescripcion: bicicleta['descripcion'] as String,
       bicicletaMarca: bicicleta['marca'] as String?,
       bicicletaModelo: bicicleta['modelo'] as String?,
