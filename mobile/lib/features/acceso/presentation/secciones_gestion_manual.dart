@@ -115,6 +115,10 @@ class SeccionUsuarioManual extends StatelessWidget {
           buscando: buscando,
           error: errorBusqueda,
         ),
+        if (requiereDatosNuevos &&
+            errorBusqueda == null &&
+            identificaPersona(campos.correo.text, campos.rut.text))
+          const AvisoPersonaSinCuenta(),
         if (datos != null &&
             datos.usuario.registroParcial &&
             datos.usuario.cuentaActiva)
