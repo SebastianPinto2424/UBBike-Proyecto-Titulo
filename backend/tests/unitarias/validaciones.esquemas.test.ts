@@ -98,27 +98,45 @@ describe('esquemaRegistro', () => {
   });
 
   it.each([
-    'Juan Pérez',
-    'Juan Carlos Pérez',
+    'Ana Pérez Soto',
     NOMBRE_OK,
-    'Juan Pablo San Martín Rojas',
+    'Juan San Martín Rojas',
+    'Rosa del Río Soto',
+    'JUAN DE LA CRUZ SOTO',
     'María de los Ángeles Soto Rojas',
-    "Jean-Pierre O'Higgins",
-    'François Müller'
+    'Santa Pérez Soto',
+    'Ana Delgado Santana',
+    'José Ruiz-Tagle Vial',
+    "Jean-Pierre O'Higgins Riquelme",
+    'François Müller Díaz'
   ])('nombre: acepta %p', (nombre) => {
     expect(esValido(esquemaRegistro, { ...base, nombre })).toBe(true);
   });
 
-  it.each(['Juan', '123', 'Juan 123', 'Juan 123 Pérez Soto', 'Juan Pérez!', 'Juan -Pérez'])(
-    'nombre: rechaza %p porque exige un nombre y un apellido, solo con letras',
+  it.each([
+    'Juan',
+    'Juan Pérez',
+    'Juan San Martín',
+    'Juan de la Cruz',
+    'JUAN DE LA CRUZ',
+    'Juan Pérez de la',
+    'Juan P Soto',
+    'Juan Pérez S',
+    'J Pérez Soto'
+  ])('nombre: rechaza %p porque no está completo', (nombre) => {
+    expect(esValido(esquemaRegistro, { ...base, nombre })).toBe(false);
+  });
+
+  it.each(['123', 'Juan 123 Soto', 'Juan 123 Pérez Soto', 'Juan Pérez Soto!', 'Juan -Pérez Soto'])(
+    'nombre: rechaza %p porque solo admite letras',
     (nombre) => {
       expect(esValido(esquemaRegistro, { ...base, nombre })).toBe(false);
     }
   );
 
   it('nombre: quita los espacios sobrantes y unifica el apóstrofo del teclado del iPhone', () => {
-    const { value } = esquemaRegistro.validate({ ...base, nombre: '  Ana   María O’Higgins ' });
-    expect(value.nombre).toBe("Ana María O'Higgins");
+    const { value } = esquemaRegistro.validate({ ...base, nombre: '  Ana   O’Higgins Soto ' });
+    expect(value.nombre).toBe("Ana O'Higgins Soto");
   });
 
   it('rechaza correo con formato inválido', () => {
@@ -394,7 +412,7 @@ describe('esquemaCrearUsuario admin', () => {
     const { rut: _rut, ...sinRut } = base;
     expect(esValido(esquemaCrearUsuario, sinRut)).toBe(false);
     expect(esValido(esquemaCrearUsuario, { ...base, rut: '12.345.678-9' })).toBe(false);
-    expect(esValido(esquemaCrearUsuario, { ...base, nombre: 'Ana' })).toBe(false);
+    expect(esValido(esquemaCrearUsuario, { ...base, nombre: 'Ana Pérez' })).toBe(false);
   });
 
   it('normaliza correo y rol antes de guardar', () => {
