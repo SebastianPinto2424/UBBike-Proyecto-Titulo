@@ -14,6 +14,7 @@ import 'package:ubbike/features/notificaciones/application/controlador_notificac
 import 'package:ubbike/features/notificaciones/presentation/pantalla_notificaciones.dart';
 import 'package:ubbike/shared/modelos/notificacion_app.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
+import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
 import 'package:ubbike/shared/widgets/contenedor_responsivo.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 
@@ -158,22 +159,28 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
   }
 
   void _alTocarPush() {
-    final data = FcmServicio.instancia.notificacionTocada.value;
-    if (data == null || !mounted) {
+    final datos = FcmServicio.instancia.notificacionTocada.value;
+    if (datos == null || !mounted) {
       return;
     }
 
-    final sesion = ref.read(sesionProvider).value;
-    final rol =
-        sesion is SesionActiva ? sesion.usuario.rol : RolUsuario.estudiante;
-    _navegarPorTipo(
-      data['tipo']?.toString(),
-      rol,
-      propia: data['alcance'] == 'PROPIO',
-    );
-
     FcmServicio.instancia.notificacionTocada.value = null;
-    controladorNotificaciones.actualizar();
+    _abrirAviso(
+      id: datos['notificacionId']?.toString(),
+      tipo: datos['tipo']?.toString(),
+      propia: datos['alcance'] == 'PROPIO',
+    );
+  }
+
+  void _abrirAviso({String? id, String? tipo, required bool propia}) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    Navigator.of(context).popUntil((ruta) => ruta.isFirst);
+    _navegarPorTipo(tipo, rolSesionActual(context), propia: propia);
+    unawaited(
+      id == null
+          ? controladorNotificaciones.actualizar()
+          : controladorNotificaciones.marcarLeida(id),
+    );
   }
 
   void _sincronizarTiempoRealConSesion(EstadoSesion? sesion) {
@@ -190,10 +197,6 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
   }
 
   Future<void> _abrirNotificaciones() async {
-    final sesion = ref.read(sesionProvider).value;
-    final rol =
-        sesion is SesionActiva ? sesion.usuario.rol : RolUsuario.estudiante;
-
     final notificacion = await Navigator.of(context).push<NotificacionApp>(
       MaterialPageRoute(
         builder: (_) => const PantallaNotificaciones(),
@@ -202,21 +205,14 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
 
     if (mounted) {
       if (notificacion != null) {
-        _navegarDesdeNotificacion(notificacion, rol);
+        _navegarPorTipo(
+          notificacion.tipo,
+          rolSesionActual(context),
+          propia: notificacion.esPersonal,
+        );
       }
       await controladorNotificaciones.actualizar();
     }
-  }
-
-  void _navegarDesdeNotificacion(
-    NotificacionApp notificacion,
-    RolUsuario rol,
-  ) {
-    _navegarPorTipo(
-      notificacion.tipo,
-      rol,
-      propia: notificacion.datos['alcance'] == 'PROPIO',
-    );
   }
 
   void _navegarPorTipo(String? tipo, RolUsuario rol, {required bool propia}) {
@@ -301,7 +297,14 @@ class _PantallaPrincipalState extends ConsumerState<PantallaPrincipal>
 
     controladorNotificaciones.marcarNuevaNotificacionMostrada();
     context.mostrarAvisoUnico(
-      avisoNotificacion(nueva, onVer: _abrirNotificaciones),
+      avisoNotificacion(
+        nueva,
+        onVer: () => _abrirAviso(
+          id: nueva.id,
+          tipo: nueva.tipo,
+          propia: nueva.esPersonal,
+        ),
+      ),
     );
   }
 
