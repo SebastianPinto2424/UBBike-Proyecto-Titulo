@@ -100,6 +100,7 @@ ThemeData crearTemaUbb() {
         color: ColoresUbb.azulApp,
         fontWeight: FontWeight.w800,
       ),
+      errorMaxLines: 3,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
