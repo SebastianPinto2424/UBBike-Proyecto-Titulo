@@ -250,7 +250,7 @@ void main() {
       await tester.tap(find.text('Marcar resuelta'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Debe explicar el cierre con al menos 8 caracteres.'),
+        find.text('Debe tener al menos 8 caracteres.'),
         findsOneWidget,
       );
       expect(resultados, isEmpty);
