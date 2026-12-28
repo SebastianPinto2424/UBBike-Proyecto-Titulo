@@ -195,14 +195,19 @@ class IncidenciasVm extends AutoDisposeAsyncNotifier<List<IncidenciaApp>> {
     String? bicicletaId,
     List<String> fotos = const <String>[],
   }) async {
-    await ref.read(incidenciaRepositorioProvider).crear(
-          bicicleteroId: bicicleteroId,
-          tipo: tipo,
-          descripcion: descripcion,
-          bicicletaId: bicicletaId,
-          fotos: fotos,
-        );
-    recargar();
+    final permanencia = ref.keepAlive();
+    try {
+      await ref.read(incidenciaRepositorioProvider).crear(
+            bicicleteroId: bicicleteroId,
+            tipo: tipo,
+            descripcion: descripcion,
+            bicicletaId: bicicletaId,
+            fotos: fotos,
+          );
+      recargar();
+    } finally {
+      permanencia.close();
+    }
   }
 
   Future<void> actualizarEstado({
