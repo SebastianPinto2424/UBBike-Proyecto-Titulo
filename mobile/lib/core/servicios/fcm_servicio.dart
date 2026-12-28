@@ -20,6 +20,7 @@ class FcmServicio {
   bool _inicializado = false;
   String? _ultimoToken;
   StreamSubscription<String>? _renovacionToken;
+  bool avisaEnElCelular = false;
 
   final ValueNotifier<Map<String, dynamic>?> notificacionTocada =
       ValueNotifier(null);
@@ -122,6 +123,11 @@ class FcmServicio {
           await repositorio.registrarDispositivo(nuevoToken);
         } catch (_) {}
       });
+
+      final ajustes =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      avisaEnElCelular =
+          ajustes.authorizationStatus == AuthorizationStatus.authorized;
     } catch (error) {
       if (kDebugMode) {
         debugPrint('[fcm] No se pudo registrar el token: $error');
@@ -130,6 +136,7 @@ class FcmServicio {
   }
 
   Future<void> eliminarToken(RegistroDispositivoPush repositorio) async {
+    avisaEnElCelular = false;
     try {
       final token = _ultimoToken ?? await FirebaseMessaging.instance.getToken();
       if (token != null) {
