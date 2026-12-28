@@ -70,7 +70,7 @@ class SelectorFotosMultiples extends StatelessWidget {
                 _MiniaturaFoto(
                   referencia: fotos[indice],
                   onAmpliar: () =>
-                      mostrarFotoBicicletaAmpliada(context, fotos[indice]),
+                      mostrarFotosAmpliadas(context, fotos, inicial: indice),
                   onQuitar: () => onQuitar(indice),
                 ),
             ],
