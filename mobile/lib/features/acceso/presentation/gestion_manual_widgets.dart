@@ -127,15 +127,35 @@ class CajaBusquedaManual extends StatelessWidget {
     required this.color,
     required this.children,
     this.titulo,
+    this.centrada = false,
   });
 
   final IconData icono;
   final Color color;
   final List<Widget> children;
   final String? titulo;
+  final bool centrada;
 
   @override
   Widget build(BuildContext context) {
+    final contenido = Column(
+      crossAxisAlignment:
+          centrada ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        if (titulo case final texto?) ...[
+          Text(
+            texto,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: ColoresUbb.azulNoche,
+                  fontWeight: FontWeight.w900,
+                ),
+          ),
+          const SizedBox(height: 4),
+        ],
+        ...children,
+      ],
+    );
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -144,31 +164,25 @@ class CajaBusquedaManual extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icono, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
+      child: centrada
+          ? Column(
+              children: [
+                Icon(icono, color: color),
+                const SizedBox(height: 6),
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: contenido,
+                ),
+              ],
+            )
+          : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (titulo case final texto?) ...[
-                  Text(
-                    texto,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: ColoresUbb.azulNoche,
-                          fontWeight: FontWeight.w900,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                ],
-                ...children,
+                Icon(icono, color: color),
+                const SizedBox(width: 10),
+                Expanded(child: contenido),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
