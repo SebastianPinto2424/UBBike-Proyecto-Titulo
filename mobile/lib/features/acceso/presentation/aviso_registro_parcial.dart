@@ -6,6 +6,7 @@ import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/acceso/application/gestion_manual_vm.dart';
 import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
 import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart';
+import 'package:ubbike/shared/widgets/correo_destacado.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 
 const _titulo = 'Registro parcial';
@@ -32,6 +33,38 @@ class AvisoPersonaSinCuenta extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class AvisoEnlaceEnviado extends StatelessWidget {
+  const AvisoEnlaceEnviado({super.key, required this.correo});
+
+  final String correo;
+
+  @override
+  Widget build(BuildContext context) {
+    return CajaBusquedaManual(
+      icono: Icons.mail_outline,
+      color: ColoresUbb.azulApp,
+      titulo: _titulo,
+      centrada: true,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              const TextSpan(text: 'Enviamos un enlace a\n'),
+              correoDestacado(correo),
+              const TextSpan(text: '.'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Solicita al usuario completar el registro para poder retirar su '
+          'bicicleta.',
+        ),
+      ],
     );
   }
 }
