@@ -117,6 +117,8 @@ class _PantallaInicioSesionState extends ConsumerState<PantallaInicioSesion> {
                               child: AutofillGroup(
                                 child: Form(
                                   key: claveFormularioIngreso,
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteractionIfError,
                                   child: FormularioIngreso(
                                     controladorCorreo: controladorCorreo,
                                     controladorContrasena:
