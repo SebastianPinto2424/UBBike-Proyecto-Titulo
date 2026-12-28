@@ -2,7 +2,7 @@ name: Verificación
 on:
   pull_request:
   push:
-    branches: [main, master, rama-dev-contenedor]
+    branches: [main, master, rama-dev-contenedor, rama-dev3]
 permissions:
   contents: read
 jobs:
