@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
 
 typedef MotivoRechazo = ({IconData icono, String titulo, String detalle});
+
+const _maximoDetalle = 500;
 
 const motivosRechazo = <MotivoRechazo>[
   (
@@ -97,6 +100,7 @@ class _HojaDenegacionState extends State<HojaDenegacion> {
       child: SingleChildScrollView(
         child: Form(
           key: claveFormularioDenegacion,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,6 +140,8 @@ class _HojaDenegacionState extends State<HojaDenegacion> {
                 spellCheckConfiguration: revisionOrtografica(),
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 2,
+                maxLength: _maximoDetalle,
+                buildCounter: contadorSiActivo,
                 enabled: !enviando,
                 decoration: const InputDecoration(
                   labelText: 'Detalle (opcional)',
@@ -253,8 +259,8 @@ class _OpcionMotivoRechazo extends StatelessWidget {
 }
 
 String? _validarDetalleRechazo(String? valor) {
-  if ((valor?.trim().length ?? 0) > 500) {
-    return 'Máximo 500 caracteres.';
+  if ((valor?.trim().length ?? 0) > _maximoDetalle) {
+    return 'Máximo $_maximoDetalle caracteres.';
   }
   return null;
 }
