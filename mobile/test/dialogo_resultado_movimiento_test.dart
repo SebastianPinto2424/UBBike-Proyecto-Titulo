@@ -3,13 +3,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/tema/tema_ubb.dart';
 import 'package:ubbike/features/acceso/presentation/dialogo_resultado_movimiento.dart';
+import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart';
 
 const _correo = 'ana.perez@alumnos.ubiobio.cl';
 
-String _textoEnlace(WidgetTester tester, {bool visible = false}) => tester
-    .widget<Text>(find.textContaining('Enviamos un enlace'))
-    .textSpan!
-    .toPlainText(includeSemanticsLabels: !visible);
+Finder _correoVisible() => find.textContaining('alumnos.ubiobio.cl');
 
 Future<void> _avisar(
   WidgetTester tester, {
@@ -83,10 +81,9 @@ void main() {
 
     expect(find.text('Ingreso registrado'), findsOneWidget);
     expect(find.text('Registro parcial'), findsOneWidget);
-    expect(_textoEnlace(tester), 'Enviamos un enlace a\n$_correo.');
     expect(
-      _textoEnlace(tester, visible: true),
-      'Enviamos un enlace a\nana.perez@\u200Balumnos.ubiobio.cl.',
+      find.bySemanticsLabel('Enviamos un enlace a\n$_correo.'),
+      findsOneWidget,
     );
     expect(
       find.text(
@@ -117,7 +114,8 @@ void main() {
     for (final elemento in [
       find.byIcon(Icons.mail_outline),
       find.text('Registro parcial'),
-      find.textContaining('Enviamos un enlace'),
+      find.text('Enviamos un enlace a'),
+      _correoVisible(),
       find.textContaining('Solicita al usuario'),
     ]) {
       expect(tester.getCenter(elemento).dx, moreOrLessEquals(centro));
@@ -126,6 +124,34 @@ void main() {
       find.textContaining('Solicita al usuario'),
     );
     expect(texto.textAlign, TextAlign.center);
+  });
+
+  testWidgets('un correo largo sale completo y en una sola línea',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _avisar(
+      tester,
+      confirmado: true,
+      esIngreso: true,
+      correoPorCompletar: 'maria.fernandez2101@alumnos.ubiobio.cl',
+    );
+
+    final parrafo = tester.renderObject<RenderParagraph>(_correoVisible());
+    final letras = parrafo.text.toPlainText(includeSemanticsLabels: false);
+    final renglones = parrafo
+        .getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: letras.length),
+        )
+        .map((tramo) => tramo.top)
+        .toSet();
+    expect(renglones, hasLength(1));
+
+    final caja = tester.getRect(find.byType(CajaBusquedaManual));
+    final correo = tester.getRect(_correoVisible());
+    expect(correo.left, greaterThanOrEqualTo(caja.left));
+    expect(correo.right, lessThanOrEqualTo(caja.right));
   });
 
   testWidgets('con el celular en horizontal se llega al botón desplazando',
