@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/providers/versiones_provider.dart';
 import 'package:ubbike/features/acceso/presentation/selector_bicicletero_guardia.dart';
 import 'package:ubbike/features/acceso/presentation/hoja_cancelar_solicitud.dart';
+import 'package:ubbike/features/acceso/presentation/hoja_solicitar_atencion.dart';
 import 'package:ubbike/features/acceso/presentation/vista_alertas_guardia.dart';
 import 'package:ubbike/features/acceso/presentation/vista_inicio_guardia.dart';
 import 'package:ubbike/features/acceso/presentation/vista_solicitar_guardia.dart';
@@ -183,6 +186,86 @@ void main() {
       final cuerpo = api.cuerpoDe('POST /solicitudes-guardia');
       expect(cuerpo['bicicleteroId'], 'r1');
       expect(cuerpo['mensaje'], 'Necesito retirar mi bicicleta');
+      expect(find.text('Solicitud enviada al guardia con copia a central'),
+          findsOneWidget);
+    });
+
+    testWidgets('al enviar el formulario se cierra al instante y luego avisa',
+        (tester) async {
+      final respuesta = Completer<Object?>();
+      final api = await montar(
+        tester,
+        {'solicitudes': []},
+        extra: {
+          'POST /solicitudes-guardia': (http.Request _) => respuesta.future,
+        },
+      );
+      await tocarTexto(tester, 'Solicitar atención');
+      await tester.tap(find.text('Solicitar atención').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(HojaSolicitarAtencion), findsNothing);
+      expect(find.text('Enviando…'), findsOneWidget);
+      expect(api.llamadas, contains('POST /solicitudes-guardia'));
+
+      respuesta.complete({'solicitud': _solicitud()});
+      await tester.pumpAndSettle();
+
+      expect(find.text('Solicitud enviada al guardia con copia a central'),
+          findsOneWidget);
+      expect(find.text('Solicitar atención'), findsOneWidget);
+      expect(_consultas(api), hasLength(2));
+    });
+
+    testWidgets('si no se pudo enviar vuelve con lo escrito y el motivo',
+        (tester) async {
+      await montar(
+        tester,
+        {'solicitudes': []},
+        extra: {
+          'POST /solicitudes-guardia': const RespuestaFalsa(409, {
+            'message': 'El bicicletero está inactivo',
+          }),
+        },
+      );
+      await tocarTexto(tester, 'Solicitar atención');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Mensaje (opcional)'),
+        'Necesito retirar mi bicicleta',
+      );
+      await tocar(tester, find.text('Solicitar atención').last);
+
+      expect(find.byType(HojaSolicitarAtencion), findsOneWidget);
+      expect(find.text('El bicicletero está inactivo'), findsOneWidget);
+      expect(find.text('Necesito retirar mi bicicleta'), findsOneWidget);
+    });
+
+    testWidgets('si la vista se rehace con el formulario abierto igual envía',
+        (tester) async {
+      final version = ValueNotifier(0);
+      addTearDown(version.dispose);
+      final api = await montarConApi(
+        tester,
+        ValueListenableBuilder<int>(
+          valueListenable: version,
+          builder: (_, valor, __) =>
+              VistaSolicitarGuardia(key: ValueKey(valor)),
+        ),
+        rutas: {
+          'GET /solicitudes-guardia': {'solicitudes': []},
+          'GET /bicicleteros': {
+            'bicicleteros': [_rack('r1', 'Biblioteca Central')],
+          },
+          'POST /solicitudes-guardia': {'solicitud': _solicitud()},
+        },
+      );
+      await tocarTexto(tester, 'Solicitar atención');
+      version.value++;
+      await tester.pumpAndSettle();
+      await tocar(tester, find.text('Solicitar atención').last);
+
+      expect(api.llamadas, contains('POST /solicitudes-guardia'));
       expect(find.text('Solicitud enviada al guardia con copia a central'),
           findsOneWidget);
     });
