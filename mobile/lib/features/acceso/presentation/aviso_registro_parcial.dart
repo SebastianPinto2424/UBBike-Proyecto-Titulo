@@ -8,6 +8,48 @@ import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
 import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 
+const _titulo = 'Registro parcial';
+const _indicacion =
+    'Pídele que complete su registro con el enlace que enviamos a su correo. '
+    'Lo necesita para retirar la bicicleta.';
+
+class AvisoPersonaSinCuenta extends StatelessWidget {
+  const AvisoPersonaSinCuenta({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(top: 12),
+      child: CajaBusquedaManual(
+        icono: Icons.person_add_alt_1_outlined,
+        color: ColoresUbb.azulApp,
+        titulo: _titulo,
+        children: [
+          Text(
+            'No hay una cuenta con estos datos. Al confirmar el ingreso, la '
+            'persona recibirá un correo con un enlace para completar su '
+            'registro.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class IndicacionRegistroParcial extends StatelessWidget {
+  const IndicacionRegistroParcial({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const CajaBusquedaManual(
+      icono: Icons.mail_outline,
+      color: ColoresUbb.azulApp,
+      titulo: _titulo,
+      children: [Text(_indicacion)],
+    );
+  }
+}
+
 class AvisoRegistroParcial extends ConsumerStatefulWidget {
   const AvisoRegistroParcial({
     super.key,
@@ -76,10 +118,11 @@ class _AvisoRegistroParcialState extends ConsumerState<AvisoRegistroParcial> {
       child: CajaBusquedaManual(
         icono: bloqueado ? Icons.lock_outline : Icons.mail_outline,
         color: bloqueado ? ColoresUbb.rojoInstitucional : ColoresUbb.azulApp,
+        titulo: _titulo,
         children: [
           Text(bloqueado
               ? 'Retiro bloqueado. La persona debe completar su registro desde el enlace enviado a su correo.'
-              : 'La persona debe completar su registro antes de retirar la bicicleta.'),
+              : _indicacion),
           const SizedBox(height: 8),
           if (puedeReenviar)
             OutlinedButton(
