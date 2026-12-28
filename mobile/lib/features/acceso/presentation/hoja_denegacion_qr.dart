@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
@@ -73,7 +74,7 @@ class _HojaDenegacionState extends State<HojaDenegacion> {
       return;
     }
     if (rechazo == null) {
-      Navigator.pop(context);
+      cerrarRutaPropia<void>(context);
     } else {
       setState(() {
         enviando = false;
