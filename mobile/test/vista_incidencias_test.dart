@@ -88,6 +88,13 @@ Future<void> _escribirReporte(WidgetTester tester) async {
   );
 }
 
+ElevatedButton _registrar(WidgetTester tester) => tester.widget(
+      find.ancestor(
+        of: find.text('Registrar'),
+        matching: find.bySubtype<ElevatedButton>(),
+      ),
+    );
+
 Future<void> _tocarEnviar(WidgetTester tester) async {
   await tester.tap(find.widgetWithText(ElevatedButton, 'Registrar incidencia'));
   await tester.pump();
@@ -224,7 +231,8 @@ void main() {
     await _tocarEnviar(tester);
 
     expect(find.byType(HojaRegistrarIncidencia), findsNothing);
-    expect(find.text('Enviando…'), findsOneWidget);
+    expect(find.text('Enviando tu incidencia…'), findsOneWidget);
+    expect(_registrar(tester).enabled, isFalse);
     final cuerpo = api.cuerpoDe('POST /incidencias');
     expect(cuerpo['bicicleteroId'], 'r1');
     expect(cuerpo['descripcion'], 'El candado está roto');
@@ -233,7 +241,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Incidencia registrada correctamente'), findsOneWidget);
-    expect(find.text('Registrar'), findsOneWidget);
+    expect(find.text('Enviando tu incidencia…'), findsNothing);
+    expect(_registrar(tester).enabled, isTrue);
     expect(_consultas(api), hasLength(2));
   });
 
