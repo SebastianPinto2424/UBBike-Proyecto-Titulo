@@ -55,6 +55,13 @@ Map<String, dynamic> _solicitud({
       'segundosParaNotificarGuardia': puedeNotificar ? 0 : 40,
     };
 
+ElevatedButton _solicitar(WidgetTester tester) => tester.widget(
+      find.ancestor(
+        of: find.text('Solicitar atención'),
+        matching: find.bySubtype<ElevatedButton>(),
+      ),
+    );
+
 Future<void> _recargarSolicitudes(WidgetTester tester, Type vista) async {
   ProviderScope.containerOf(tester.element(find.byType(vista)))
       .read(solicitudesGuardiaVersionProvider.notifier)
@@ -206,7 +213,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byType(HojaSolicitarAtencion), findsNothing);
-      expect(find.text('Enviando…'), findsOneWidget);
+      expect(find.text('Enviando tu solicitud…'), findsOneWidget);
+      expect(_solicitar(tester).enabled, isFalse);
       expect(api.llamadas, contains('POST /solicitudes-guardia'));
 
       respuesta.complete({'solicitud': _solicitud()});
@@ -214,7 +222,8 @@ void main() {
 
       expect(find.text('Solicitud enviada al guardia con copia a central'),
           findsOneWidget);
-      expect(find.text('Solicitar atención'), findsOneWidget);
+      expect(find.text('Enviando tu solicitud…'), findsNothing);
+      expect(_solicitar(tester).enabled, isTrue);
       expect(_consultas(api), hasLength(2));
     });
 
