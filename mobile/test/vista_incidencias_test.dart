@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
+import 'package:ubbike/features/incidencias/presentation/hoja_registrar_incidencia.dart';
 import 'package:ubbike/features/incidencias/presentation/vista_incidencias.dart';
 
 import 'soporte_api_falsa.dart';
@@ -77,6 +80,19 @@ Future<ApiFalsa> _montarCentral(
 Iterable<Map<String, String>> _consultas(ApiFalsa api) => api.peticiones
     .where((p) => p.method == 'GET' && p.url.path == '/incidencias')
     .map((p) => p.url.queryParameters);
+
+Future<void> _escribirReporte(WidgetTester tester) async {
+  await tester.enterText(
+    find.widgetWithText(TextFormField, 'Descripción'),
+    'El candado está roto',
+  );
+}
+
+Future<void> _tocarEnviar(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(ElevatedButton, 'Registrar incidencia'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
 
 void main() {
   testWidgets('sin reportes muestra el estado vacío', (tester) async {
@@ -192,6 +208,96 @@ void main() {
     await tocarTexto(tester, 'Registrar');
 
     expect(find.text('Biblioteca Central'), findsWidgets);
+  });
+
+  testWidgets('al registrar el formulario se cierra al instante y luego avisa',
+      (tester) async {
+    final respuesta = Completer<Object?>();
+    final api = await _montarUsuario(
+      tester,
+      {'incidencias': [], 'nextCursor': null},
+      extra: {'POST /incidencias': (dynamic _) => respuesta.future},
+    );
+    await tocarTexto(tester, 'Registrar');
+    await _escribirReporte(tester);
+
+    await _tocarEnviar(tester);
+
+    expect(find.byType(HojaRegistrarIncidencia), findsNothing);
+    expect(find.text('Enviando…'), findsOneWidget);
+    final cuerpo = api.cuerpoDe('POST /incidencias');
+    expect(cuerpo['bicicleteroId'], 'r1');
+    expect(cuerpo['descripcion'], 'El candado está roto');
+
+    respuesta.complete({'incidencia': _incidencia()});
+    await tester.pumpAndSettle();
+
+    expect(find.text('Incidencia registrada correctamente'), findsOneWidget);
+    expect(find.text('Registrar'), findsOneWidget);
+    expect(_consultas(api), hasLength(2));
+  });
+
+  testWidgets('si no se pudo registrar vuelve con lo escrito y el motivo',
+      (tester) async {
+    final api = await _montarUsuario(
+      tester,
+      {'incidencias': [], 'nextCursor': null},
+      extra: {
+        'POST /incidencias': const RespuestaFalsa(409, {
+          'message': 'El bicicletero está inactivo',
+        }),
+      },
+    );
+    await tocarTexto(tester, 'Registrar');
+    await _escribirReporte(tester);
+    await _tocarEnviar(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('El bicicletero está inactivo'), findsOneWidget);
+    expect(find.text('El candado está roto'), findsOneWidget);
+    expect(
+      find.text('Completa el reporte para que el equipo pueda gestionarlo.'),
+      findsOneWidget,
+    );
+
+    api.responder('POST /incidencias', {'incidencia': _incidencia()});
+    await _tocarEnviar(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HojaRegistrarIncidencia), findsNothing);
+    expect(find.text('Incidencia registrada correctamente'), findsOneWidget);
+  });
+
+  testWidgets('si la vista se rehace con el formulario abierto igual registra',
+      (tester) async {
+    final version = ValueNotifier(0);
+    addTearDown(version.dispose);
+    final api = await montarConApi(
+      tester,
+      ValueListenableBuilder<int>(
+        valueListenable: version,
+        builder: (_, valor, __) => VistaIncidencias(
+          key: ValueKey(valor),
+          mostrarReportante: false,
+          puedeGestionar: false,
+        ),
+      ),
+      rutas: {
+        'GET /incidencias': {'incidencias': [], 'nextCursor': null},
+        'GET /bicicleteros': _bicicleteros,
+        'POST /incidencias': {'incidencia': _incidencia()},
+      },
+    );
+    await tocarTexto(tester, 'Registrar');
+    await _escribirReporte(tester);
+    version.value++;
+    await tester.pumpAndSettle();
+
+    await _tocarEnviar(tester);
+    await tester.pumpAndSettle();
+
+    expect(api.llamadas, contains('POST /incidencias'));
+    expect(find.text('Incidencia registrada correctamente'), findsOneWidget);
   });
 
   testWidgets('la gestión central no ofrece registrar incidencias',
