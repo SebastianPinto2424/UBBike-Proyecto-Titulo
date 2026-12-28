@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/shared/widgets/correo_destacado.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario_autenticacion.dart';
-
-const _cortePermitido = '\u200B';
 
 class DialogoCorreoEnviado extends StatelessWidget {
   const DialogoCorreoEnviado({
@@ -68,14 +67,7 @@ class DialogoCorreoEnviado extends StatelessWidget {
                   ? [TextSpan(text: 'Te enviamos un enlace para $proposito.')]
                   : [
                       TextSpan(text: 'Enviamos un enlace para $proposito a '),
-                      TextSpan(
-                        text: correo.replaceFirst('@', '@$_cortePermitido'),
-                        semanticsLabel: correo,
-                        style: const TextStyle(
-                          color: ColoresUbb.textoPrincipal,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                      correoDestacado(correo),
                       const TextSpan(text: '.'),
                     ],
             ),
