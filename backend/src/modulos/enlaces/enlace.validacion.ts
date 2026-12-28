@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { MENSAJE_NOMBRE_COMPLETO } from '../../comun/utilidades/nombre';
 import { mensajesCampo, type ReglaCampo } from '../../comun/utilidades/regla-campo';
 import {
   esquemaContrasena,
@@ -16,7 +17,7 @@ export const reglasFormulario = {
     mensajes: {
       obligatorio: 'El nombre es obligatorio.',
       maximo: `Máximo ${reglasNombre.maximo} caracteres.`,
-      formato: 'Ingresa al menos un nombre y un apellido, solo con letras.'
+      formato: `${MENSAJE_NOMBRE_COMPLETO}.`
     }
   },
   contrasena: {
