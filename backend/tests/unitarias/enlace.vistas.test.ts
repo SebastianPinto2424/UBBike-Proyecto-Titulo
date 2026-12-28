@@ -64,6 +64,11 @@ describe('validación en el navegador', () => {
     '',
     '   ',
     'Ana',
+    'Ana Rojas',
+    'Ana Rojas Soto',
+    'Ana de la Fuente',
+    'ANA DE LA FUENTE SOTO',
+    'Ana R Soto',
     'Ana María Rojas Soto',
     '  Ana   María  Rojas Soto  ',
     'Ana\tMaría\nRojas Soto',
@@ -122,7 +127,7 @@ describe('validación en el navegador', () => {
       'Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo.'
     );
     expect(validarValor('Ana', reglasEnPagina(registro, 'nombre'))).toBe(
-      'Ingresa al menos un nombre y un apellido, solo con letras.'
+      'Ingresa el nombre completo, con los dos apellidos y solo con letras.'
     );
     expect(validarValor('otra', reglasEnPagina(registro, 'confirmacion'), clave)).toBe(
       'Las contraseñas no coinciden.'
