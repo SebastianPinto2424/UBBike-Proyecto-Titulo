@@ -40,10 +40,10 @@ class _HojaFormularioBicicletaState
   late final TextEditingController controladorMarca;
   late final TextEditingController controladorModelo;
   late final TextEditingController controladorNumeroSerie;
-  final descripcionFocusNode = FocusNode();
-  final marcaFocusNode = FocusNode();
-  final modeloFocusNode = FocusNode();
-  final numeroSerieFocusNode = FocusNode();
+  final focoDescripcion = FocusNode();
+  final focoMarca = FocusNode();
+  final focoModelo = FocusNode();
+  final focoNumeroSerie = FocusNode();
   late String colorTexto;
   String? aroSeleccionado;
   late String? fotoSeleccionada;
@@ -69,10 +69,10 @@ class _HojaFormularioBicicletaState
         TextEditingController(text: bicicleta?.numeroSerie ?? '');
     fotoSeleccionada = bicicleta?.fotoUrl;
     activar = bicicleta?.activa ?? true;
-    descripcionFocusNode.addListener(_actualizarAyudaCampo);
-    marcaFocusNode.addListener(_actualizarAyudaCampo);
-    modeloFocusNode.addListener(_actualizarAyudaCampo);
-    numeroSerieFocusNode.addListener(_actualizarAyudaCampo);
+    focoDescripcion.addListener(_actualizarAyudaCampo);
+    focoMarca.addListener(_actualizarAyudaCampo);
+    focoModelo.addListener(_actualizarAyudaCampo);
+    focoNumeroSerie.addListener(_actualizarAyudaCampo);
 
     if (bicicleta == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -83,14 +83,14 @@ class _HojaFormularioBicicletaState
 
   @override
   void dispose() {
-    descripcionFocusNode.removeListener(_actualizarAyudaCampo);
-    marcaFocusNode.removeListener(_actualizarAyudaCampo);
-    modeloFocusNode.removeListener(_actualizarAyudaCampo);
-    numeroSerieFocusNode.removeListener(_actualizarAyudaCampo);
-    descripcionFocusNode.dispose();
-    marcaFocusNode.dispose();
-    modeloFocusNode.dispose();
-    numeroSerieFocusNode.dispose();
+    focoDescripcion.removeListener(_actualizarAyudaCampo);
+    focoMarca.removeListener(_actualizarAyudaCampo);
+    focoModelo.removeListener(_actualizarAyudaCampo);
+    focoNumeroSerie.removeListener(_actualizarAyudaCampo);
+    focoDescripcion.dispose();
+    focoMarca.dispose();
+    focoModelo.dispose();
+    focoNumeroSerie.dispose();
     controladorDescripcion.dispose();
     controladorMarca.dispose();
     controladorModelo.dispose();
@@ -307,11 +307,11 @@ class _HojaFormularioBicicletaState
                 controller: controladorDescripcion,
                 spellCheckConfiguration: revisionOrtografica(),
                 textCapitalization: TextCapitalization.sentences,
-                focusNode: descripcionFocusNode,
+                focusNode: focoDescripcion,
                 decoration: decoracionCampoFormularioBicicleta(
                   labelText: 'Descripción',
                   helperText: _ayudaSiActivo(
-                    descripcionFocusNode,
+                    focoDescripcion,
                     ayudaDescripcionBicicleta,
                   ),
                 ),
@@ -325,11 +325,11 @@ class _HojaFormularioBicicletaState
                   Expanded(
                     child: TextFormField(
                       controller: controladorMarca,
-                      focusNode: marcaFocusNode,
+                      focusNode: focoMarca,
                       decoration: decoracionCampoFormularioBicicleta(
                         labelText: 'Marca',
                         helperText: _ayudaSiActivo(
-                          marcaFocusNode,
+                          focoMarca,
                           ayudaMarcaBicicleta,
                         ),
                       ),
@@ -341,11 +341,11 @@ class _HojaFormularioBicicletaState
                   Expanded(
                     child: TextFormField(
                       controller: controladorModelo,
-                      focusNode: modeloFocusNode,
+                      focusNode: focoModelo,
                       decoration: decoracionCampoFormularioBicicleta(
                         labelText: 'Modelo',
                         helperText: _ayudaSiActivo(
-                          modeloFocusNode,
+                          focoModelo,
                           ayudaModeloBicicleta,
                         ),
                       ),
@@ -416,11 +416,11 @@ class _HojaFormularioBicicletaState
               const SizedBox(height: 12),
               TextFormField(
                 controller: controladorNumeroSerie,
-                focusNode: numeroSerieFocusNode,
+                focusNode: focoNumeroSerie,
                 decoration: decoracionCampoFormularioBicicleta(
                   labelText: 'Número de serie',
                   helperText: _ayudaSiActivo(
-                    numeroSerieFocusNode,
+                    focoNumeroSerie,
                     ayudaNumeroSerieBicicleta,
                   ),
                 ),
