@@ -99,6 +99,7 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
             AutofillGroup(
               child: Form(
                 key: claveFormulario,
+                autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
