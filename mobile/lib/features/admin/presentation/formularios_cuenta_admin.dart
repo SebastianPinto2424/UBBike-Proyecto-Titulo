@@ -87,6 +87,7 @@ class _HojaCrearUsuarioState extends State<HojaCrearUsuario> {
       child: SingleChildScrollView(
         child: Form(
           key: claveFormularioCrearCuenta,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,6 +258,7 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
       child: SingleChildScrollView(
         child: Form(
           key: claveFormularioEditarCuenta,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
