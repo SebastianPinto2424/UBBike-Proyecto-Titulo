@@ -29,31 +29,31 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
   final controladorRut = TextEditingController();
   final controladorCorreo = TextEditingController();
   final controladorContrasena = TextEditingController();
-  final nombreFocusNode = FocusNode();
-  final rutFocusNode = FocusNode();
-  final correoFocusNode = FocusNode();
-  final contrasenaFocusNode = FocusNode();
+  final focoNombre = FocusNode();
+  final focoRut = FocusNode();
+  final focoCorreo = FocusNode();
+  final focoContrasena = FocusNode();
   bool cargando = false;
 
   @override
   void initState() {
     super.initState();
-    nombreFocusNode.addListener(_actualizarAyudaCampo);
-    rutFocusNode.addListener(_actualizarAyudaCampo);
-    correoFocusNode.addListener(_actualizarAyudaCampo);
-    contrasenaFocusNode.addListener(_actualizarAyudaCampo);
+    focoNombre.addListener(_actualizarAyudaCampo);
+    focoRut.addListener(_actualizarAyudaCampo);
+    focoCorreo.addListener(_actualizarAyudaCampo);
+    focoContrasena.addListener(_actualizarAyudaCampo);
   }
 
   @override
   void dispose() {
-    nombreFocusNode.removeListener(_actualizarAyudaCampo);
-    rutFocusNode.removeListener(_actualizarAyudaCampo);
-    correoFocusNode.removeListener(_actualizarAyudaCampo);
-    contrasenaFocusNode.removeListener(_actualizarAyudaCampo);
-    nombreFocusNode.dispose();
-    rutFocusNode.dispose();
-    correoFocusNode.dispose();
-    contrasenaFocusNode.dispose();
+    focoNombre.removeListener(_actualizarAyudaCampo);
+    focoRut.removeListener(_actualizarAyudaCampo);
+    focoCorreo.removeListener(_actualizarAyudaCampo);
+    focoContrasena.removeListener(_actualizarAyudaCampo);
+    focoNombre.dispose();
+    focoRut.dispose();
+    focoCorreo.dispose();
+    focoContrasena.dispose();
     controladorNombre.dispose();
     controladorRut.dispose();
     controladorCorreo.dispose();
@@ -104,12 +104,12 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                   children: [
                     TextFormField(
                       controller: controladorNombre,
-                      focusNode: nombreFocusNode,
+                      focusNode: focoNombre,
                       decoration: decoracionCampoAutenticacion(
                         labelText: 'Nombre completo',
                         icono: Icons.person_outline,
                         helperText: _ayudaSiActivo(
-                          nombreFocusNode,
+                          focoNombre,
                           ayudaNombreCompleto,
                         ),
                       ),
@@ -121,12 +121,12 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: controladorRut,
-                      focusNode: rutFocusNode,
+                      focusNode: focoRut,
                       decoration: decoracionCampoAutenticacion(
                         labelText: 'RUT',
                         icono: Icons.badge_outlined,
                         helperText: _ayudaSiActivo(
-                          rutFocusNode,
+                          focoRut,
                           ayudaRut,
                         ),
                       ),
@@ -141,12 +141,12 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: controladorCorreo,
-                      focusNode: correoFocusNode,
+                      focusNode: focoCorreo,
                       decoration: decoracionCampoAutenticacion(
                         labelText: 'Correo institucional',
                         icono: Icons.mail_outline,
                         helperText: _ayudaSiActivo(
-                          correoFocusNode,
+                          focoCorreo,
                           ayudaCorreoInstitucional,
                         ),
                       ),
@@ -164,10 +164,10 @@ class _PantallaRegistroState extends ConsumerState<PantallaRegistro> {
                     const SizedBox(height: 24),
                     CampoContrasena(
                       controlador: controladorContrasena,
-                      nodoFoco: contrasenaFocusNode,
+                      nodoFoco: focoContrasena,
                       autocompletado: AutofillHints.newPassword,
                       ayuda: _ayudaSiActivo(
-                        contrasenaFocusNode,
+                        focoContrasena,
                         'Mínimo 12 caracteres con mayúscula, minúscula, número y símbolo',
                       ),
                       validador: (value) {
