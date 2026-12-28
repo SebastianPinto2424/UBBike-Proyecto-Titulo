@@ -4,13 +4,17 @@ import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/incidencias/presentation/etiquetas_incidencia.dart';
 import 'package:ubbike/shared/modelos/bicicleta_app.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/selector_fotos_multiples.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+import 'package:ubbike/shared/utilidades/validacion_texto.dart';
 
 const int maximoFotosIncidencia = 3;
 
 const int maximoBytesFotoIncidencia = 2000000;
+
+const int _maximoDescripcion = 1000;
 
 class FormularioIncidencia extends StatelessWidget {
   const FormularioIncidencia({
@@ -190,6 +194,8 @@ class FormularioIncidencia extends StatelessWidget {
             textCapitalization: TextCapitalization.sentences,
             minLines: 3,
             maxLines: 5,
+            maxLength: _maximoDescripcion,
+            buildCounter: contadorSiActivo,
             decoration: const InputDecoration(
               labelText: 'Descripción',
               hintText: 'Describe el problema con claridad.',
@@ -223,19 +229,12 @@ class FormularioIncidencia extends StatelessWidget {
   }
 }
 
-String? _validarDescripcionIncidencia(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'Ingresa una descripción.';
-  }
-  if (texto.length < 8) {
-    return 'Debe tener al menos 8 caracteres.';
-  }
-  if (texto.length > 1000) {
-    return 'Máximo 1000 caracteres.';
-  }
-  return null;
-}
+String? _validarDescripcionIncidencia(String? valor) => validarTextoLibre(
+      valor,
+      vacio: 'Ingresa una descripción.',
+      minimo: 8,
+      maximo: _maximoDescripcion,
+    );
 
 class _AvisoFormularioIncidencia extends StatelessWidget {
   const _AvisoFormularioIncidencia({
