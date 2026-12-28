@@ -6,6 +6,7 @@ import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/features/admin/presentation/bicicletero_ubicacion_widgets.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
 import 'package:ubbike/core/modelos/punto_geografico.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/utilidades/opciones_bicicletero.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario.dart';
@@ -110,7 +111,7 @@ class _HojaFormularioBicicleteroState
 
     try {
       await widget.alGuardar(datos);
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) cerrarRutaPropia(context, true);
     } on ExcepcionApi catch (error) {
       if (mounted) {
         setState(() {
