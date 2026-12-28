@@ -19,29 +19,48 @@ void main() {
       expect(rutValido('123456785'), isFalse);
     });
 
-    test('acepta cualquier nombre real con al menos un apellido', () {
+    test('acepta cualquier nombre real con sus dos apellidos', () {
       for (final nombre in [
-        'Juan Perez',
-        'Juan Carlos Pérez',
+        'Ana Perez Soto',
         'Juan Carlos Pérez Soto',
+        'Juan San Martín Rojas',
+        'Rosa del Río Soto',
+        'JUAN DE LA CRUZ SOTO',
         'María de los Ángeles Soto Rojas',
+        'Santa Pérez Soto',
+        'Ana Delgado Santana',
         'José Ruiz-Tagle Vial',
-        "Ana O'Higgins",
-        'Ana O’Higgins',
-        'Loïc Müller',
+        "Ana O'Higgins Soto",
+        'Ana O’Higgins Soto',
+        'Loïc Müller Díaz',
       ]) {
         expect(nombreCompletoValido(nombre), isTrue, reason: nombre);
       }
     });
 
-    test('rechaza un nombre sin apellido, con números o con otros signos', () {
+    test('rechaza un nombre que no está completo', () {
       for (final nombre in [
         '',
         'Juan',
+        'Juan Pérez',
+        'Juan San Martín',
+        'Juan de la Cruz',
+        'JUAN DE LA CRUZ',
+        'Juan Pérez de la',
+        'Juan P Soto',
+        'Juan Pérez S',
+        'J Pérez Soto',
+      ]) {
+        expect(nombreCompletoValido(nombre), isFalse, reason: nombre);
+      }
+    });
+
+    test('rechaza un nombre con números o con otros signos', () {
+      for (final nombre in [
         'Juan 123 Perez Soto',
-        'Juan Pérez.',
-        'Juan -Pérez',
-        'Juan @Pérez',
+        'Juan Pérez Soto.',
+        'Juan -Pérez Soto',
+        'Juan @Pérez Soto',
       ]) {
         expect(nombreCompletoValido(nombre), isFalse, reason: nombre);
       }
@@ -67,14 +86,14 @@ void main() {
     test('cada error explica qué corregir', () {
       expect(validarNombreCompleto(' '), 'El nombre es obligatorio.');
       expect(
-        validarNombreCompleto('Juan'),
-        'Ingresa al menos un nombre y un apellido, solo con letras.',
+        validarNombreCompleto('Juan Pérez'),
+        'Ingresa el nombre completo, con los dos apellidos y solo con letras.',
       );
       expect(
         validarNombreCompleto('Juan ${'a' * 120}'),
         'Máximo 120 caracteres.',
       );
-      expect(validarNombreCompleto('Juan Pérez'), isNull);
+      expect(validarNombreCompleto('Juan Pérez Soto'), isNull);
 
       expect(validarRut(''), 'El RUT es obligatorio.');
       expect(
