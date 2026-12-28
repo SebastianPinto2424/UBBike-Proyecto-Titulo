@@ -1,6 +1,10 @@
 import Joi from 'joi';
 import { validarRutChileno } from '../../comun/utilidades/rut';
-import { NOMBRE_COMPLETO, validarNombreCompleto } from '../../comun/utilidades/nombre';
+import {
+  MENSAJE_NOMBRE_COMPLETO,
+  NOMBRE_COMPLETO,
+  validarNombreCompleto
+} from '../../comun/utilidades/nombre';
 import { sinPalabrasProhibidas } from '../../comun/contenido/texto-permitido';
 
 export const reglasNombre = {
@@ -15,7 +19,7 @@ export const reglasContrasena = {
 };
 
 const mensajeNombre = {
-  'any.invalid': 'Ingresa al menos un nombre y un apellido, solo con letras'
+  'any.invalid': MENSAJE_NOMBRE_COMPLETO
 };
 
 const mensajeRut = {
