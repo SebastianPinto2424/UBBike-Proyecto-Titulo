@@ -35,12 +35,9 @@ String resolverUrlFotoBicicleta(String fotoUrl) {
   return fotoUrl;
 }
 
-Future<void> mostrarFotoBicicletaAmpliada(
-  BuildContext context,
-  String fotoReferencia,
-) {
+Widget _imagenAmpliada(String fotoReferencia) {
   final bytesFoto = decodificarFotoDataUrl(fotoReferencia);
-  final imagen = bytesFoto != null
+  return bytesFoto != null
       ? Image.memory(
           bytesFoto,
           fit: BoxFit.contain,
@@ -63,14 +60,28 @@ Future<void> mostrarFotoBicicletaAmpliada(
             ),
           ),
         );
+}
+
+Future<void> mostrarFotosAmpliadas(
+  BuildContext context,
+  List<String> fotosReferencia, {
+  int inicial = 0,
+}) {
+  final imagenes = fotosReferencia.map(_imagenAmpliada).toList();
 
   return Navigator.of(context).push<void>(
     MaterialPageRoute(
       fullscreenDialog: true,
-      builder: (_) => VisorFoto(imagen: imagen),
+      builder: (_) => VisorFoto(imagenes: imagenes, inicial: inicial),
     ),
   );
 }
+
+Future<void> mostrarFotoBicicletaAmpliada(
+  BuildContext context,
+  String fotoReferencia,
+) =>
+    mostrarFotosAmpliadas(context, [fotoReferencia]);
 
 String formatearFecha(DateTime fecha) {
   final local = fecha.toLocal();
