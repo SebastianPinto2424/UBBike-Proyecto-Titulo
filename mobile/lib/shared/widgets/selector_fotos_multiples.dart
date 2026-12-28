@@ -12,7 +12,6 @@ class SelectorFotosMultiples extends StatelessWidget {
     required this.onQuitar,
     this.titulo = 'Fotos de respaldo',
     this.ayuda,
-    this.habilitado = true,
   });
 
   final List<String> fotos;
@@ -22,9 +21,8 @@ class SelectorFotosMultiples extends StatelessWidget {
   final ValueChanged<int> onQuitar;
   final String titulo;
   final String? ayuda;
-  final bool habilitado;
 
-  bool get _puedeAgregar => habilitado && fotos.length < maximo;
+  bool get _puedeAgregar => fotos.length < maximo;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +71,7 @@ class SelectorFotosMultiples extends StatelessWidget {
                   referencia: fotos[indice],
                   onAmpliar: () =>
                       mostrarFotoBicicletaAmpliada(context, fotos[indice]),
-                  onQuitar: habilitado ? () => onQuitar(indice) : null,
+                  onQuitar: () => onQuitar(indice),
                 ),
             ],
           ),
@@ -97,7 +95,7 @@ class SelectorFotosMultiples extends StatelessWidget {
             ),
           ],
         ),
-        if (!_puedeAgregar && habilitado) ...[
+        if (!_puedeAgregar) ...[
           const SizedBox(height: 6),
           Text(
             'Alcanzaste el máximo de $maximo fotos.',
@@ -151,7 +149,7 @@ class _MiniaturaFoto extends StatelessWidget {
 
   final String referencia;
   final VoidCallback onAmpliar;
-  final VoidCallback? onQuitar;
+  final VoidCallback onQuitar;
 
   @override
   Widget build(BuildContext context) {
@@ -191,23 +189,22 @@ class _MiniaturaFoto extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(onTap: onAmpliar, child: imagen),
         ),
-        if (onQuitar != null)
-          Positioned(
-            top: -6,
-            right: -6,
-            child: Material(
-              color: ColoresUbb.rojoInstitucional,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onQuitar,
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: Icon(Icons.close, color: Colors.white, size: 15),
-                ),
+        Positioned(
+          top: -6,
+          right: -6,
+          child: Material(
+            color: ColoresUbb.rojoInstitucional,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onQuitar,
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(Icons.close, color: Colors.white, size: 15),
               ),
             ),
           ),
+        ),
       ],
     );
   }
