@@ -185,6 +185,7 @@ class _HojaRegistrarIncidenciaState extends State<HojaRegistrarIncidencia> {
             ],
             Form(
               key: claveFormularioIncidencia,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               child: FormularioIncidencia(
                 cargando: false,
                 bicicleteros: widget.bicicleteros,
