@@ -291,6 +291,7 @@ class _HojaFormularioBicicletaState
       child: SingleChildScrollView(
         child: Form(
           key: claveFormularioBicicleta,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
