@@ -147,6 +147,13 @@ describe('formularios de los enlaces', () => {
     }
   );
 
+  it('el nombre se pide con el mismo formato que en la app', () => {
+    const html = paginaFormulario('completar-registro', token, enlace(false));
+
+    expect(html).toContain('<label for="campo-nombre">Nombre completo</label>');
+    expect(html).toContain('>Formato: Nombre Nombre Apellido Apellido</p>');
+  });
+
   it('la contraseña tiene la ayuda de la app y el botón para verla', () => {
     const html = paginaFormulario('cambiar-contrasena', token, enlace(false));
 
