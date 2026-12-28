@@ -132,6 +132,8 @@ Future<ApiFalsa> montarConApi(
       ),
     ),
   );
+  final aplicacion = tester.element(find.byType(MaterialApp).first);
+  await ProviderScope.containerOf(aplicacion).read(sesionProvider.future);
   await tester.pumpAndSettle();
   return api;
 }
