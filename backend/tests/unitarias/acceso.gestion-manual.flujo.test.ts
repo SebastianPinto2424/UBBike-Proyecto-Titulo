@@ -375,6 +375,20 @@ describe('registro del movimiento', () => {
     expect(resultado).toMatchObject({ id: 'm1', estado: 'CONFIRMADO' });
   });
 
+  it.each([true, false])(
+    'la respuesta indica si la persona tiene un registro parcial (%s)',
+    async (registroParcial) => {
+      repo.buscarMovimientoCompleto.mockResolvedValue({
+        ...movimiento('CONFIRMADO'),
+        usuario: { ...usuario, registroParcial }
+      } as never);
+
+      const { usuario: persona } = await registrarGestionManual(base);
+
+      expect(persona.registroParcial).toBe(registroParcial);
+    }
+  );
+
   it('un retiro confirmado saca la bicicleta del bicicletero', async () => {
     repo.buscarBicicletaParaGestionManual.mockResolvedValue(
       bici({ dentroBicicletero: true, bicicleteroActualId: 'r1' }) as never
