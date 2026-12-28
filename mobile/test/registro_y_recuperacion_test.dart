@@ -61,6 +61,22 @@ void main() {
       expect(api.llamadas, isEmpty);
     });
 
+    testWidgets('no deja registrarse con el nombre incompleto', (tester) async {
+      final api = await _montarInicioSesion(tester);
+      await tocar(tester, _enlace('Registrarse'));
+
+      await _llenarRegistro(tester, nombre: 'Ana Rojas');
+      await tocarTexto(tester, 'Registrar');
+
+      expect(
+        find.text(
+          'Ingresa el nombre completo, con los dos apellidos y solo con letras.',
+        ),
+        findsOneWidget,
+      );
+      expect(api.llamadas, isEmpty);
+    });
+
     testWidgets('exige correo institucional y RUT válido', (tester) async {
       final api = await _montarInicioSesion(tester);
       await tocar(tester, _enlace('Registrarse'));
