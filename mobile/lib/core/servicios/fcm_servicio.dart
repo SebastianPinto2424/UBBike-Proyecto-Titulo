@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -43,12 +44,7 @@ class FcmServicio {
         android: AndroidInitializationSettings(_iconoAndroid),
         iOS: DarwinInitializationSettings(),
       ),
-      onDidReceiveNotificationResponse: (respuesta) {
-        final payload = respuesta.payload;
-        if (payload != null && payload.isNotEmpty) {
-          notificacionTocada.value = {'tipo': payload};
-        }
-      },
+      onDidReceiveNotificationResponse: _alTocarLocal,
     );
 
     await _plugin
@@ -67,6 +63,19 @@ class FcmServicio {
     final inicial = await FirebaseMessaging.instance.getInitialMessage();
     if (inicial != null) {
       notificacionTocada.value = inicial.data;
+      return;
+    }
+
+    final arranque = await _plugin.getNotificationAppLaunchDetails();
+    if (arranque != null && arranque.didNotificationLaunchApp) {
+      _alTocarLocal(arranque.notificationResponse);
+    }
+  }
+
+  void _alTocarLocal(NotificationResponse? respuesta) {
+    final datos = respuesta?.payload;
+    if (datos != null && datos.isNotEmpty) {
+      notificacionTocada.value = jsonDecode(datos) as Map<String, dynamic>;
     }
   }
 
@@ -92,7 +101,7 @@ class FcmServicio {
         ),
         iOS: const DarwinNotificationDetails(),
       ),
-      payload: mensaje.data['tipo'] as String?,
+      payload: jsonEncode(mensaje.data),
     );
   }
 
