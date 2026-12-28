@@ -11,8 +11,8 @@ import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 
 const _titulo = 'Registro parcial';
 const _indicacion =
-    'Pídele que complete su registro con el enlace que enviamos a su correo. '
-    'Lo necesita para retirar la bicicleta.';
+    'Solicita al usuario completar el registro con el enlace que enviamos a su '
+    'correo para poder retirar su bicicleta.';
 
 class AvisoPersonaSinCuenta extends StatelessWidget {
   const AvisoPersonaSinCuenta({super.key});
@@ -65,20 +65,6 @@ class AvisoEnlaceEnviado extends StatelessWidget {
           'bicicleta.',
         ),
       ],
-    );
-  }
-}
-
-class IndicacionRegistroParcial extends StatelessWidget {
-  const IndicacionRegistroParcial({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const CajaBusquedaManual(
-      icono: Icons.mail_outline,
-      color: ColoresUbb.azulApp,
-      titulo: _titulo,
-      children: [Text(_indicacion)],
     );
   }
 }
