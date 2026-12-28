@@ -85,6 +85,21 @@ void main() {
     expect(ciclo, isNull, reason: 'Ciclo: ${ciclo?.join(' -> ')}');
   });
 
+  test('los formularios quitan el error apenas se corrige', () {
+    final formulario = RegExp(r'\bForm\(');
+    final revisaAlCorregir = RegExp(
+      r'\bForm\(\s*key: \w+,\s*autovalidateMode:\s*'
+      r'AutovalidateMode\.onUserInteractionIfError,',
+    );
+    final violaciones = [
+      for (final archivo in archivos)
+        if (formulario.allMatches(archivo.contenido).length !=
+            revisaAlCorregir.allMatches(archivo.contenido).length)
+          archivo.ruta,
+    ];
+    expect(violaciones, isEmpty, reason: violaciones.join('\n'));
+  });
+
   test('ningún archivo de lib supera las $_maximoLineas líneas', () {
     final violaciones = [
       for (final archivo in archivos)
