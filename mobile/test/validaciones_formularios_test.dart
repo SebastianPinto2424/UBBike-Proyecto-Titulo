@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/shared/utilidades/identidad.dart';
 import 'package:ubbike/shared/utilidades/opciones_bicicleta.dart';
+import 'package:ubbike/shared/utilidades/validacion_texto.dart';
 import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ubbike/features/acceso/presentation/dialogo_nota_cierre.dart';
+import 'package:ubbike/features/acceso/presentation/hoja_cancelar_solicitud.dart';
 import 'package:ubbike/features/acceso/presentation/validaciones_gestion_manual.dart';
 import 'package:ubbike/features/notificaciones/data/notificacion_api.dart';
 
@@ -237,6 +239,29 @@ void main() {
       expect(validarNotaCierre('ok'), 'Debe tener al menos 3 caracteres.');
       expect(validarNotaCierre('Duplicada'), isNull);
       expect(validarNotaCierre('x' * 601), 'Máximo 600 caracteres.');
+    });
+
+    test('un texto obligatorio respeta sus límites y debe tener palabras', () {
+      String? validar(String? valor) => validarTextoLibre(
+            valor,
+            vacio: 'Escribe la descripción.',
+            minimo: 8,
+            maximo: 20,
+          );
+
+      expect(validar('El candado falló'), isNull);
+      expect(validar(null), 'Escribe la descripción.');
+      expect(validar('   '), 'Escribe la descripción.');
+      expect(validar(' corto  '), 'Debe tener al menos 8 caracteres.');
+      expect(validar('x' * 21), 'Máximo 20 caracteres.');
+      for (final sinPalabras in ['........', '12345678', '¿¿ 12 ??']) {
+        expect(
+          validar(sinPalabras),
+          'Debe incluir texto, no solo números o símbolos.',
+        );
+        expect(validarNotaCierre(sinPalabras), validar(sinPalabras));
+        expect(validarDetalleCancelacion(sinPalabras), validar(sinPalabras));
+      }
     });
 
     test('el token push se registra con la plataforma real', () {
