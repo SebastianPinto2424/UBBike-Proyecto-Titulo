@@ -18,6 +18,7 @@ class NotificacionApp {
   final Map<String, dynamic> datos;
 
   bool get accionPropia => datos['accionPropia'] == true;
+  bool get esPersonal => datos['alcance'] == 'PROPIO';
   bool get muestraAccionVer => !accionPropia;
   String get tituloVisible => _normalizarTituloNotificacion(titulo, mensaje);
   String get mensajeVisible => _normalizarMensajeNotificacion(mensaje);
