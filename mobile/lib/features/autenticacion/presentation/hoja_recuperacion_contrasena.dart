@@ -47,6 +47,7 @@ class _HojaRecuperacionState extends State<HojaRecuperacion> {
         child: AutofillGroup(
           child: Form(
             key: claveFormularioRecuperacion,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
