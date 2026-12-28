@@ -15,17 +15,30 @@ const _bicicletero = BicicleteroApp(
   porcentajeUso: 25,
 );
 
-Future<void> _abrirHoja(WidgetTester tester, Widget hoja) async {
+const _otroBicicletero = BicicleteroApp(
+  id: 'bicicletero-2',
+  nombre: 'Bicicletero Idiomas',
+  ubicacion: 'Centro de Idiomas',
+  capacidad: 20,
+  ocupados: 0,
+  cuposDisponibles: 20,
+  porcentajeUso: 0,
+);
+
+Future<List<Object?>> _abrirHoja(WidgetTester tester, Widget hoja) async {
+  final resultados = <Object?>[];
   await tester.pumpWidget(
     MaterialApp(
       theme: crearTemaUbb(),
       home: Scaffold(
         body: Builder(
           builder: (context) => ElevatedButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => hoja,
+            onPressed: () async => resultados.add(
+              await showModalBottomSheet<Object>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => hoja,
+              ),
             ),
             child: const Text('abrir'),
           ),
@@ -35,48 +48,47 @@ Future<void> _abrirHoja(WidgetTester tester, Widget hoja) async {
   );
   await tester.tap(find.text('abrir'));
   await tester.pumpAndSettle();
+  return resultados;
 }
 
 void main() {
   group('Solicitar atención', () {
-    testWidgets('si el servidor la rechaza, muestra el motivo y sigue abierta',
+    testWidgets('si no se pudo enviar, muestra el motivo y lo ya escrito',
         (tester) async {
       await _abrirHoja(
         tester,
-        HojaSolicitarAtencion(
-          bicicleteros: const [_bicicletero],
-          onEnviar: (_, __) async => 'El guardia ya respondió esta solicitud',
+        const HojaSolicitarAtencion(
+          bicicleteros: [_otroBicicletero, _bicicletero],
+          escrito: (
+            bicicleteroId: 'bicicletero-1',
+            mensaje: 'Necesito retirar mi bicicleta',
+          ),
+          errorEnvio: 'El bicicletero está inactivo',
         ),
       );
 
-      await tester
-          .tap(find.widgetWithText(ElevatedButton, 'Solicitar atención'));
-      await tester.pumpAndSettle();
-
-      expect(
-          find.text('El guardia ya respondió esta solicitud'), findsOneWidget);
-      expect(find.byType(HojaSolicitarAtencion), findsOneWidget);
+      expect(find.text('El bicicletero está inactivo'), findsOneWidget);
+      expect(find.text('Bicicletero FACE'), findsOneWidget);
+      expect(find.text('Necesito retirar mi bicicleta'), findsOneWidget);
     });
 
-    testWidgets('si se envía, se cierra', (tester) async {
-      String? enviadoA;
-      await _abrirHoja(
+    testWidgets('al enviar se cierra al instante y devuelve lo escrito',
+        (tester) async {
+      final resultados = await _abrirHoja(
         tester,
-        HojaSolicitarAtencion(
-          bicicleteros: const [_bicicletero],
-          onEnviar: (bicicleteroId, _) async {
-            enviadoA = bicicleteroId;
-            return null;
-          },
-        ),
+        const HojaSolicitarAtencion(bicicleteros: [_bicicletero]),
       );
 
+      await tester.enterText(find.byType(TextFormField), ' Ayuda con el QR ');
       await tester
           .tap(find.widgetWithText(ElevatedButton, 'Solicitar atención'));
       await tester.pumpAndSettle();
 
-      expect(enviadoA, 'bicicletero-1');
       expect(find.byType(HojaSolicitarAtencion), findsNothing);
+      expect(resultados.single, (
+        bicicleteroId: 'bicicletero-1',
+        mensaje: 'Ayuda con el QR',
+      ));
     });
   });
 
