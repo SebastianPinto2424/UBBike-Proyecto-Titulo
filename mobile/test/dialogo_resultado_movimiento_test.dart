@@ -7,6 +7,7 @@ Future<void> _avisar(
   WidgetTester tester, {
   required bool confirmado,
   required bool esIngreso,
+  bool registroParcial = false,
   VoidCallback? alTerminar,
 }) async {
   await tester.pumpWidget(
@@ -20,6 +21,7 @@ Future<void> _avisar(
               confirmado: confirmado,
               esIngreso: esIngreso,
               persona: 'Ana Pérez',
+              registroParcial: registroParcial,
               alTerminar: alTerminar,
             ),
             child: const Text('registrar'),
@@ -55,6 +57,52 @@ void main() {
 
     expect(find.text('Ingreso registrado'), findsNothing);
     expect(historial, 1);
+  });
+
+  testWidgets('con un registro parcial espera a que el guardia avise',
+      (tester) async {
+    var historial = 0;
+    await _avisar(
+      tester,
+      confirmado: true,
+      esIngreso: true,
+      registroParcial: true,
+      alTerminar: () => historial++,
+    );
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingreso registrado'), findsOneWidget);
+    expect(find.text('Registro parcial'), findsOneWidget);
+    expect(
+      find.text(
+        'Pídele que complete su registro con el enlace que enviamos a su '
+        'correo. Lo necesita para retirar la bicicleta.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Abriendo el historial…'), findsNothing);
+    expect(historial, 0);
+
+    await tester.tap(find.text('Entendido'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingreso registrado'), findsNothing);
+    expect(historial, 1);
+  });
+
+  testWidgets('si el aviso se cierra a mano no cierra la página de abajo',
+      (tester) async {
+    await _avisar(tester, confirmado: true, esIngreso: true);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingreso registrado'), findsNothing);
+    expect(find.text('registrar'), findsOneWidget);
   });
 
   testWidgets('el rechazo usa su propio ícono y título', (tester) async {
