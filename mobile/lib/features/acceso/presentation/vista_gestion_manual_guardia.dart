@@ -123,7 +123,6 @@ class _VistaGestionManualGuardiaState
     final retiroBloqueado =
         coincidenciaManual?.usuario.registroParcial == true &&
             operacion == 'RETIRO';
-    final mostrarOperacion = _debeMostrarOperacion;
 
     return ListView(
       children: [
@@ -133,12 +132,13 @@ class _VistaGestionManualGuardiaState
             padding: const EdgeInsets.all(14),
             child: Form(
               key: claveFormularioGestionManual,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   EncabezadoOperacionManual(
                     operacion: operacion,
-                    mostrarOperacion: mostrarOperacion,
+                    mostrarOperacion: _debeMostrarOperacion,
                     autodetectada: bicicletaSeleccionadaId != null,
                     requiereBicicletero: requiereBicicletero,
                     bicicleteroId: bicicleteroSeleccionadoId,
