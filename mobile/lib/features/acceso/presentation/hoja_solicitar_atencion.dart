@@ -2,20 +2,24 @@ import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
+import 'package:ubbike/shared/utilidades/cerrar_ruta.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+
+typedef DatosSolicitudAtencion = ({String bicicleteroId, String mensaje});
 
 class HojaSolicitarAtencion extends StatefulWidget {
   const HojaSolicitarAtencion({
     super.key,
     required this.bicicleteros,
-    required this.onEnviar,
+    this.escrito,
+    this.errorEnvio,
   });
 
   final List<BicicleteroApp> bicicleteros;
-
-  final Future<String?> Function(String bicicleteroId, String mensaje) onEnviar;
+  final DatosSolicitudAtencion? escrito;
+  final String? errorEnvio;
 
   @override
   State<HojaSolicitarAtencion> createState() => _HojaSolicitarAtencionState();
@@ -25,14 +29,16 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
   final claveFormularioSolicitarAtencion = GlobalKey<FormState>();
   final controladorMensaje = TextEditingController();
   BicicleteroApp? seleccionado;
-  bool enviando = false;
-  String? error;
 
   @override
   void initState() {
     super.initState();
-    seleccionado =
-        widget.bicicleteros.isEmpty ? null : widget.bicicleteros.first;
+    final escrito = widget.escrito;
+    seleccionado = widget.bicicleteros
+            .where((bicicletero) => bicicletero.id == escrito?.bicicleteroId)
+            .firstOrNull ??
+        widget.bicicleteros.firstOrNull;
+    controladorMensaje.text = escrito?.mensaje ?? '';
   }
 
   @override
@@ -41,36 +47,22 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
     super.dispose();
   }
 
-  Future<void> _enviar() async {
+  void _enviar() {
     final bicicletero = seleccionado;
     if (bicicletero == null ||
-        claveFormularioSolicitarAtencion.currentState?.validate() != true ||
-        enviando) {
+        claveFormularioSolicitarAtencion.currentState?.validate() != true) {
       return;
     }
-
-    setState(() {
-      enviando = true;
-      error = null;
-    });
-    final motivo =
-        await widget.onEnviar(bicicletero.id, controladorMensaje.text.trim());
-
-    if (!mounted) {
-      return;
-    }
-    if (motivo == null) {
-      Navigator.of(context).pop();
-    } else {
-      setState(() {
-        enviando = false;
-        error = motivo;
-      });
-    }
+    cerrarRutaPropia<DatosSolicitudAtencion>(context, (
+      bicicleteroId: bicicletero.id,
+      mensaje: controladorMensaje.text.trim(),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final errorEnvio = widget.errorEnvio;
+
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
@@ -92,6 +84,10 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
                     ),
               ),
               const SizedBox(height: 16),
+              if (errorEnvio != null) ...[
+                ErrorFormulario(mensaje: errorEnvio),
+                const SizedBox(height: 16),
+              ],
               LayoutBuilder(
                 builder: (context, constraints) {
                   return DropdownAnclado<BicicleteroApp>(
@@ -115,9 +111,7 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
                           ),
                         )
                         .toList(),
-                    onChanged: enviando
-                        ? null
-                        : (valor) => setState(() => seleccionado = valor),
+                    onChanged: (valor) => setState(() => seleccionado = valor),
                   );
                 },
               ),
@@ -143,10 +137,6 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (error != null) ...[
-                ErrorFormulario(mensaje: error!),
-                const SizedBox(height: 12),
-              ],
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -156,19 +146,11 @@ class _HojaSolicitarAtencionState extends State<HojaSolicitarAtencion> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                onPressed: seleccionado == null || enviando ? null : _enviar,
-                icon: enviando
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Icon(Icons.send_outlined),
-                label: Text(
-                  enviando ? 'Enviando...' : 'Solicitar atención',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16),
+                onPressed: seleccionado == null ? null : _enviar,
+                icon: const Icon(Icons.send_outlined),
+                label: const Text(
+                  'Solicitar atención',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ],

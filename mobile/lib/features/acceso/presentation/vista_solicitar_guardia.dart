@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/features/acceso/application/solicitudes_guardia_vm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/modelos/solicitud_guardia_modelos.dart';
 import 'package:ubbike/shared/modelos/bicicletero_app.dart';
 import 'package:ubbike/shared/utilidades/auto_refresco.dart';
+import 'package:ubbike/shared/utilidades/enviar_desde_hoja.dart';
+import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 import 'package:ubbike/shared/widgets/tarjeta_accion.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
@@ -35,6 +36,7 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
   ValueNotifier<SolicitudGuardiaApp>? solicitudEnCancelacion;
   bool ultimaRecargaFallida = false;
   bool abriendoFormulario = false;
+  bool enviando = false;
   bool notificando = false;
   Timer? temporizadorCooldown;
 
@@ -126,26 +128,9 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
     });
   }
 
-  Future<String?> _crearSolicitud(String bicicleteroId, String mensaje) async {
-    try {
-      final solicitud = await vm.crearSolicitud(
-        bicicleteroId: bicicleteroId,
-        mensaje: mensaje,
-      );
-
-      if (mounted) {
-        _recargar();
-        context.mostrarExito(
-          solicitud.guardiaAsignado == null
-              ? 'Por ahora nadie gestiona este bicicletero. Avisamos a central y tu solicitud llegará al guardia en cuanto tome el turno.'
-              : 'Solicitud enviada al guardia con copia a central',
-        );
-      }
-      return null;
-    } on ExcepcionApi catch (error) {
-      return error.mensaje;
-    } catch (_) {
-      return mensajeSinConexion;
+  void _marcarEnvio(bool valor) {
+    if (mounted) {
+      setState(() => enviando = valor);
     }
   }
 
@@ -179,8 +164,7 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
     if (!mounted) {
       return;
     }
-    final sesion = ref.read(sesionProvider).valueOrNull;
-    final miId = sesion is SesionActiva ? sesion.usuario.id : null;
+    final miId = idSesionActual(context);
     final disponibles = bicicleteros
         .where((bicicletero) =>
             miId == null || bicicletero.guardiaActivoId != miId)
@@ -190,15 +174,25 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
       return;
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (_) => HojaSolicitarAtencion(
+    final solicitudes = vm;
+    await enviarDesdeHoja<DatosSolicitudAtencion>(
+      context,
+      alEnviar: _marcarEnvio,
+      formulario: (escrito, errorEnvio) => HojaSolicitarAtencion(
         bicicleteros: disponibles,
-        onEnviar: _crearSolicitud,
+        escrito: escrito,
+        errorEnvio: errorEnvio,
       ),
+      enviar: (datos) async {
+        final solicitud = await solicitudes.crearSolicitud(
+          bicicleteroId: datos.bicicleteroId,
+          mensaje: datos.mensaje,
+        );
+        _recargar();
+        return solicitud.guardiaAsignado == null
+            ? 'Por ahora nadie gestiona este bicicletero. Avisamos a central y tu solicitud llegará al guardia en cuanto tome el turno.'
+            : 'Solicitud enviada al guardia con copia a central';
+      },
     );
   }
 
@@ -280,6 +274,7 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
         children: [
           _EncabezadoAtencionGuardia(
             abriendo: abriendoFormulario,
+            enviando: enviando,
             onSolicitar: _abrirFormulario,
           ),
           const SizedBox(height: 16),
@@ -373,14 +368,18 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
 class _EncabezadoAtencionGuardia extends StatelessWidget {
   const _EncabezadoAtencionGuardia({
     required this.abriendo,
+    required this.enviando,
     required this.onSolicitar,
   });
 
   final bool abriendo;
+  final bool enviando;
   final VoidCallback onSolicitar;
 
   @override
   Widget build(BuildContext context) {
+    final ocupado = abriendo || enviando;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -407,21 +406,26 @@ class _EncabezadoAtencionGuardia extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 backgroundColor: ColoresUbb.azulApp,
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: ColoresUbb.azulApp,
+                disabledForegroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              onPressed: abriendo ? null : onSolicitar,
-              icon: abriendo
+              onPressed: ocupado ? null : onSolicitar,
+              icon: ocupado
                   ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.add, size: 18),
-              label: const Text(
-                'Solicitar atención',
-                style: TextStyle(
+              label: Text(
+                enviando ? 'Enviando…' : 'Solicitar atención',
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
