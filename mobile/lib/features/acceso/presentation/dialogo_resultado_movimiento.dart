@@ -16,6 +16,7 @@ Future<void> avisarMovimientoRegistrado(
   required bool esIngreso,
   required String persona,
   bool registroParcial = false,
+  String? correoPorCompletar,
   VoidCallback? alTerminar,
 }) async {
   unawaited(
@@ -27,12 +28,13 @@ Future<void> avisarMovimientoRegistrado(
   }
   await showDialog<void>(
     context: context,
-    barrierDismissible: !registroParcial,
+    barrierDismissible: !registroParcial && correoPorCompletar == null,
     builder: (_) => _DialogoResultadoMovimiento(
       confirmado: confirmado,
       esIngreso: esIngreso,
       persona: persona,
       registroParcial: registroParcial,
+      correoPorCompletar: correoPorCompletar,
       irAlHistorial: alTerminar != null,
     ),
   );
@@ -45,6 +47,7 @@ class _DialogoResultadoMovimiento extends StatefulWidget {
     required this.esIngreso,
     required this.persona,
     required this.registroParcial,
+    required this.correoPorCompletar,
     required this.irAlHistorial,
   });
 
@@ -52,6 +55,7 @@ class _DialogoResultadoMovimiento extends StatefulWidget {
   final bool esIngreso;
   final String persona;
   final bool registroParcial;
+  final String? correoPorCompletar;
   final bool irAlHistorial;
 
   @override
@@ -66,7 +70,7 @@ class _DialogoResultadoMovimientoState
   @override
   void initState() {
     super.initState();
-    if (widget.registroParcial) {
+    if (widget.registroParcial || widget.correoPorCompletar != null) {
       return;
     }
     _cierre = Timer(_duracionAviso, () {
@@ -126,9 +130,13 @@ class _DialogoResultadoMovimientoState
                     color: ColoresUbb.textoSecundario,
                   ),
             ),
-            if (widget.registroParcial) ...[
+            if (widget.registroParcial ||
+                widget.correoPorCompletar != null) ...[
               const SizedBox(height: 18),
-              const IndicacionRegistroParcial(),
+              if (widget.correoPorCompletar case final correo?)
+                AvisoEnlaceEnviado(correo: correo)
+              else
+                const IndicacionRegistroParcial(),
               const SizedBox(height: 18),
               BotonAccion(
                 accion: AccionBoton(
