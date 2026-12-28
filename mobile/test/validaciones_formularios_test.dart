@@ -196,6 +196,15 @@ void main() {
       );
     });
 
+    test('en Manual el correo o el RUT identifican solo si están completos',
+        () {
+      expect(identificaPersona('ana@alumnos.ubiobio.cl', ''), isTrue);
+      expect(identificaPersona('', '12.345.678-5'), isTrue);
+      expect(identificaPersona('ana@alumnos', '12.345.678'), isFalse);
+      expect(identificaPersona('ana@gmail.com', ''), isFalse);
+      expect(identificaPersona('', ''), isFalse);
+    });
+
     test('en Manual una persona nueva exige correo institucional', () {
       String? correo(String valor) => validarCorreoGestionManual(
             valor,
