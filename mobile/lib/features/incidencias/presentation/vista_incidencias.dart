@@ -15,6 +15,7 @@ import 'package:ubbike/features/incidencias/presentation/hoja_registrar_incidenc
 import 'package:ubbike/features/incidencias/presentation/tarjeta_incidencia.dart';
 import 'package:ubbike/shared/modelos/incidencia_modelos.dart';
 import 'package:ubbike/shared/utilidades/enviar_desde_hoja.dart';
+import 'package:ubbike/shared/widgets/aviso_enviando.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
 import 'package:ubbike/shared/widgets/lista_con_filtros.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
@@ -257,6 +258,10 @@ class _VistaIncidenciasState extends ConsumerState<VistaIncidencias> {
                 ? _abrirFormulario
                 : null,
           ),
+          if (enviando) ...const [
+            SizedBox(height: 16),
+            AvisoEnviando(texto: 'Enviando tu incidencia…'),
+          ],
         ],
         contenido: _contenidoIncidencias(estadoIncidencias),
       ),
