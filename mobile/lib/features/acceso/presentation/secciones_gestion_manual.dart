@@ -11,6 +11,9 @@ import 'package:ubbike/shared/utilidades/identidad.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
 import 'package:ubbike/shared/utilidades/validaciones_identidad.dart';
 import 'package:ubbike/shared/widgets/campo_solo_lectura.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
+
+const _maximoComentario = 600;
 
 class SeccionUsuarioManual extends StatelessWidget {
   const SeccionUsuarioManual({
@@ -167,6 +170,8 @@ class AccionesGestionManual extends StatelessWidget {
           textCapitalization: TextCapitalization.sentences,
           focusNode: campos.focoComentario,
           maxLines: 3,
+          maxLength: _maximoComentario,
+          buildCounter: contadorSiActivo,
           decoration: InputDecoration(
             labelText: 'Comentario opcional del guardia',
             hintText: 'Ej: Usuario posee U-Lock',
@@ -176,7 +181,8 @@ class AccionesGestionManual extends StatelessWidget {
               'Solo observaciones operativas si corresponde',
             ),
           ),
-          validator: (valor) => validarCampoOpcionalGestionManual(valor, 600),
+          validator: (valor) =>
+              validarCampoOpcionalGestionManual(valor, _maximoComentario),
         ),
         const SizedBox(height: 16),
         BotonesDecisionMovimiento(
