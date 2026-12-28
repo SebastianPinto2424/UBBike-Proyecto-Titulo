@@ -131,6 +131,7 @@ class _PantallaEliminarCuentaState
             const SizedBox(height: 24),
             Form(
               key: _formulario,
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
               child: CampoContrasena(
                 controlador: _contrasena,
                 ayuda: 'Escríbela para confirmar que eres tú.',
