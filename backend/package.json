@@ -52,11 +52,19 @@
   "overrides": {
     "uuid": "^11.1.0",
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2"
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.1"
     },
     "mysql2": "^3.24.0",
     "cross-spawn": "^7.0.6",
-    "tmp": "^0.2.7"
+    "tmp": "^0.2.7",
+    "unzipper": "^0.12.5",
+    "swagger-jsdoc": {
+      "glob": "^15.0.17"
+    },
+    "google-gax": {
+      "rimraf": "^6.1.6"
+    }
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
