@@ -48,9 +48,6 @@ class _HojaCrearUsuarioState extends State<HojaCrearUsuario> {
     }
   }
 
-  String? _ayudaSiActivo(FocusNode focus, String texto) =>
-      focus.hasFocus ? texto : null;
-
   @override
   void dispose() {
     nombreFocus.dispose();
@@ -201,6 +198,9 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
   late final TextEditingController controladorNombre;
   late final TextEditingController controladorCorreo;
   late final TextEditingController controladorRut;
+  final nombreFocus = FocusNode();
+  final correoFocus = FocusNode();
+  final rutFocus = FocusNode();
 
   @override
   void initState() {
@@ -208,10 +208,22 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
     controladorNombre = TextEditingController(text: widget.usuario.nombre);
     controladorCorreo = TextEditingController(text: widget.usuario.correo);
     controladorRut = TextEditingController(text: widget.usuario.rut ?? '');
+    nombreFocus.addListener(_actualizarAyuda);
+    correoFocus.addListener(_actualizarAyuda);
+    rutFocus.addListener(_actualizarAyuda);
+  }
+
+  void _actualizarAyuda() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    nombreFocus.dispose();
+    correoFocus.dispose();
+    rutFocus.dispose();
     controladorNombre.dispose();
     controladorCorreo.dispose();
     controladorRut.dispose();
@@ -270,19 +282,27 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: controladorNombre,
+                focusNode: nombreFocus,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(labelText: 'Nombre'),
+                decoration: InputDecoration(
+                  labelText: 'Nombre',
+                  helperText: _ayudaSiActivo(nombreFocus, ayudaNombreCompleto),
+                ),
                 validator: validarNombreCompleto,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: controladorCorreo,
+                focusNode: correoFocus,
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
                   labelText: 'Correo',
-                  helperText: _ayudaCorreo(widget.usuario.rol),
+                  helperText: _ayudaSiActivo(
+                    correoFocus,
+                    _ayudaCorreo(widget.usuario.rol),
+                  ),
                 ),
                 validator: (valor) => _validarCorreoCuentaAdmin(
                   valor,
@@ -293,11 +313,15 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: controladorRut,
+                focusNode: rutFocus,
                 autocorrect: false,
                 inputFormatters: [FormateadorRut()],
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _guardar(),
-                decoration: const InputDecoration(labelText: 'RUT'),
+                decoration: InputDecoration(
+                  labelText: 'RUT',
+                  helperText: _ayudaSiActivo(rutFocus, ayudaRut),
+                ),
                 validator: validarRut,
               ),
               const SizedBox(height: 20),
@@ -314,6 +338,9 @@ class _HojaEditarCuentaState extends State<HojaEditarCuenta> {
     );
   }
 }
+
+String? _ayudaSiActivo(FocusNode foco, String texto) =>
+    foco.hasFocus ? texto : null;
 
 String _ayudaCorreo(RolUsuario rol) {
   final dominio = rol.dominioCorreo;
