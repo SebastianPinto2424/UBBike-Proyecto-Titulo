@@ -16,6 +16,7 @@ class PanelFiltrosIncidencias extends StatelessWidget {
     required this.onTipo,
     required this.onBuscar,
     required this.onRegistrar,
+    this.enviando = false,
     this.titulo = 'Incidencias reportadas',
   });
 
@@ -28,6 +29,7 @@ class PanelFiltrosIncidencias extends StatelessWidget {
   final ValueChanged<String> onTipo;
   final VoidCallback onBuscar;
   final VoidCallback? onRegistrar;
+  final bool enviando;
 
   List<FiltroActivo> _filtrosActivos() {
     final busqueda = controladorBusqueda.text.trim();
@@ -74,6 +76,7 @@ class PanelFiltrosIncidencias extends StatelessWidget {
               const SizedBox(width: 12),
               BotonRegistrarCompacto(
                 texto: 'Registrar',
+                enviando: enviando,
                 onPressed: onRegistrar!,
               ),
             ],
