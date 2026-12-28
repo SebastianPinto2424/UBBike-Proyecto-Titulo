@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/modelos/incidencia_modelos.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
+import 'package:ubbike/shared/widgets/contador_texto.dart';
 import 'package:ubbike/shared/widgets/dialogo_accion.dart';
 import 'package:ubbike/shared/utilidades/revision_ortografica.dart';
+import 'package:ubbike/shared/utilidades/validacion_texto.dart';
+
+const _maximoRespuesta = 1000;
 
 class DialogoRespuestaGestion extends StatefulWidget {
   const DialogoRespuestaGestion({
@@ -62,6 +66,7 @@ class _DialogoRespuestaGestionState extends State<DialogoRespuestaGestion> {
           : 'Marcar incidencia como resuelta',
       contenido: Form(
         key: claveFormularioRespuestaGestion,
+        autovalidateMode: AutovalidateMode.onUserInteractionIfError,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,7 +77,8 @@ class _DialogoRespuestaGestionState extends State<DialogoRespuestaGestion> {
               textCapitalization: TextCapitalization.sentences,
               minLines: 3,
               maxLines: 5,
-              maxLength: 1000,
+              maxLength: _maximoRespuesta,
+              buildCounter: contadorSiActivo,
               decoration: const InputDecoration(
                 labelText: 'Respuesta de cierre',
                 hintText: 'Explica la resolución o el motivo del cierre.',
@@ -112,16 +118,9 @@ class _DialogoRespuestaGestionState extends State<DialogoRespuestaGestion> {
   }
 }
 
-String? _validarRespuestaGestionIncidencia(String? valor) {
-  final texto = valor?.trim() ?? '';
-  if (texto.isEmpty) {
-    return 'Ingresa una respuesta de cierre.';
-  }
-  if (texto.length < 8) {
-    return 'Debe explicar el cierre con al menos 8 caracteres.';
-  }
-  if (texto.length > 1000) {
-    return 'Máximo 1000 caracteres.';
-  }
-  return null;
-}
+String? _validarRespuestaGestionIncidencia(String? valor) => validarTextoLibre(
+      valor,
+      vacio: 'Ingresa una respuesta de cierre.',
+      minimo: 8,
+      maximo: _maximoRespuesta,
+    );
