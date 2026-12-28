@@ -49,6 +49,9 @@ export const tienePalabrasProhibidas = (texto: string) => {
   );
 };
 
+export const debeTenerLetra = (valor: string, helpers: CustomHelpers) =>
+  /[A-Za-zÀ-ÖØ-öø-ſ]/.test(valor) ? valor : helpers.error('any.invalid');
+
 export const sinPalabrasProhibidas = (campo: string) => (valor: string, helpers: CustomHelpers) =>
   tienePalabrasProhibidas(valor)
     ? helpers.message({
