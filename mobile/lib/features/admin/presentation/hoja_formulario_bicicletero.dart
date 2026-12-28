@@ -144,6 +144,7 @@ class _HojaFormularioBicicleteroState
           absorbing: _guardando,
           child: Form(
             key: _formulario,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
