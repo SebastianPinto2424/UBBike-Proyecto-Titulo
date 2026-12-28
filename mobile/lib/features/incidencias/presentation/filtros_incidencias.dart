@@ -76,8 +76,7 @@ class PanelFiltrosIncidencias extends StatelessWidget {
               const SizedBox(width: 12),
               BotonRegistrarCompacto(
                 texto: 'Registrar',
-                enviando: enviando,
-                onPressed: onRegistrar!,
+                onPressed: enviando ? null : onRegistrar,
               ),
             ],
           ],
