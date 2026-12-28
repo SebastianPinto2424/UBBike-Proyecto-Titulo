@@ -18,7 +18,11 @@ const personaMovimiento = objeto({
   id: tipos.id,
   nombre: tipos.texto,
   correo: tipos.textoOpcional,
-  rut: tipos.textoOpcional
+  rut: tipos.textoOpcional,
+  registroParcial: {
+    ...tipos.logico,
+    description: 'Solo en la respuesta de las operaciones de ingreso y retiro'
+  }
 });
 
 export const documentacionHistorial: DocumentacionModulo = {
