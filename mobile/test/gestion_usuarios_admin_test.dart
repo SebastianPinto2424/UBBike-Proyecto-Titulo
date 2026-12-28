@@ -319,6 +319,51 @@ void main() {
     expect(api.llamadas, isNot(contains('PATCH /usuarios/u1/permisos')));
   });
 
+  testWidgets('al editar otro dato no exige completar un nombre ya guardado',
+      (tester) async {
+    final api = await _montar(
+      tester,
+      usuarios: [_usuario()],
+      extra: {
+        'PATCH /usuarios/u1/permisos': {
+          'usuario': _usuario(correo: 'ana.rojas@alumnos.ubiobio.cl'),
+        },
+      },
+    );
+
+    await tocarTexto(tester, 'Ana Rojas');
+    await tocarTexto(tester, 'Editar datos');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Correo'),
+      'ana.rojas@alumnos.ubiobio.cl',
+    );
+    await tocarTexto(tester, 'Guardar');
+
+    final cuerpo = api.cuerpoDe('PATCH /usuarios/u1/permisos');
+    expect(cuerpo['correo'], 'ana.rojas@alumnos.ubiobio.cl');
+    expect(cuerpo, isNot(contains('nombre')));
+  });
+
+  testWidgets('al editar no acepta un nombre nuevo incompleto', (tester) async {
+    final api = await _montar(tester, usuarios: [_usuario()]);
+
+    await tocarTexto(tester, 'Ana Rojas');
+    await tocarTexto(tester, 'Editar datos');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nombre'),
+      'Ana Soto',
+    );
+    await tocarTexto(tester, 'Guardar');
+
+    expect(
+      find.text(
+        'Ingresa el nombre completo, con los dos apellidos y solo con letras.',
+      ),
+      findsOneWidget,
+    );
+    expect(api.llamadas, isNot(contains('PATCH /usuarios/u1/permisos')));
+  });
+
   testWidgets('al editar cada ayuda aparece solo en el campo que se escribe',
       (tester) async {
     await _montar(tester, usuarios: [_usuario()]);
