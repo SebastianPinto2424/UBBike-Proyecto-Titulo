@@ -11,6 +11,7 @@ import 'package:ubbike/shared/modelos/bicicletero_app.dart';
 import 'package:ubbike/shared/utilidades/auto_refresco.dart';
 import 'package:ubbike/shared/utilidades/enviar_desde_hoja.dart';
 import 'package:ubbike/shared/utilidades/utilidades_sesion.dart';
+import 'package:ubbike/shared/widgets/aviso_enviando.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 import 'package:ubbike/shared/widgets/tarjeta_accion.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
@@ -280,6 +281,10 @@ class _VistaSolicitarGuardiaState extends ConsumerState<VistaSolicitarGuardia>
           const SizedBox(height: 16),
           const TituloApartado(titulo: 'Solicitudes recientes'),
           const SizedBox(height: 10),
+          if (enviando) ...const [
+            AvisoEnviando(texto: 'Enviando tu solicitud…'),
+            SizedBox(height: 10),
+          ],
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async => _recargar(),
@@ -378,8 +383,6 @@ class _EncabezadoAtencionGuardia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ocupado = abriendo || enviando;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -406,14 +409,12 @@ class _EncabezadoAtencionGuardia extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 backgroundColor: ColoresUbb.azulApp,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: ColoresUbb.azulApp,
-                disabledForegroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              onPressed: ocupado ? null : onSolicitar,
-              icon: ocupado
+              onPressed: abriendo || enviando ? null : onSolicitar,
+              icon: abriendo
                   ? const SizedBox(
                       width: 18,
                       height: 18,
@@ -423,9 +424,9 @@ class _EncabezadoAtencionGuardia extends StatelessWidget {
                       ),
                     )
                   : const Icon(Icons.add, size: 18),
-              label: Text(
-                enviando ? 'Enviando…' : 'Solicitar atención',
-                style: const TextStyle(
+              label: const Text(
+                'Solicitar atención',
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
