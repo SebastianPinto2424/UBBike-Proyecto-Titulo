@@ -313,7 +313,7 @@ class _VistaGestionUsuariosState extends ConsumerState<VistaGestionUsuarios> {
     if (resultado != null) {
       await _actualizar(
         usuario,
-        nombre: resultado.nombre,
+        nombre: resultado.nombre == usuario.nombre ? null : resultado.nombre,
         correo: resultado.correo,
         rut: resultado.rut,
       );
