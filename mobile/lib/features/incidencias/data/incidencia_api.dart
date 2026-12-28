@@ -2,6 +2,8 @@ import 'package:ubbike/core/servicios/cliente_api.dart';
 import 'package:ubbike/shared/modelos/incidencia_modelos.dart';
 import 'package:ubbike/shared/modelos/pagina_cursor.dart';
 
+const _limiteConFotos = Duration(seconds: 60);
+
 class IncidenciaApi {
   const IncidenciaApi({required this.cliente});
 
@@ -71,6 +73,7 @@ class IncidenciaApi {
           'bicicletaId': bicicletaId,
         if (fotos.isNotEmpty) 'fotos': fotos,
       },
+      limite: fotos.isEmpty ? null : _limiteConFotos,
     );
 
     return IncidenciaApp.desdeJson(
