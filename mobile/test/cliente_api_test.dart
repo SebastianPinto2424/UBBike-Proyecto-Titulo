@@ -129,6 +129,19 @@ void main() {
         throwsA(isA<ExcepcionApi>()
             .having((e) => e.mensaje, 'mensaje', mensajeSinConexion)));
   });
+  test('un envío puede esperar más que el límite general', () async {
+    final cliente = ClienteApi(
+        tiempoLimite: const Duration(milliseconds: 5),
+        cliente: MockClient((_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          return http.Response('{"recibido":true}', 201);
+        }));
+    await expectLater(
+        cliente.post('/incidencias'), throwsA(isA<ExcepcionApi>()));
+    expect(
+        await cliente.post('/incidencias', limite: const Duration(seconds: 5)),
+        {'recibido': true});
+  });
   test('un error 500 no muestra detalles del servidor', () async {
     final cliente = ClienteApi(
         cliente: MockClient((_) async =>
