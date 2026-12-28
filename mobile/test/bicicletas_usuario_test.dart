@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/features/bicicletas/presentation/vista_bicicletas_usuario.dart';
+import 'package:ubbike/shared/widgets/visor_foto.dart';
 
 import 'soporte_api_falsa.dart';
+
+const _pngMinimo =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 Map<String, dynamic> _bici({
   String id = 'b1',
@@ -211,6 +217,31 @@ void main() {
       api.llamadas.where((l) => l == 'GET /bicicletas').length,
       greaterThanOrEqualTo(2),
     );
+  });
+
+  testWidgets('con la foto ampliada al guardar también se cierra el formulario',
+      (tester) async {
+    final respuesta = Completer<Object?>();
+    await _montar(
+      tester,
+      [_bici(fotoUrl: _pngMinimo)],
+      extra: {'PATCH /bicicletas/b1': (dynamic _) => respuesta.future},
+    );
+    await _abrirGestion(tester);
+    await tocarTexto(tester, 'Editar');
+    await tester.tap(find.text('Guardar'));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.open_in_full).last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(VisorFoto), findsOneWidget);
+
+    respuesta.complete(const <String, Object?>{});
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VisorFoto), findsNothing);
+    expect(find.text('Editar bicicleta'), findsNothing);
+    expect(find.text('Datos editados correctamente'), findsOneWidget);
   });
 
   testWidgets('el formulario muestra el error del backend', (tester) async {
