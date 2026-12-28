@@ -455,7 +455,7 @@ class _VistaGestionManualGuardiaState
           confirmado: !denegar,
           esIngreso: movimiento.tipo == 'INGRESO',
           persona: movimiento.usuarioNombre,
-          registroParcial: !denegar && movimiento.registroParcial,
+          correoPorCompletar: denegar ? null : movimiento.correoPorCompletar,
           alTerminar: widget.onMovimientoRegistrado,
         ));
       }
