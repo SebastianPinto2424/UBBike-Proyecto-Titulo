@@ -63,6 +63,7 @@ class _PantallaEliminarCuentaState
       context,
       titulo: '¿Eliminar tu cuenta?',
       nombre: correo,
+      nombreEnUnaLinea: true,
       consecuencia: 'Tu cuenta se cerrará ahora mismo y no podrás recuperarla.',
     );
     if (confirmado && mounted) await _eliminar();
