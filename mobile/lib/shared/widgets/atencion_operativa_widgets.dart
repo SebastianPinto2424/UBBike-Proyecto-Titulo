@@ -119,7 +119,8 @@ class PanelAtencionOperativa extends ConsumerWidget {
                       .titleMedium
                       ?.copyWith(fontWeight: FontWeight.w800)),
               ChipEstado(
-                  texto: '$incidencias abiertas',
+                  texto:
+                      incidencias == 1 ? '1 abierta' : '$incidencias abiertas',
                   color: incidencias > 0
                       ? ColoresUbb.amarilloInstitucional
                       : ColoresUbb.exito),
