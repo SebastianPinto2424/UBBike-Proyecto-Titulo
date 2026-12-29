@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/dialogo_accion.dart';
+import 'package:ubbike/shared/widgets/texto_en_una_linea.dart';
 
 Future<bool> confirmarEliminacion(
   BuildContext context, {
@@ -11,11 +12,16 @@ Future<bool> confirmarEliminacion(
   required String consecuencia,
   String etiquetaConfirmar = 'Eliminar',
   IconData icono = Icons.delete_forever_outlined,
+  bool nombreEnUnaLinea = false,
 }) async {
   final confirmado = await showDialog<bool>(
     context: context,
     builder: (context) {
       final tema = Theme.of(context);
+      final estiloNombre = tema.textTheme.bodyMedium?.copyWith(
+        color: ColoresUbb.azulNoche,
+        fontWeight: FontWeight.w900,
+      );
 
       return DialogoAccion(
         icono: icono,
@@ -32,14 +38,16 @@ Future<bool> confirmarEliminacion(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: ColoresUbb.borde),
               ),
-              child: Text(
-                nombre,
-                textAlign: TextAlign.center,
-                style: tema.textTheme.bodyMedium?.copyWith(
-                  color: ColoresUbb.azulNoche,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+              child: nombreEnUnaLinea
+                  ? TextoEnUnaLinea(
+                      TextSpan(text: nombre),
+                      estilo: estiloNombre,
+                    )
+                  : Text(
+                      nombre,
+                      textAlign: TextAlign.center,
+                      style: estiloNombre,
+                    ),
             ),
             const SizedBox(height: 14),
             Text(
