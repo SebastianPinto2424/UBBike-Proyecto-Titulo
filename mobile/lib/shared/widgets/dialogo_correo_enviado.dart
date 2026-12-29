@@ -61,20 +61,18 @@ class DialogoCorreoEnviado extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text.rich(
-            TextSpan(
-              children: correo == null
-                  ? [TextSpan(text: 'Te enviamos un enlace para $proposito.')]
-                  : [
-                      TextSpan(text: 'Enviamos un enlace para $proposito a '),
-                      correoDestacado(correo),
-                      const TextSpan(text: '.'),
-                    ],
+          if (correo == null)
+            Text(
+              'Te enviamos un enlace para $proposito.',
+              textAlign: TextAlign.center,
+              style: estiloTexto,
+            )
+          else
+            CorreoDestacado(
+              frase: 'Enviamos un enlace para $proposito\u00A0a',
+              correo: correo,
+              estilo: estiloTexto,
             ),
-            key: const Key('texto-envio'),
-            textAlign: TextAlign.center,
-            style: estiloTexto,
-          ),
           if (nota != null) ...[
             const SizedBox(height: 12),
             Text(nota, textAlign: TextAlign.center, style: estiloTexto),
