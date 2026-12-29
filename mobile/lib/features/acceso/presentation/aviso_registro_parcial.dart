@@ -50,26 +50,7 @@ class AvisoEnlaceEnviado extends StatelessWidget {
       titulo: _titulo,
       centrada: true,
       children: [
-        MergeSemantics(
-          child: Column(
-            children: [
-              const Text('Enviamos un enlace a'),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      correoDestacado(correo),
-                      const TextSpan(text: '.'),
-                    ],
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                ),
-              ),
-            ],
-          ),
-        ),
+        CorreoDestacado(frase: 'Enviamos un enlace a', correo: correo),
         const SizedBox(height: 8),
         const Text(
           'Solicita al usuario completar el registro para poder retirar su '
