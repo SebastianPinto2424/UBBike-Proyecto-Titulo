@@ -16,6 +16,7 @@ import 'package:ubbike/shared/widgets/chip_estado.dart';
 import 'package:ubbike/shared/widgets/dialogo_correo_enviado.dart';
 import 'package:ubbike/shared/widgets/snackbar_semantico.dart';
 import 'package:ubbike/shared/widgets/estado_widgets.dart';
+import 'package:ubbike/shared/widgets/texto_en_una_linea.dart';
 
 class VistaPerfil extends ConsumerStatefulWidget {
   const VistaPerfil({
@@ -319,9 +320,9 @@ class _FilaDatoPerfil extends StatelessWidget {
                         ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
-                    valor,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  TextoEnUnaLinea(
+                    TextSpan(text: valor),
+                    estilo: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: ColoresUbb.azulNoche,
                         ),
