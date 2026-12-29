@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/shared/widgets/correo_destacado.dart';
 import 'package:ubbike/shared/widgets/estilos_formulario_autenticacion.dart';
 
 const _esperaEntreReenvios = Duration(seconds: 60);
@@ -97,6 +98,10 @@ class _DialogoConfirmarCorreoState extends State<DialogoConfirmarCorreo> {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final estiloTexto = tema.textTheme.bodyMedium?.copyWith(
+      color: ColoresUbb.textoSecundario,
+      height: 1.35,
+    );
 
     return AlertDialog(
       backgroundColor: ColoresUbb.fondo,
@@ -130,27 +135,15 @@ class _DialogoConfirmarCorreoState extends State<DialogoConfirmarCorreo> {
             ),
           ),
           const SizedBox(height: 10),
-          Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(text: 'Aún no confirmas '),
-                TextSpan(
-                  text: widget.correo,
-                  style: const TextStyle(
-                    color: ColoresUbb.textoPrincipal,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const TextSpan(
-                  text: '. Abre el enlace que te enviamos o pide uno nuevo.',
-                ),
-              ],
-            ),
+          CorreoDestacado(
+            frase: 'Aún no confirmas',
+            correo: widget.correo,
+            estilo: estiloTexto,
+          ),
+          Text(
+            'Abre el enlace que te enviamos o pide uno nuevo.',
             textAlign: TextAlign.center,
-            style: tema.textTheme.bodyMedium?.copyWith(
-              color: ColoresUbb.textoSecundario,
-              height: 1.35,
-            ),
+            style: estiloTexto,
           ),
           const SizedBox(height: 8),
           Text(
