@@ -109,7 +109,7 @@ void main() {
     await _tocar(tester, 'Voy en camino');
 
     expect(acciones, ['EN_CAMINO']);
-    expect(find.text('Solicitud Guardia en camino'), findsOneWidget);
+    expect(find.text('Avisamos que vas en camino'), findsOneWidget);
   });
 
   testWidgets('las acciones del guardia tienen el mismo tamaño',
@@ -140,6 +140,7 @@ void main() {
 
     await _tocar(tester, 'Marcar resuelta');
     expect(acciones, ['RESUELTA']);
+    expect(find.text('Solicitud resuelta'), findsOneWidget);
   });
 
   testWidgets('si el backend rechaza el cambio muestra el motivo',
