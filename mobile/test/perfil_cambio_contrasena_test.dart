@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/features/perfil/presentation/pantalla_principal_perfil.dart';
@@ -26,13 +25,8 @@ void main() {
     expect(api.cuerpoDe('POST /autenticacion/solicitar-cambio-contrasena'),
         {'correo': 'persona@alumnos.ubiobio.cl'});
     expect(find.byType(DialogoCorreoEnviado), findsOneWidget);
-    expect(
-      tester
-          .widget<Text>(find.byKey(const Key('texto-envio')))
-          .textSpan!
-          .toPlainText(),
-      'Te enviamos un enlace para cambiar tu contraseña.',
-    );
+    expect(find.text('Te enviamos un enlace para cambiar tu contraseña.'),
+        findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(DialogoCorreoEnviado),
