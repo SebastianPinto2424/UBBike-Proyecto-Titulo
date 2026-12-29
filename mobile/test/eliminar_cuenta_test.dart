@@ -10,9 +10,11 @@ import 'package:ubbike/core/providers/sesion_provider.dart';
 import 'package:ubbike/core/servicios/excepcion_api.dart';
 import 'package:ubbike/features/perfil/presentation/pantalla_eliminar_cuenta.dart';
 import 'package:ubbike/features/perfil/presentation/pantalla_principal_perfil.dart';
+import 'package:ubbike/shared/widgets/dialogo_accion.dart';
 
 import 'soporte_api_falsa.dart';
 import 'soporte_enlaces_falsos.dart';
+import 'soporte_textos.dart';
 
 const _ruta = 'DELETE /privacidad/cuenta';
 const _clave = 'Bicicleta#2026ubb';
@@ -220,6 +222,16 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(_boton, 200,
           scrollable: find.byType(Scrollable).first);
+      expect(tester.takeException(), isNull);
+
+      await tester.enterText(find.byType(TextFormField), _clave);
+      await tocar(tester, _boton);
+
+      final correo = find.text('persona@alumnos.ubiobio.cl');
+      expect(lineasDe(tester, correo), 1);
+      final aviso = tester.getRect(find.byType(DialogoAccion));
+      expect(tester.getRect(correo).left, greaterThan(aviso.left));
+      expect(tester.getRect(correo).right, lessThan(aviso.right));
       expect(tester.takeException(), isNull);
     });
   });
