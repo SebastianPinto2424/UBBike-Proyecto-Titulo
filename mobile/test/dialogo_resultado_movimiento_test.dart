@@ -5,6 +5,8 @@ import 'package:ubbike/core/tema/tema_ubb.dart';
 import 'package:ubbike/features/acceso/presentation/dialogo_resultado_movimiento.dart';
 import 'package:ubbike/features/acceso/presentation/gestion_manual_widgets.dart';
 
+import 'soporte_textos.dart';
+
 const _correo = 'ana.perez@alumnos.ubiobio.cl';
 
 Finder _correoVisible() => find.textContaining('alumnos.ubiobio.cl');
@@ -138,15 +140,7 @@ void main() {
       correoPorCompletar: 'maria.fernandez2101@alumnos.ubiobio.cl',
     );
 
-    final parrafo = tester.renderObject<RenderParagraph>(_correoVisible());
-    final letras = parrafo.text.toPlainText(includeSemanticsLabels: false);
-    final renglones = parrafo
-        .getBoxesForSelection(
-          TextSelection(baseOffset: 0, extentOffset: letras.length),
-        )
-        .map((tramo) => tramo.top)
-        .toSet();
-    expect(renglones, hasLength(1));
+    expect(lineasDe(tester, _correoVisible()), 1);
 
     final caja = tester.getRect(find.byType(CajaBusquedaManual));
     final correo = tester.getRect(_correoVisible());
