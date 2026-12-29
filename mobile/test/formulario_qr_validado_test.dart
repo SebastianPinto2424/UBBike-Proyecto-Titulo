@@ -5,12 +5,16 @@ import 'package:ubbike/features/acceso/data/acceso_modelos.dart';
 import 'package:ubbike/features/acceso/presentation/formulario_qr_validado.dart';
 import 'package:ubbike/shared/widgets/campo_solo_lectura.dart';
 
+import 'soporte_textos.dart';
+
+const _correo = 'maria.fernandez2101@alumnos.ubiobio.cl';
+
 QrValidadoApp _qr(String tipo) => QrValidadoApp(
       token: 'UBBIKE-prueba',
       tipo: tipo,
       expiraEn: DateTime(2026, 10, 16, 15, 30),
       usuarioNombre: 'Ana Pérez',
-      usuarioCorreo: 'ana@alumnos.ubiobio.cl',
+      usuarioCorreo: _correo,
       usuarioRut: '11.111.111-1',
       bicicletaDescripcion: 'Bici roja',
     );
@@ -71,6 +75,7 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsNothing);
     expect(find.widgetWithText(CampoSoloLectura, 'Ana Pérez'), findsOneWidget);
     expect(find.widgetWithText(CampoSoloLectura, 'Sin marca'), findsOneWidget);
+    expect(lineasDe(tester, find.text(_correo)), 1);
 
     await tester.tap(find.widgetWithText(CampoSoloLectura, 'Ana Pérez'));
     await tester.pump();
