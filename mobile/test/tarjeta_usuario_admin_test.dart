@@ -5,6 +5,8 @@ import 'package:ubbike/core/modelos/usuario_app.dart';
 import 'package:ubbike/core/tema/tema_ubb.dart';
 import 'package:ubbike/features/admin/presentation/tarjeta_usuario_admin.dart';
 
+import 'soporte_textos.dart';
+
 const _usuario = UsuarioApp(
   id: 'u1',
   nombre: 'Ana Rojas',
@@ -92,6 +94,10 @@ void main() {
     expect(find.text('Reenviar verificación'), findsNothing);
     expect(find.text('Rol'), findsOneWidget);
     expect(find.text('Rol principal'), findsNothing);
+
+    tester.view.physicalSize = const Size(780, 2400);
+    await tester.pumpAndSettle();
+    expect(lineasDe(tester, find.text('ana@alumnos.ubiobio.cl').last), 1);
 
     await tester.ensureVisible(find.text('Editar datos'));
     await tester.tap(find.text('Editar datos'));
