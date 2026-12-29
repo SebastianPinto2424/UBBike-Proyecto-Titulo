@@ -134,12 +134,11 @@ void main() {
       expect(cuerpo['contrasena'], _clave);
       expect(find.text('Revisa tu correo'), findsOneWidget);
       expect(
-        tester
-            .widget<Text>(find.byKey(const Key('texto-envio')))
-            .textSpan!
-            .toPlainText(includeSemanticsLabels: false),
-        'Enviamos un enlace para activar tu cuenta a '
-        'ana.rojas@\u200Balumnos.ubiobio.cl.',
+        find.bySemanticsLabel(
+          'Enviamos un enlace para activar tu cuenta\u00A0a\n'
+          'ana.rojas@alumnos.ubiobio.cl.',
+        ),
+        findsOneWidget,
       );
 
       await tocarTexto(tester, 'Volver al ingreso');
@@ -205,6 +204,10 @@ void main() {
 
       expect(find.text('Confirma tu correo'), findsOneWidget);
       expect(_enDialogo('ana@alumnos.ubiobio.cl'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Aún no confirmas\nana@alumnos.ubiobio.cl.'),
+        findsOneWidget,
+      );
 
       await tocar(tester, find.byKey(const Key('reenviar-correo')));
 
