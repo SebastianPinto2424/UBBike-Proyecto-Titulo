@@ -109,6 +109,7 @@ class FormularioQrValidado extends StatelessWidget {
               _CampoLecturaQr(
                 label: 'Correo',
                 valor: qr.usuarioCorreo,
+                enUnaLinea: true,
               ),
               const SizedBox(height: 10),
               _CampoLecturaQr(
@@ -253,10 +254,12 @@ class _CampoLecturaQr extends StatelessWidget {
   const _CampoLecturaQr({
     required this.label,
     required this.valor,
+    this.enUnaLinea = false,
   });
 
   final String label;
   final String valor;
+  final bool enUnaLinea;
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +269,7 @@ class _CampoLecturaQr extends StatelessWidget {
         isDense: true,
       ),
       valor: valor,
+      enUnaLinea: enUnaLinea,
     );
   }
 }
