@@ -7,6 +7,7 @@ import 'package:ubbike/features/admin/application/gestion_usuarios_vm.dart';
 import 'package:ubbike/features/admin/presentation/formularios_cuenta_admin.dart';
 import 'package:ubbike/shared/widgets/botones_accion.dart';
 import 'package:ubbike/shared/widgets/dialogo_accion.dart';
+import 'package:ubbike/shared/widgets/texto_en_una_linea.dart';
 
 class TarjetaUsuarioAdmin extends StatefulWidget {
   const TarjetaUsuarioAdmin({
@@ -296,6 +297,7 @@ class _PanelGestionUsuario extends StatelessWidget {
               _DatoUsuarioFila(
                 etiqueta: 'Correo institucional',
                 valor: usuario.correo,
+                enUnaLinea: true,
               ),
               const Divider(height: 20),
               _DatoUsuarioFila(
@@ -401,13 +403,20 @@ class _DatoUsuarioFila extends StatelessWidget {
   const _DatoUsuarioFila({
     required this.etiqueta,
     required this.valor,
+    this.enUnaLinea = false,
   });
 
   final String etiqueta;
   final String valor;
+  final bool enUnaLinea;
 
   @override
   Widget build(BuildContext context) {
+    final estiloValor = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+          color: ColoresUbb.azulNoche,
+        );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -420,13 +429,10 @@ class _DatoUsuarioFila extends StatelessWidget {
               ),
         ),
         const SizedBox(height: 2),
-        Text(
-          valor,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: ColoresUbb.azulNoche,
-              ),
-        ),
+        if (enUnaLinea)
+          TextoEnUnaLinea(TextSpan(text: valor), estilo: estiloValor)
+        else
+          Text(valor, style: estiloValor),
       ],
     );
   }
