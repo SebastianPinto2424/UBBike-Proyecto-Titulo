@@ -279,7 +279,7 @@ class TarjetaSolicitudGuardia extends StatelessWidget {
     try {
       await onActualizar?.call(estado, nota: nota);
       if (context.mounted) {
-        context.mostrarExito('Solicitud ${etiquetaEstadoSolicitud(estado)}');
+        context.mostrarExito(_avisoSolicitudActualizada(estado));
       }
     } on ExcepcionApi catch (error) {
       if (context.mounted) {
@@ -401,6 +401,15 @@ String etiquetaEstadoSolicitud(String estado) {
     'RESUELTA' => 'Resuelta',
     'CANCELADA' => 'Cancelada',
     _ => estado,
+  };
+}
+
+String _avisoSolicitudActualizada(String estado) {
+  return switch (estado) {
+    'NOTIFICADA' => 'Guardia notificado',
+    'EN_CAMINO' => 'Avisamos que vas en camino',
+    'RESUELTA' => 'Solicitud resuelta',
+    _ => 'Solicitud actualizada',
   };
 }
 
