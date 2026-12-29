@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubbike/shared/widgets/dialogo_correo_enviado.dart';
 
+import 'soporte_textos.dart';
+
 const _nota = 'Al cambiarla, cerraremos tu sesión en todos tus equipos.';
 
 Future<void> _abrirAviso(
@@ -35,27 +37,18 @@ Future<void> _abrirAviso(
   await tester.pumpAndSettle();
 }
 
-InlineSpan _envio(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('texto-envio'))).textSpan!;
-
-String _textoEnvio(WidgetTester tester) =>
-    _envio(tester).toPlainText(includeSemanticsLabels: false);
-
 void main() {
-  testWidgets('al registrarse indica dentro de la frase a qué correo se envió',
+  testWidgets('al registrarse indica en la misma frase a qué correo se envió',
       (tester) async {
     await _abrirAviso(tester);
 
     expect(find.text('Revisa tu correo'), findsOneWidget);
     expect(
-      _textoEnvio(tester),
-      'Enviamos un enlace para activar tu cuenta a '
-      'ana.rojas@\u200Balumnos.ubiobio.cl.',
-    );
-    expect(
-      _envio(tester).toPlainText(),
-      'Enviamos un enlace para activar tu cuenta a '
-      'ana.rojas@alumnos.ubiobio.cl.',
+      find.bySemanticsLabel(
+        'Enviamos un enlace para activar tu cuenta\u00A0a\n'
+        'ana.rojas@alumnos.ubiobio.cl.',
+      ),
+      findsOneWidget,
     );
     expect(find.text('¿No lo ves? Revisa la carpeta de spam.'), findsOneWidget);
   });
@@ -64,8 +57,8 @@ void main() {
     await _abrirAviso(tester,
         proposito: 'cambiar tu contraseña', correo: null, nota: _nota);
 
-    expect(_textoEnvio(tester),
-        'Te enviamos un enlace para cambiar tu contraseña.');
+    expect(find.text('Te enviamos un enlace para cambiar tu contraseña.'),
+        findsOneWidget);
     expect(find.textContaining('@'), findsNothing);
     expect(find.text(_nota), findsOneWidget);
   });
@@ -76,7 +69,7 @@ void main() {
     expect(find.text(_nota), findsNothing);
   });
 
-  testWidgets('un correo largo no se sale del aviso en un celular angosto',
+  testWidgets('un correo largo sale en una línea en un celular angosto',
       (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
@@ -86,6 +79,7 @@ void main() {
         correo: 'catalina.fernandez2024@alumnos.ubiobio.cl', nota: _nota);
 
     expect(tester.takeException(), isNull);
+    expect(lineasDe(tester, find.textContaining('catalina.fernandez')), 1);
     expect(find.text('Entendido'), findsOneWidget);
   });
 
