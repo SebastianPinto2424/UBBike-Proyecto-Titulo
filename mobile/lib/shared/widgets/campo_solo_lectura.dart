@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ubbike/core/tema/colores_ubb.dart';
+import 'package:ubbike/shared/widgets/texto_en_una_linea.dart';
 
 InputDecoration decoracionSoloLectura(
   InputDecoration base, {
@@ -21,15 +22,34 @@ class CampoSoloLectura extends StatelessWidget {
     this.valor,
     this.controlador,
     this.textoVacio = 'Sin información',
-  }) : assert(valor == null || controlador == null);
+    this.enUnaLinea = false,
+  })  : assert(valor == null || controlador == null),
+        assert(!enUnaLinea || valor != null);
 
   final InputDecoration decoracion;
   final String? valor;
   final TextEditingController? controlador;
   final String textoVacio;
+  final bool enUnaLinea;
 
   @override
   Widget build(BuildContext context) {
+    final decoracionLectura =
+        decoracionSoloLectura(decoracion, textoVacio: textoVacio);
+
+    if (enUnaLinea) {
+      return MergeSemantics(
+        child: InputDecorator(
+          decoration: decoracionLectura,
+          child: TextoEnUnaLinea(
+            TextSpan(text: valor),
+            estilo: Theme.of(context).textTheme.bodyLarge,
+            alineacion: AlignmentDirectional.centerStart,
+          ),
+        ),
+      );
+    }
+
     return TextFormField(
       key: controlador == null ? ValueKey(valor) : null,
       controller: controlador,
@@ -39,7 +59,7 @@ class CampoSoloLectura extends StatelessWidget {
       enableInteractiveSelection: false,
       minLines: 1,
       maxLines: null,
-      decoration: decoracionSoloLectura(decoracion, textoVacio: textoVacio),
+      decoration: decoracionLectura,
     );
   }
 }
