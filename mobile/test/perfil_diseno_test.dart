@@ -8,6 +8,10 @@ import 'package:ubbike/features/perfil/presentation/pantalla_principal_perfil.da
 import 'package:ubbike/core/modelos/rol_usuario.dart';
 import 'package:ubbike/core/modelos/usuario_app.dart';
 
+import 'soporte_textos.dart';
+
+const _correoLargo = 'maria.fernandez2101@alumnos.ubiobio.cl';
+
 UsuarioApp _usuario({
   String nombre = 'Administrador UBBike',
   String correo = 'administrador@ubiobio.cl',
@@ -135,7 +139,7 @@ void main() {
     expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
   });
 
-  testWidgets('sobrevive a nombres largos con escala de texto 1.8',
+  testWidgets('sobrevive a nombres y correos largos con escala de texto 1.8',
       (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -144,12 +148,16 @@ void main() {
 
     await tester.pumpWidget(
       _app(
-        _usuario(nombre: 'Valentina Antonia Soto Riquelme de los Santos'),
+        _usuario(
+          nombre: 'Valentina Antonia Soto Riquelme de los Santos',
+          correo: _correoLargo,
+        ),
         escala: 1.8,
       ),
     );
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+    expect(lineasDe(tester, find.text(_correoLargo)), 1);
   });
 }
