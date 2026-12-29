@@ -37,30 +37,32 @@ final rack = BicicleteroApp.desdeJson({
   'cuposDisponibles': 98,
   'porcentajeUso': 18
 });
-final central = DatosTableroCentral(
-  resumen: ResumenHistorialApp.desdeJson({
-    'incidenciasAbiertas': 321,
-    'usuariosActivos': 7,
-    'usuariosInactivos': 0
-  }),
-  bicicleteros: [rack],
-  solicitudes: [],
-  movimientosRecientes: [],
-  actualizadoEn: DateTime(2026, 9, 14, 15, 30),
-  incidencias: [
-    IncidenciaApp(
-        id: 'i',
-        tipo: 'OTRO',
-        descripcion: 'La iluminación del acceso necesita revisión.',
-        estado: 'PENDIENTE',
-        creadaEn: DateTime.now().subtract(const Duration(minutes: 12)),
-        actualizadaEn: DateTime.now(),
-        bicicletero: rack,
-        reportadaPorUsuario: usuario,
-        recordatorios: 0,
-        puedeRecordar: false)
-  ],
-);
+final central = _conIncidencias(321);
+
+DatosTableroCentral _conIncidencias(int abiertas) => DatosTableroCentral(
+      resumen: ResumenHistorialApp.desdeJson({
+        'incidenciasAbiertas': abiertas,
+        'usuariosActivos': 7,
+        'usuariosInactivos': 0
+      }),
+      bicicleteros: [rack],
+      solicitudes: [],
+      movimientosRecientes: [],
+      actualizadoEn: DateTime(2026, 9, 14, 15, 30),
+      incidencias: [
+        IncidenciaApp(
+            id: 'i',
+            tipo: 'OTRO',
+            descripcion: 'La iluminación del acceso necesita revisión.',
+            estado: 'PENDIENTE',
+            creadaEn: DateTime.now().subtract(const Duration(minutes: 12)),
+            actualizadaEn: DateTime.now(),
+            bicicletero: rack,
+            reportadaPorUsuario: usuario,
+            recordatorios: 0,
+            puedeRecordar: false)
+      ],
+    );
 
 class _Sesion extends SesionNotifier {
   @override
@@ -259,6 +261,8 @@ void main() {
         findsOneWidget);
     expect(tester.getSize(find.byType(Card).first).height,
         greaterThan(altoCompacto));
+    await tester.pumpWidget(pantalla(_conIncidencias(1)));
+    expect(find.text('1 abierta'), findsOneWidget);
     await tester.pumpWidget(pantalla(_sinIncidencias()));
     expect(find.text('Sin incidencias abiertas'), findsOneWidget);
   });
